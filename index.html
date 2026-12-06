@@ -267,6 +267,9 @@
         padding: 2px 7px; border: 1px solid var(--amber); color: var(--amber); margin-bottom: 5px;
       }
       .news-tag.off { border-color: var(--cyan-dim); color: var(--cyan); }
+      .news-tag.klia { background: var(--cyan); border-color: var(--cyan); color: #031018; font-weight: 700; box-shadow: 0 0 10px rgba(64,224,255,0.45); margin-right: 6px; }
+      .news-tag.klia-sub { border-color: var(--cyan); color: var(--cyan); }
+      .news-item.klia-item { background: rgba(64,224,255,0.05); margin: 0 -8px; padding-left: 8px; padding-right: 8px; }
       .news-item a { color: #eaf9ff; text-decoration: none; font-weight: 600; font-size: 1rem; line-height: 1.3; display: block; }
       .news-item a:hover { color: var(--cyan); text-decoration: underline; }
       .news-sum { font-size: 0.88rem; color: #a9cede; margin-top: 3px; line-height: 1.45; }
@@ -285,6 +288,102 @@
       }
       .sw-btns button:hover { border-color: var(--cyan); color: #fff; }
       .sw-laps { list-style: none; margin: 10px 0 0; padding: 0; font-family: var(--mono); font-size: 0.78rem; color: var(--text-dim); display: flex; flex-direction: column; gap: 4px; max-height: 96px; overflow-y: auto; }
+
+      /* mission countdown */
+      .cd-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; }
+      .cd-grid b { display: block; font-family: var(--disp); font-size: 1.45rem; font-weight: 700; color: #eaf9ff; letter-spacing: 0.04em; }
+      .cd-grid span { font-family: var(--mono); font-size: 0.62rem; color: var(--text-dim); letter-spacing: 0.18em; }
+      .cd-label { font-family: var(--mono); font-size: 0.7rem; color: var(--amber); letter-spacing: 0.1em; text-align: center; margin: 12px 0 0; line-height: 1.6; }
+
+      /* world clock */
+      .wc-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 5px 0; border-bottom: 1px dashed rgba(64,224,255,0.1); }
+      .wc-row:last-child { border-bottom: none; }
+      .wc-city { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.14em; color: var(--text-dim); }
+      .wc-time { font-family: var(--mono); font-size: 0.92rem; color: #eaf9ff; white-space: nowrap; }
+      .wc-time small { color: var(--cyan-dim); font-size: 0.68rem; letter-spacing: 0.08em; }
+
+      /* prayer times */
+      .pr-hijri { font-family: var(--mono); font-size: 0.72rem; color: var(--amber); letter-spacing: 0.12em; margin-bottom: 9px; }
+      .pr-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 5px 0; border-bottom: 1px dashed rgba(64,224,255,0.1); font-size: 0.94rem; }
+      .pr-row:last-child { border-bottom: none; }
+      .pr-row .pn { letter-spacing: 0.04em; }
+      .pr-row .pt { font-family: var(--mono); font-size: 0.86rem; color: #eaf9ff; }
+      .pr-row.next .pn { color: var(--amber); font-weight: 700; }
+      .pr-row.next .pt { color: var(--amber); }
+      .pr-row.next .pt::after { content: " · NEXT"; font-size: 0.62rem; letter-spacing: 0.14em; color: var(--amber); }
+
+      /* notes */
+      .note-row { display: flex; gap: 8px; margin-top: 11px; }
+      #noteInput {
+        flex: 1; min-width: 0; background: rgba(3, 12, 18, 0.85); border: 1px solid var(--panel-line);
+        color: #eaf9ff; font-family: var(--mono); font-size: 0.86rem; padding: 8px 11px; outline: none; min-height: 2.25rem;
+      }
+      #noteInput:focus { border-color: var(--cyan); }
+      #noteInput::placeholder { color: #4d7182; }
+      #noteAdd {
+        flex: none; border: 1px solid var(--cyan); background: rgba(64,224,255,0.14); color: var(--cyan);
+        font-family: var(--disp); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.16em; padding: 0 14px;
+      }
+      #noteAdd:hover { background: rgba(64,224,255,0.24); }
+
+      /* voice synthesis */
+      .vs-select {
+        width: 100%; appearance: none; background: rgba(3, 12, 18, 0.85); border: 1px solid var(--panel-line);
+        color: #eaf9ff; font-family: var(--mono); font-size: 0.86rem; padding: 9px 12px; outline: none;
+        clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+      }
+      .vs-select:focus { border-color: var(--cyan); box-shadow: 0 0 0 1px rgba(64,224,255,0.35); }
+      .vs-select option { background: #06121a; color: var(--text); }
+      .vs-meta { font-family: var(--mono); font-size: 0.66rem; color: var(--text-dim); letter-spacing: 0.14em; margin-top: 7px; }
+      .vs-row { display: grid; grid-template-columns: 52px 1fr 44px; align-items: center; gap: 10px; margin-top: 6px; }
+      .vs-row .vs-k { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.14em; color: var(--text-dim); }
+      .vs-row .vs-v { font-family: var(--mono); font-size: 0.82rem; color: #eaf9ff; text-align: right; }
+      input[type="range"] { -webkit-appearance: none; appearance: none; background: transparent; width: 100%; min-width: 0; cursor: pointer; }
+      input[type="range"]::-webkit-slider-runnable-track { height: 4px; background: rgba(64,224,255,0.25); }
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none; width: 15px; height: 15px; margin-top: -5.5px; background: var(--cyan);
+        border: 1px solid #eaf9ff; border-radius: 0; box-shadow: 0 0 8px rgba(64,224,255,0.7);
+      }
+      input[type="range"]::-moz-range-track { height: 4px; background: rgba(64,224,255,0.25); }
+      input[type="range"]::-moz-range-thumb {
+        width: 13px; height: 13px; background: var(--cyan); border: 1px solid #eaf9ff; border-radius: 0;
+        box-shadow: 0 0 8px rgba(64,224,255,0.7);
+      }
+      .vs-test {
+        width: 100%; margin-top: 12px; border: 1px solid var(--cyan); background: rgba(64,224,255,0.14);
+        color: var(--cyan); font-family: var(--disp); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.2em; padding: 8px 10px;
+        clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+      }
+      .vs-test:hover { background: rgba(64,224,255,0.26); color: #fff; }
+      .vs-note { font-family: var(--mono); font-size: 0.68rem; color: var(--text-dim); margin: 10px 0 0; line-height: 1.6; letter-spacing: 0.04em; }
+      .vs-lang-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+      .vs-lang-btn {
+        border: 1px solid var(--panel-line); background: rgba(64,224,255,0.05); color: var(--text-dim);
+        font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.12em; padding: 9px 8px; min-height: 2.5rem;
+        clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+      }
+      .vs-lang-btn small { display: block; font-size: 0.62rem; letter-spacing: 0.06em; margin-top: 2px; opacity: 0.85; }
+      .vs-lang-btn[aria-pressed="true"] { color: #031018; background: var(--cyan); border-color: var(--cyan); font-weight: 700; box-shadow: 0 0 16px rgba(64,224,255,0.35); }
+      .vs-lang-btn.bm[aria-pressed="true"] { background: var(--amber); border-color: var(--amber); box-shadow: 0 0 16px rgba(255,179,64,0.35); }
+      .vs-bm-box { border: 1px solid rgba(255,179,64,0.38); background: rgba(255,179,64,0.07); padding: 11px 12px; margin: 12px 0 4px; }
+      .vs-bm-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+      .vs-bm-title { font-family: var(--disp); font-size: 0.68rem; letter-spacing: 0.2em; color: var(--amber); font-weight: 700; }
+      .vs-bm-badge { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.1em; padding: 3px 7px; border: 1px solid var(--amber); color: var(--amber); white-space: nowrap; }
+      .vs-bm-badge.ok { border-color: var(--green); color: var(--green); }
+      .vs-bm-badge.none { border-color: var(--red); color: var(--red); }
+      .vs-bm-status { font-size: 0.88rem; line-height: 1.5; color: #ffe1a8; margin: 7px 0 0; }
+      .vs-bm-status b { color: #fff; }
+      .vs-bm-hint { font-family: var(--mono); font-size: 0.66rem; line-height: 1.6; color: var(--text-dim); margin: 7px 0 0; letter-spacing: 0.03em; }
+      .vs-bm-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+      .vs-bm-actions button {
+        border: 1px solid rgba(255,179,64,0.6); background: rgba(255,179,64,0.12); color: #ffd88a;
+        font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.08em; padding: 8px 6px; min-height: 2.4rem;
+      }
+      .vs-bm-actions button:hover { background: rgba(255,179,64,0.24); color: #fff; border-color: var(--amber); }
+      .vs-actions2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+      .vs-actions2 .vs-test { margin-top: 0; }
+      .vs-test.bm { border-color: var(--amber); color: var(--amber); background: rgba(255,179,64,0.12); }
+      .vs-test.bm:hover { background: rgba(255,179,64,0.24); color: #fff; }
 
       footer { margin-top: 16px; text-align: center; font-family: var(--mono); font-size: 0.7rem; color: #46626f; letter-spacing: 0.14em; }
 
@@ -329,9 +428,10 @@
         <div class="top-right">
           <span class="pill" id="netPill"><span class="dot" id="netDot"></span><span id="netText">ONLINE</span></span>
           <select class="pill" id="langSel" aria-label="Voice language">
-            <option value="en-GB">VOICE · EN</option>
-            <option value="ms-MY">SUARA · BM</option>
+            <option value="en-GB">VOICE · ENGLISH</option>
+            <option value="ms-MY">SUARA · BAHASA MELAYU 🇲🇾</option>
           </select>
+          <button class="pill" id="fsBtn" title="Toggle fullscreen">FULLSCREEN</button>
           <div class="clockbox">
             <div class="time" id="clockTime">--:--:--</div>
             <div class="date" id="clockDate">—</div>
@@ -369,6 +469,17 @@
             </div>
           </section>
 
+          <section class="panel" aria-label="Mission countdown">
+            <h2>MISSION COUNTDOWN</h2>
+            <div class="cd-grid">
+              <div><b id="cdD">—</b><span>DAYS</span></div>
+              <div><b id="cdH">—</b><span>HRS</span></div>
+              <div><b id="cdM">—</b><span>MIN</span></div>
+              <div><b id="cdS">—</b><span>SEC</span></div>
+            </div>
+            <p class="cd-label" id="cdLabel">AI FILM AWARD FINALS · DUBAI · 10 JAN 2027</p>
+          </section>
+
           <section class="panel" aria-label="Active tasks">
             <h2>TIMERS &amp; REMINDERS</h2>
             <ul class="task-list" id="taskList"></ul>
@@ -382,6 +493,16 @@
                 <button id="swReset">RESET</button>
               </div>
               <ul class="sw-laps" id="swLaps"></ul>
+            </div>
+          </section>
+
+          <section class="panel" aria-label="Session notes">
+            <h2>MEMORY BANKS · NOTES</h2>
+            <ul class="task-list" id="noteList"></ul>
+            <p class="task-empty" id="noteEmpty">No notes yet this session. Say “Note: call the embassy” or type one below.</p>
+            <div class="note-row">
+              <input id="noteInput" type="text" autocomplete="off" spellcheck="false" placeholder="Type a note…" aria-label="Type a note" />
+              <button id="noteAdd">ADD</button>
             </div>
           </section>
         </div>
@@ -417,6 +538,47 @@
               <button class="toggle" id="partyToggle" aria-pressed="false"><span class="sw"></span>HOUSE PARTY PROTOCOL</button>
             </div>
           </section>
+
+          <section class="panel" aria-label="Voice synthesis settings">
+            <h2>VOICE SYNTHESIS · SUARA</h2>
+            <div class="vs-lang-row" role="group" aria-label="Voice language">
+              <button class="vs-lang-btn" id="langBtnEn" aria-pressed="true">ENGLISH<small>VOICE · EN-GB</small></button>
+              <button class="vs-lang-btn bm" id="langBtnBm" aria-pressed="false">BAHASA MELAYU<small>SUARA · BM · ms-MY</small></button>
+            </div>
+            <select class="vs-select" id="voiceSel" aria-label="Select JARVIS voice">
+              <option value="">AUTO · JARVIS DEFAULT</option>
+            </select>
+            <div class="vs-meta" id="voiceCount">DETECTING VOICES…</div>
+
+            <div class="vs-bm-box" aria-label="Bahasa Melayu voice status">
+              <div class="vs-bm-head">
+                <span class="vs-bm-title">🇲🇾 SUARA BAHASA MELAYU</span>
+                <span class="vs-bm-badge" id="bmBadge">MENYEMAK…</span>
+              </div>
+              <p class="vs-bm-status" id="bmStatus">Mengesan suara Melayu (ms-MY) pada peranti ini…</p>
+              <p class="vs-bm-hint" id="bmHint">Bila BM aktif, JARVIS mendengar &amp; membalas dalam Bahasa Melayu — pengecaman suara <b>ms-MY</b>, sebutan BM, dan sapaan “Tuanku”. Jika tiada suara BM dikesan, pasang pek suara Melayu: Windows — Settings › Speech › Add Malay; Android — Google Text-to-Speech › Bahasa Melayu; iPhone — Settings › Accessibility › Spoken Content › Malay.</p>
+              <div class="vs-bm-actions">
+                <button id="bmBestBtn">★ GUNA SUARA BM TERBAIK</button>
+                <button id="bmPresetBtn">TALAAN JARVIS BM</button>
+              </div>
+            </div>
+
+            <div class="vs-row">
+              <span class="vs-k">PITCH</span>
+              <input type="range" id="pitchRange" min="0.5" max="2" step="0.05" value="0.85" aria-label="Voice pitch" />
+              <span class="vs-v" id="pitchVal">0.85</span>
+            </div>
+            <div class="vs-row">
+              <span class="vs-k">RATE</span>
+              <input type="range" id="rateRange" min="0.5" max="1.5" step="0.05" value="1.02" aria-label="Voice rate" />
+              <span class="vs-v" id="rateVal">1.02</span>
+            </div>
+            <div class="vs-actions2">
+              <button class="vs-test" id="voiceTest">TEST VOICE · EN</button>
+              <button class="vs-test bm" id="voiceTestBm">UJI SUARA · BM</button>
+            </div>
+            <p class="vs-note">Voices are supplied by your device &amp; browser, so the list differs between phone, Windows and Mac. Suara Melayu disenaraikan dahulu dalam kumpulan <b>BAHASA MELAYU</b>. “Auto” restores the built-in JARVIS pick for the selected language — for BM it will auto-pick the best ms-MY voice found.</p>
+          </section>
         </div>
 
         <!-- RIGHT -->
@@ -435,9 +597,19 @@
               <div><span class="k">HUMIDITY</span><span class="v" id="wxHum">—</span></div>
               <div><span class="k">WIND</span><span class="v" id="wxWind">—</span></div>
               <div><span class="k">RAIN CHANCE</span><span class="v" id="wxRain">—</span></div>
+              <div><span class="k">UV INDEX</span><span class="v" id="wxUv">—</span></div>
+              <div><span class="k">SUNRISE</span><span class="v" id="wxRise">—</span></div>
+              <div><span class="k">SUNSET</span><span class="v" id="wxSet">—</span></div>
             </div>
             <div class="wx-days" id="wxDays"></div>
             <p class="wx-note" id="wxNote">Live data · Open-Meteo</p>
+          </section>
+
+          <section class="panel" aria-label="Prayer times">
+            <h2>WAKTU SOLAT</h2>
+            <div class="pr-hijri" id="prHijri">— HIJRI</div>
+            <div id="prList"><p class="task-empty">Acquiring prayer schedule…</p></div>
+            <p class="wx-note" id="prNext">JAKIM schedule (method 17) · Aladhan</p>
           </section>
 
           <section class="panel" aria-label="Calendar">
@@ -446,11 +618,16 @@
             <table class="cal" id="calTable" aria-label="Current month calendar"></table>
           </section>
 
+          <section class="panel" aria-label="World clock">
+            <h2>WORLD CLOCK</h2>
+            <div id="wcList"></div>
+          </section>
+
           <section class="panel" aria-label="Kastam Malaysia news feed">
             <h2>KASTAM MALAYSIA · NEWS WIRE</h2>
             <div class="news-list" id="newsList"></div>
-            <p class="news-foot">SNAPSHOT · <span id="newsAsOf">—</span><br />
-              SOURCES · JKDM · BERITA RTM · ASTRO AWANI · BERNAMA<br />
+            <p class="news-foot">SNAPSHOT · <span id="newsAsOf">—</span> · 9 ITEMS · 4 KLIA<br />
+              SOURCES · JKDM · KOSMO · UTUSAN BORNEO / MAHB · HARIAN METRO · BERITA RTM · ASTRO AWANI · BERNAMA<br />
               <a href="https://www.sinarharian.com.my/tags?query=Kastam-Diraja-Malaysia-(JKDM)" target="_blank" rel="noopener">More Kastam coverage — Sinar Harian →</a></p>
           </section>
         </div>
@@ -478,6 +655,9 @@
       mode: "idle",            // idle | listening | speaking | thinking
       voiceOn: true,
       lang: "en-GB",
+      voiceURI: "",            // "" = auto pick; otherwise the chosen voice's voiceURI
+      pitch: 0.85,
+      rate: 1.02,
       party: false,
       hue: 192,
       speakAmp: 0,
@@ -509,6 +689,17 @@
       $("clockDate").textContent = (DAYS_EN[d.getDay()] + " · " + d.getDate() + " " + MON_EN[d.getMonth()] + " " + d.getFullYear()).toUpperCase();
       var up = Math.floor((Date.now() - state.bootedAt) / 1000);
       $("dUp").textContent = pad(Math.floor(up / 3600)) + ":" + pad(Math.floor(up / 60) % 60) + ":" + pad(up % 60);
+      // mission countdown — AI Film Award finals, Dubai, 10 Jan 2027 09:00 GST
+      var cdD = $("cdD");
+      if (cdD) {
+        var diff = Math.max(0, new Date("2027-01-10T09:00:00+04:00").getTime() - Date.now());
+        var cs = Math.floor(diff / 1000);
+        cdD.textContent = Math.floor(cs / 86400);
+        $("cdH").textContent = pad(Math.floor(cs / 3600) % 24);
+        $("cdM").textContent = pad(Math.floor(cs / 60) % 60);
+        $("cdS").textContent = pad(cs % 60);
+        if (diff === 0) $("cdLabel").textContent = "MISSION DAY — THE FINALS ARE ON · DUBAI";
+      }
     }
     setInterval(tickClock, 1000); tickClock();
 
@@ -669,6 +860,7 @@
         "Linking device sensors …… <span class='ok'>OK</span>",
         "Satellite weather uplink …… <span class='ok'>QUEUED</span>",
         "Voice synthesis module …… <span class='ok'>OK</span>",
+        "Suara Bahasa Melayu (ms-MY) …… <span class='ok'>OK</span>",
         "Kastam Malaysia news wire …… <span class='ok'>OK</span>",
         "Core systems nominal."
       ];
@@ -696,7 +888,7 @@
     function loadWeather(lat, lon, placeName) {
       var url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon +
         "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m" +
-        "&hourly=precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=4&timezone=auto";
+        "&hourly=precipitation_probability,uv_index&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&forecast_days=4&timezone=auto";
       fetch(url).then(function (r) { return r.json(); }).then(function (j) {
         var c = j.current;
         var hourIdx = 0;
@@ -707,9 +899,13 @@
         var rain = (j.hourly && j.hourly.precipitation_probability && j.hourly.precipitation_probability[hourIdx] != null)
           ? j.hourly.precipitation_probability[hourIdx]
           : (j.daily.precipitation_probability_max ? j.daily.precipitation_probability_max[0] : null);
+        var uv = (j.hourly && j.hourly.uv_index && j.hourly.uv_index[hourIdx] != null) ? Math.round(j.hourly.uv_index[hourIdx]) : null;
+        var rise = (j.daily.sunrise && j.daily.sunrise[0]) ? j.daily.sunrise[0].slice(11, 16) : null;
+        var setT = (j.daily.sunset && j.daily.sunset[0]) ? j.daily.sunset[0].slice(11, 16) : null;
         state.wx = {
           place: placeName, temp: Math.round(c.temperature_2m), feels: Math.round(c.apparent_temperature),
-          hum: c.relative_humidity_2m, wind: Math.round(c.wind_speed_10m), cond: wxText(c.weather_code), rain: rain
+          hum: c.relative_humidity_2m, wind: Math.round(c.wind_speed_10m), cond: wxText(c.weather_code), rain: rain,
+          uv: uv, rise: rise, set: setT
         };
         $("wxTemp").textContent = state.wx.temp + "°";
         $("wxCond").textContent = state.wx.cond;
@@ -718,6 +914,9 @@
         $("wxHum").textContent = state.wx.hum + "%";
         $("wxWind").textContent = state.wx.wind + " km/h";
         $("wxRain").textContent = rain == null ? "—" : rain + "%";
+        $("wxUv").textContent = uv == null ? "—" : String(uv);
+        $("wxRise").textContent = rise || "—";
+        $("wxSet").textContent = setT || "—";
         var daysHtml = "";
         var dnames = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
         for (var d = 0; d < j.daily.time.length; d++) {
@@ -737,8 +936,10 @@
         sysLog("Weather uplink failed — network response not received.");
       });
     }
-    (function initWeather() {
-      var fallback = function () { loadWeather(3.139, 101.6869, "Kuala Lumpur, MY"); };
+    /* Shared location: device position when granted, Kuala Lumpur fallback.
+       cb(lat, lon, placeName) */
+    function withCoords(cb) {
+      var fallback = function () { cb(3.139, 101.6869, "Kuala Lumpur, MY"); };
       if (!navigator.geolocation) { fallback(); return; }
       var done = false;
       var timer = setTimeout(function () { if (!done) { done = true; fallback(); } }, 5000);
@@ -747,15 +948,83 @@
         var lat = pos.coords.latitude, lon = pos.coords.longitude;
         fetch("https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=" + lat + "&longitude=" + lon + "&localityLanguage=en")
           .then(function (r) { return r.json(); })
-          .then(function (j) { loadWeather(lat, lon, (j.city || j.locality || "Current location") + (j.countryCode ? ", " + j.countryCode : "")); })
-          .catch(function () { loadWeather(lat, lon, "Current location"); });
+          .then(function (j) { cb(lat, lon, (j.city || j.locality || "Current location") + (j.countryCode ? ", " + j.countryCode : "")); })
+          .catch(function () { cb(lat, lon, "Current location"); });
       }, function () { if (!done) { done = true; clearTimeout(timer); fallback(); } }, { timeout: 4500, maximumAge: 600000 });
-    })();
+    }
+    withCoords(function (lat, lon, place) { loadWeather(lat, lon, place); loadPrayer(lat, lon); });
+
+    /* ============================== prayer times (Aladhan · JAKIM method 17) ============================== */
+    var PRAYER_DEFS = [["Subuh", "Fajr"], ["Syuruk", "Sunrise"], ["Zohor", "Dhuhr"], ["Asar", "Asr"], ["Maghrib", "Maghrib"], ["Isyak", "Isha"]];
+    var prayerTimes = null; // [{name, mins, label}]
+    function renderPrayer() {
+      if (!prayerTimes) return;
+      var now = new Date();
+      var nowMins = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+      var next = null, nextDay = false;
+      for (var i = 0; i < prayerTimes.length; i++) {
+        if (prayerTimes[i].name === "Syuruk") continue;
+        if (prayerTimes[i].mins > nowMins) { next = prayerTimes[i]; break; }
+      }
+      if (!next) { next = prayerTimes[0]; nextDay = true; }
+      var html = "";
+      prayerTimes.forEach(function (p) {
+        html += '<div class="pr-row' + (p === next && !nextDay ? " next" : "") + '"><span class="pn">' + p.name + '</span><span class="pt">' + p.label + "</span></div>";
+      });
+      $("prList").innerHTML = html;
+      var diffM = Math.round((nextDay ? next.mins + 1440 : next.mins) - nowMins);
+      var dh = Math.floor(diffM / 60), dm = diffM % 60;
+      $("prNext").textContent = "Next · " + next.name + " " + next.label + (nextDay ? " (esok)" : "") + " · in " + (dh > 0 ? dh + "h " : "") + dm + "m · JAKIM · Aladhan";
+    }
+    function loadPrayer(lat, lon) {
+      var ts = Math.floor(Date.now() / 1000);
+      fetch("https://api.aladhan.com/v1/timings/" + ts + "?latitude=" + lat + "&longitude=" + lon + "&method=17")
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          var t = j.data.timings;
+          prayerTimes = PRAYER_DEFS.map(function (p) {
+            var raw = String(t[p[1]] || "").slice(0, 5);
+            var parts = raw.split(":");
+            return { name: p[0], mins: (Number(parts[0]) || 0) * 60 + (Number(parts[1]) || 0), label: raw };
+          });
+          var h = j.data.date && j.data.date.hijri;
+          if (h) $("prHijri").textContent = (h.day + " " + h.month.en + " " + h.year + "H").toUpperCase();
+          renderPrayer();
+          sysLog("Prayer schedule loaded (JAKIM) — next prayer tracked.");
+        }).catch(function () {
+          $("prList").innerHTML = '<p class="task-empty">Prayer schedule unavailable — uplink failed.</p>';
+          $("prNext").textContent = "JAKIM schedule (method 17) · Aladhan";
+        });
+    }
+    setInterval(renderPrayer, 20000);
+
+    /* ============================== world clock ============================== */
+    var WC_ZONES = [
+      ["KUALA LUMPUR", "Asia/Kuala_Lumpur"],
+      ["DUBAI", "Asia/Dubai"],
+      ["LONDON", "Europe/London"],
+      ["NEW YORK", "America/New_York"],
+      ["TOKYO", "Asia/Tokyo"]
+    ];
+    function tickWorldClock() {
+      var el = $("wcList"); if (!el) return;
+      var html = "";
+      WC_ZONES.forEach(function (z) {
+        var t = "—", day = "";
+        try {
+          t = new Intl.DateTimeFormat("en-GB", { timeZone: z[1], hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).format(new Date());
+          day = new Intl.DateTimeFormat("en-GB", { timeZone: z[1], weekday: "short" }).format(new Date()).toUpperCase();
+        } catch (e) { /* timezone unsupported */ }
+        html += '<div class="wc-row"><span class="wc-city">' + z[0] + '</span><span class="wc-time">' + t + " <small>" + day + "</small></span></div>";
+      });
+      el.innerHTML = html;
+    }
+    setInterval(tickWorldClock, 1000); tickWorldClock();
 
     /* ============================== Kastam Malaysia news wire ==============================
        Dated snapshot baked in at build time (this page is static — it does not fetch news
        at open). Headlines, dates and links are real, from the sources named on each item. */
-    var NEWS_AS_OF = "6 DEC 2026 · 13:18 MYT";
+    var NEWS_AS_OF = "6 DEC 2026 · ITEMS OCT–DEC 2026";
     var NEWS = [
       {
         tag: "RASMI", official: true, date: "2026-12-04", source: "JKDM · INSTAGRAM RASMI",
@@ -776,6 +1045,12 @@
         url: "https://berita.rtm.gov.my/kes/senarai-berita-kes/senarai-artikel/kastam-kedah-catat-kejayaan-rampasan-dadah-terbesar-tahun-ini/"
       },
       {
+        tag: "KLIA", klia: true, official: false, date: "2026-11-27", source: "UTUSAN BORNEO · MAHB",
+        title: "Lebih 1.8 tan dadah dirampas di tiga lapangan terbang, 6,000 haiwan diselamatkan",
+        sum: "63 cubaan seludup dadah digagalkan Jan–Nov 2026 di KLIA, Pulau Pinang dan Ipoh; kira-kira 6,000 haiwan hidup diselamatkan daripada penyeludupan melalui KLIA. Unit K9 PDRM dan Kastam mula operasi perintis dalam terminal di KLIA pada 26 Okt.",
+        url: "https://www.utusanborneo.com.my/2026/11/27/lebih-18-tan-dadah-dirampas-di-tiga-lapangan-terbang-malaysia-mahb"
+      },
+      {
         tag: "PENGUATKUASAAN", official: false, date: "2026-11-26", source: "ASTRO AWANI",
         title: "Kastam bongkar cubaan seludup tembakau, rampasan hampir RM4 juta",
         sum: "5,925 kg tembakau kunyah dan cerut diisytiharkan sebagai barangan makanan dalam Borang Kastam No. 1; kontena ditahan di Pelabuhan Klang — nilai keseluruhan rampasan RM3,955,525.",
@@ -786,6 +1061,24 @@
         title: "86 e-basikal tanpa kelulusan SIRIM dirampas dalam Ops Piawai E-Mobiliti",
         sum: "Serbuan JKDM Wilayah Persekutuan Kuala Lumpur bersama SIRIM di sembilan premis Lembah Klang merampas e-basikal bernilai lebih RM268,000 termasuk duti dan cukai.",
         url: "https://minutesmy.com/e-bike-seizure-customs-klang-valley/"
+      },
+      {
+        tag: "KLIA", klia: true, official: false, date: "2026-11-23", source: "KOSMO",
+        title: "JKDM KLIA gagalkan cubaan seludup dadah RM2.87 juta",
+        sum: "Dua cubaan seludup methamphetamine digagalkan di Zon Perdagangan Bebas KLIA (4 & 14 Nov): 15,456 kartrij vape berisi 30.91 liter cecair disyaki meth bernilai lebih RM1.54 juta, dan 26.55 kg meth disorok dalam paket “Refined Chinese Tea” bernilai RM1.327 juta. Pengarah Kastam KLIA, Aspalila Ag Tuah.",
+        url: "https://www.kosmo.com.my/2026/11/23/jkdm-klia-gagalkan-cubaan-seludup-dadah-rm2-87-juta/"
+      },
+      {
+        tag: "KLIA", klia: true, official: false, date: "2026-10-28", source: "HARIAN METRO",
+        title: "Kastam KLIA rampas 30 server cip AI bernilai RM49.5 juta",
+        sum: "30 server dengan cip AI termaju dirampas di Zon Perdagangan Bebas KLIA pada 15 Okt 2026, diisytiharkan sebagai komponen elektronik; kes sindiket transit, kelima tahun ini dengan jumlah rampasan melebihi RM100 juta. Disiasat di bawah Akta Perdagangan Strategik 2010.",
+        url: "https://www.hmetro.com.my/amp/mutakhir/2026/10/1428931/kastam-gagalkan-cubaan-transit-server-cip-ai-hampir-rm495-juta-di-klia"
+      },
+      {
+        tag: "KLIA", klia: true, official: false, date: "2026-10-28", source: "ASTRO AWANI",
+        title: "JKDM rampas bunga ganja, ketamin bernilai lebih RM1 juta di KLIA",
+        sum: "Dua kes: 7.28 kg bunga ganja (RM582,400) di Pusat Mel Antarabangsa Pos Malaysia, KLIA pada 12 Okt, dan 9.114 kg ketamin (RM455,700) di terminal kargo Zon Perdagangan Bebas KLIA pada 9 Okt.",
+        url: "https://www.astroawani.com/berita-malaysia/jkdm-rampas-bunga-ganja-ketamin-bernilai-lebih-rm1-juta-di-klia"
       }
     ];
     var MON_SHORT = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
@@ -801,8 +1094,11 @@
     (function renderNews() {
       var html = "";
       NEWS.forEach(function (n) {
-        html += '<article class="news-item">' +
-          '<span class="news-tag' + (n.official ? " off" : "") + '">' + esc(n.tag) + "</span>" +
+        var tags = n.klia
+          ? '<span class="news-tag klia">✈ KLIA</span><span class="news-tag klia-sub">PENGUATKUASAAN</span>'
+          : '<span class="news-tag' + (n.official ? " off" : "") + '">' + esc(n.tag) + "</span>";
+        html += '<article class="news-item' + (n.klia ? " klia-item" : "") + '">' +
+          tags +
           '<a href="' + n.url + '" target="_blank" rel="noopener">' + esc(n.title) + "</a>" +
           '<div class="news-sum">' + esc(n.sum) + "</div>" +
           '<div class="news-meta">' + esc(n.source) + " · " + newsDateLabel(n.date) + " · " + newsRelLabel(n.date) + "</div>" +
@@ -882,16 +1178,167 @@
     }, 500);
     renderTasks();
 
+    /* ============================== notes (this session only) ============================== */
+    var notes = [];
+    function renderNotes() {
+      var ul = $("noteList"); ul.innerHTML = "";
+      $("noteEmpty").style.display = notes.length ? "none" : "block";
+      notes.forEach(function (n) {
+        var li = document.createElement("li");
+        var tx = document.createElement("span"); tx.className = "tx"; tx.textContent = n.text;
+        li.appendChild(tx);
+        var btn = document.createElement("button"); btn.textContent = "✕"; btn.setAttribute("aria-label", "Delete note");
+        btn.addEventListener("click", function () {
+          notes = notes.filter(function (x) { return x.id !== n.id; });
+          renderNotes(); sysLog("Note deleted.");
+        });
+        li.appendChild(btn); ul.appendChild(li);
+      });
+    }
+    function addNote(text) {
+      text = String(text || "").trim();
+      if (!text) return false;
+      notes.push({ id: Date.now() + Math.random(), text: text });
+      renderNotes();
+      return true;
+    }
+    $("noteAdd").addEventListener("click", function () {
+      if (addNote($("noteInput").value)) { $("noteInput").value = ""; sysLog("Note stored in memory banks."); }
+    });
+    $("noteInput").addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && addNote(this.value)) { this.value = ""; sysLog("Note stored in memory banks."); }
+    });
+    renderNotes();
+
     /* ============================== speech out (TTS) ============================== */
     var voices = [];
-    function loadVoices() { try { voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : []; } catch (e) { voices = []; } }
+    function isMalayVoice(v) {
+      if (!v) return false;
+      var lang = (v.lang || "").toLowerCase().replace("_", "-");
+      var name = (v.name || "").toLowerCase();
+      return lang.indexOf("ms") === 0 || lang === "ms-my" || /malay|melayu|bahasa|amira|osman|salim/.test(name);
+    }
+    function isEnglishVoice(v) {
+      if (!v) return false;
+      var lang = (v.lang || "").toLowerCase().replace("_", "-");
+      return lang.indexOf("en") === 0;
+    }
+    function malayVoices() { return voices.filter(isMalayVoice); }
+    function englishVoices() { return voices.filter(isEnglishVoice); }
+    function bestMalayVoice() {
+      var mv = malayVoices();
+      if (!mv.length) return null;
+      // Prefer exact ms-MY, then Google Bahasa, then any ms-*
+      var exact = mv.filter(function (v) { return (v.lang || "").toLowerCase().replace("_", "-") === "ms-my"; });
+      var pool = exact.length ? exact : mv;
+      var google = pool.filter(function (v) { return /google/i.test(v.name); });
+      if (google.length) return google[0];
+      var named = pool.filter(function (v) { return /amira|female|perempuan/i.test(v.name); });
+      return named.length ? named[0] : pool[0];
+    }
+    function bestEnglishVoice() {
+      var ev = englishVoices();
+      if (!ev.length) return null;
+      var gb = ev.filter(function (v) { return /en[-_]gb/i.test(v.lang || "") || /daniel|george|arthur|brian|ryan/i.test(v.name); });
+      return gb.length ? gb[0] : ev[0];
+    }
+    function syncLangButtons() {
+      var enBtn = $("langBtnEn"), bmBtn = $("langBtnBm");
+      if (enBtn) enBtn.setAttribute("aria-pressed", String(state.lang !== "ms-MY"));
+      if (bmBtn) bmBtn.setAttribute("aria-pressed", String(state.lang === "ms-MY"));
+      var sel = $("langSel"); if (sel && sel.value !== state.lang) sel.value = state.lang;
+    }
+    function updateBmStatus() {
+      var badge = $("bmBadge"), status = $("bmStatus");
+      if (!badge || !status) return;
+      var mv = malayVoices();
+      if (!window.speechSynthesis) {
+        badge.textContent = "TIADA ENJIN SUARA"; badge.className = "vs-bm-badge none";
+        status.innerHTML = "Pelayar ini tiada enjin pertuturan. JARVIS BM masih boleh <b>menerima arahan teks BM</b> dan membalas dalam teks.";
+        return;
+      }
+      if (mv.length) {
+        var best = bestMalayVoice();
+        badge.textContent = mv.length + " SUARA BM ✓"; badge.className = "vs-bm-badge ok";
+        status.innerHTML = "Dikesan <b>" + mv.length + " suara Melayu</b> pada peranti ini. Terbaik: <b>" + esc(best ? best.name + " · " + best.lang : "—") + "</b>. Tekan <b>GUNA SUARA BM TERBAIK</b> atau pilih kumpulan BAHASA MELAYU di atas — JARVIS akan bertutur BM penuh sebagai “Tuanku”.";
+      } else {
+        badge.textContent = "TIADA SUARA BM"; badge.className = "vs-bm-badge none";
+        status.innerHTML = "Tiada suara <b>ms-MY</b> dikesan pada peranti ini buat masa ini. JARVIS tetap faham arahan BM dan akan cuba bertutur BM dengan suara lalai peranti (sebutan mungkin berbunyi Inggeris). Untuk suara Melayu sebenar, pasang pek suara Melayu pada peranti — lihat panduan di bawah.";
+      }
+    }
+    function loadVoices() {
+      try { voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : []; } catch (e) { voices = []; }
+      populateVoiceList();
+      updateBmStatus();
+      syncLangButtons();
+    }
+    function populateVoiceList() {
+      var sel = $("voiceSel"); if (!sel) return;
+      var current = state.voiceURI;
+      sel.innerHTML = "";
+      var auto = document.createElement("option");
+      auto.value = ""; auto.textContent = state.lang === "ms-MY" ? "AUTO · JARVIS BM (PILIH SUARA MELAYU TERBAIK)" : "AUTO · JARVIS DEFAULT";
+      sel.appendChild(auto);
+      function addGroup(label, list) {
+        if (!list.length) return;
+        var g = document.createElement("optgroup"); g.label = label;
+        list.slice().sort(function (a, b) { return a.name < b.name ? -1 : a.name > b.name ? 1 : 0; }).forEach(function (v) {
+          var o = document.createElement("option");
+          o.value = v.voiceURI;
+          o.textContent = v.name + " · " + v.lang + (v.default ? " · DEFAULT" : "");
+          g.appendChild(o);
+        });
+        sel.appendChild(g);
+      }
+      var mv = malayVoices(), ev = englishVoices();
+      var others = voices.filter(function (v) { return !isMalayVoice(v) && !isEnglishVoice(v); });
+      addGroup("🇲🇾 BAHASA MELAYU · ms-MY (" + mv.length + ")", mv);
+      addGroup("ENGLISH (" + ev.length + ")", ev);
+      addGroup("OTHER LANGUAGES (" + others.length + ")", others);
+      // If no grouping matched (e.g. voices without lang), fall back to flat list
+      if (!mv.length && !ev.length && !others.length && voices.length) {
+        voices.forEach(function (v) {
+          var o = document.createElement("option"); o.value = v.voiceURI; o.textContent = v.name + " · " + (v.lang || "");
+          sel.appendChild(o);
+        });
+      }
+      sel.value = current;
+      if (sel.value !== current) { state.voiceURI = ""; sel.value = ""; }
+      var mvCount = mv.length;
+      $("voiceCount").textContent = voices.length
+        ? (voices.length + (voices.length === 1 ? " VOICE" : " VOICES") + " ON THIS DEVICE · " + mvCount + " MELAYU (ms-MY) · " + ev.length + " ENGLISH")
+        : "NO VOICES DETECTED ON THIS DEVICE";
+    }
     if (window.speechSynthesis) { loadVoices(); window.speechSynthesis.onvoiceschanged = loadVoices; }
     function pickVoice(lang) {
       if (!voices.length) return null;
+      if (lang === "ms-MY") {
+        var bm = bestMalayVoice();
+        if (bm) return bm;
+        // No Malay voice installed — fall back to any voice but keep lang=ms-MY so browser tries BM pronunciation rules
+        return null;
+      }
       var pref = voices.filter(function (v) { return v.lang && v.lang.toLowerCase().indexOf(lang.slice(0, 2)) === 0; });
       if (!pref.length) return null;
       var male = pref.filter(function (v) { return /male|daniel|george|arthur|brian|ryan|david|guy|en[-_ ]gb/i.test(v.name); });
       return (lang === "en-GB" && male.length ? male[0] : pref[0]);
+    }
+    function setLanguage(newLang, opts) {
+      opts = opts || {};
+      state.lang = newLang;
+      syncLangButtons();
+      populateVoiceList();
+      if (newLang === "ms-MY" && !opts.keepVoice) {
+        var bm = bestMalayVoice();
+        if (bm) { state.voiceURI = bm.voiceURI; var vs = $("voiceSel"); if (vs) vs.value = bm.voiceURI; }
+        else if (!opts.keepVoice) { state.voiceURI = ""; var vs2 = $("voiceSel"); if (vs2) vs2.value = ""; }
+      }
+      if (newLang !== "ms-MY" && !opts.keepVoice) {
+        // Keep a manually chosen English voice, otherwise stay on AUTO for EN
+        var cur = voices.filter(function (v) { return v.voiceURI === state.voiceURI; })[0];
+        if (cur && isMalayVoice(cur)) { state.voiceURI = ""; var vs3 = $("voiceSel"); if (vs3) vs3.value = ""; }
+      }
+      updateBmStatus();
     }
     var ampTimer = null;
     function say(text, force) {
@@ -901,8 +1348,15 @@
       try {
         window.speechSynthesis.cancel();
         var u = new SpeechSynthesisUtterance(text);
-        u.lang = state.lang; u.rate = 1.02; u.pitch = 0.85;
-        var v = pickVoice(state.lang); if (v) u.voice = v;
+        var v = null;
+        if (state.voiceURI) {
+          var match = voices.filter(function (x) { return x.voiceURI === state.voiceURI; });
+          if (match.length) v = match[0];
+        }
+        if (!v) v = pickVoice(state.lang);
+        if (v) { u.voice = v; u.lang = v.lang || state.lang; }
+        else { u.lang = state.lang; }
+        u.rate = state.rate; u.pitch = state.pitch;
         u.onstart = function () {
           setMode("speaking"); $("rVoice").textContent = "TRANSMITTING";
           clearInterval(ampTimer);
@@ -916,6 +1370,94 @@
         window.speechSynthesis.speak(u);
       } catch (e) { /* speech unavailable in this context */ }
     }
+
+    /* ============================== voice picker wiring ============================== */
+    $("voiceSel").addEventListener("change", function () {
+      state.voiceURI = this.value;
+      if (this.value) {
+        var chosen = voices.filter(function (v) { return v.voiceURI === this.value; })[0];
+        sysLog("Voice set to " + this.options[this.selectedIndex].textContent + ".");
+        // Auto-sync language to the chosen voice family
+        if (chosen && isMalayVoice(chosen) && state.lang !== "ms-MY") {
+          setLanguage("ms-MY", { keepVoice: true }); state.voiceURI = this.value; this.value = state.voiceURI;
+          sysLog("Bahasa bertukar ke Bahasa Melayu — suara Melayu dipilih.");
+        } else if (chosen && isEnglishVoice(chosen) && state.lang === "ms-MY") {
+          setLanguage("en-GB", { keepVoice: true }); state.voiceURI = this.value; this.value = state.voiceURI;
+          sysLog("Language switched to English — English voice selected.");
+        }
+      } else {
+        sysLog(state.lang === "ms-MY" ? "Suara ditetapkan automatik — JARVIS akan pilih suara Melayu terbaik." : "Voice set to automatic selection.");
+        populateVoiceList();
+      }
+    });
+    $("pitchRange").addEventListener("input", function () {
+      state.pitch = parseFloat(this.value);
+      $("pitchVal").textContent = state.pitch.toFixed(2);
+    });
+    $("rateRange").addEventListener("input", function () {
+      state.rate = parseFloat(this.value);
+      $("rateVal").textContent = state.rate.toFixed(2);
+    });
+    function sayAs(lang, text) {
+      // Speak a one-off line in a specific language without permanently changing UI lang if needed
+      var prevLang = state.lang, prevVoice = state.voiceURI;
+      if (lang === "ms-MY") {
+        var bm = bestMalayVoice();
+        if (bm) state.voiceURI = bm.voiceURI;
+        state.lang = "ms-MY";
+      } else {
+        state.lang = "en-GB";
+        var en = bestEnglishVoice(); if (en && (!prevVoice || isMalayVoice(voices.filter(function(v){return v.voiceURI===prevVoice;})[0]))) state.voiceURI = en.voiceURI;
+      }
+      say(text, true);
+      // Restore after a tick — say() already captured voice/lang synchronously via utterance creation in most browsers;
+      // keep BM active if user tested BM (friendlier), restore EN test to previous only if it was BM
+      if (lang === "ms-MY") { setLanguage("ms-MY", { keepVoice: true }); if (bestMalayVoice()) { state.voiceURI = bestMalayVoice().voiceURI; var s1 = $("voiceSel"); if (s1) s1.value = state.voiceURI; } syncLangButtons(); }
+      else if (prevLang === "ms-MY") { /* EN test from BM mode: stay in BM UI, voice restore */ state.lang = prevLang; state.voiceURI = prevVoice; syncLangButtons(); }
+    }
+    $("voiceTest").addEventListener("click", function () {
+      sayAs("en-GB", "At your service, sir. Voice systems are functioning within normal parameters.");
+    });
+    $("voiceTestBm").addEventListener("click", function () {
+      sayAs("ms-MY", "Sedia berkhidmat, Tuanku. Sistem suara Bahasa Melayu berfungsi dengan baik. Semua sistem beroperasi seperti biasa.");
+    });
+    $("langBtnEn").addEventListener("click", function () {
+      setLanguage("en-GB");
+      sysLog("Voice language set to English.");
+      say("Very good, sir. English it is.", true);
+    });
+    $("langBtnBm").addEventListener("click", function () {
+      setLanguage("ms-MY");
+      var bm = bestMalayVoice();
+      sysLog(bm ? ("Suara Bahasa Melayu aktif — " + bm.name + " (" + bm.lang + ").") : "Bahasa Melayu aktif — tiada suara ms-MY dikesan, menggunakan suara lalai peranti untuk BM.");
+      say(bm ? "Baik, Tuanku. Patik bertutur dalam Bahasa Melayu sekarang, dengan suara Melayu terbaik pada peranti ini." : "Baik, Tuanku. Patik bertutur dalam Bahasa Melayu sekarang. Nota: tiada suara Melayu khas dikesan pada peranti ini, jadi sebutan menggunakan suara lalai.", true);
+    });
+    $("bmBestBtn").addEventListener("click", function () {
+      var bm2 = bestMalayVoice();
+      if (!bm2) {
+        sysLog("Tiada suara Melayu (ms-MY) dikesan pada peranti ini.");
+        // Still switch to BM mode so recognition + replies are BM
+        setLanguage("ms-MY");
+        say("Maaf Tuanku, tiada suara Melayu dikesan pada peranti ini. Patik tetap bertutur dalam Bahasa Melayu dengan suara lalai. Sila pasang pek suara Bahasa Melayu untuk sebutan yang sebenar.", true);
+        return;
+      }
+      setLanguage("ms-MY", { keepVoice: true });
+      state.voiceURI = bm2.voiceURI;
+      var sel = $("voiceSel"); if (sel) sel.value = bm2.voiceURI;
+      syncLangButtons(); updateBmStatus();
+      sysLog("Suara BM terbaik dipilih: " + bm2.name + " · " + bm2.lang + ".");
+      say("Baik, Tuanku. Suara Melayu terbaik telah dipilih: " + bm2.name + ". Patik sedia berkhidmat dalam Bahasa Melayu.", true);
+    });
+    $("bmPresetBtn").addEventListener("click", function () {
+      // JARVIS BM tuning: calm, slightly lower pitch, measured pace for clear Malay diction
+      state.pitch = 0.82; state.rate = 0.94;
+      $("pitchRange").value = "0.82"; $("pitchVal").textContent = "0.82";
+      $("rateRange").value = "0.94"; $("rateVal").textContent = "0.94";
+      setLanguage("ms-MY");
+      var bm3 = bestMalayVoice(); if (bm3) { state.voiceURI = bm3.voiceURI; var s3 = $("voiceSel"); if (s3) s3.value = bm3.voiceURI; }
+      sysLog("Talaan JARVIS BM digunakan — pitch 0.82, rate 0.94, suara Melayu terbaik.");
+      say("Talaan JARVIS Bahasa Melayu digunakan, Tuanku. Nada tenang, kelajuan sederhana, sebutan lebih jelas.", true);
+    });
 
     /* ============================== speech in (recognition) ============================== */
     var Recog = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1003,7 +1545,7 @@
       "Kenapa telefon bimbit pakai cermin mata? Sebab dia dah hilang contact, Tuanku.",
       "Ikan apa yang pandai guna komputer? Ikan yang ada… mouse, Tuanku."
     ];
-    function isBM(q) { return /\b(cuaca|pukul|masa|tarikh|bateri|buka|kira|lawak|siapa|tolong|ingatkan|pemasa|minit|saat|jam|hari ini|terima kasih|sistem|apa khabar|nama)\b/.test(q); }
+    function isBM(q) { return /\b(cuaca|pukul|masa|tarikh|bateri|buka|kira|lawak|siapa|tolong|ingatkan|pemasa|minit|saat|jam|hari ini|terima kasih|sistem|apa khabar|nama|tuanku|patik|selamat|berapa|boleh|cerita|tukar|berita|solat|khabar|suara|melayu|bahasa)\b/.test(q); }
 
     function statusReport(bm) {
       var parts = [];
@@ -1031,6 +1573,79 @@
       return { ms: n * mult, label: n + " " + u };
     }
 
+    /* ============================== unit converter ============================== */
+    var UNITS = {
+      km: { d: "len", f: 1000, label: "kilometres" }, kilometer: { d: "len", f: 1000, label: "kilometres" }, kilometre: { d: "len", f: 1000, label: "kilometres" },
+      m: { d: "len", f: 1, label: "metres" }, meter: { d: "len", f: 1, label: "metres" }, metre: { d: "len", f: 1, label: "metres" },
+      cm: { d: "len", f: 0.01, label: "centimetres" },
+      mm: { d: "len", f: 0.001, label: "millimetres" },
+      mi: { d: "len", f: 1609.344, label: "miles" }, mile: { d: "len", f: 1609.344, label: "miles" }, miles: { d: "len", f: 1609.344, label: "miles" }, batu: { d: "len", f: 1609.344, label: "miles" },
+      ft: { d: "len", f: 0.3048, label: "feet" }, feet: { d: "len", f: 0.3048, label: "feet" }, foot: { d: "len", f: 0.3048, label: "feet" }, kaki: { d: "len", f: 0.3048, label: "feet" },
+      in: { d: "len", f: 0.0254, label: "inches" }, inch: { d: "len", f: 0.0254, label: "inches" }, inches: { d: "len", f: 0.0254, label: "inches" }, inci: { d: "len", f: 0.0254, label: "inches" },
+      kg: { d: "mass", f: 1, label: "kilograms" }, kilo: { d: "mass", f: 1, label: "kilograms" }, kilogram: { d: "mass", f: 1, label: "kilograms" },
+      g: { d: "mass", f: 0.001, label: "grams" }, gram: { d: "mass", f: 0.001, label: "grams" }, grams: { d: "mass", f: 0.001, label: "grams" },
+      lb: { d: "mass", f: 0.45359237, label: "pounds" }, lbs: { d: "mass", f: 0.45359237, label: "pounds" }, pound: { d: "mass", f: 0.45359237, label: "pounds" }, pounds: { d: "mass", f: 0.45359237, label: "pounds" },
+      oz: { d: "mass", f: 0.0283495231, label: "ounces" }, ounce: { d: "mass", f: 0.0283495231, label: "ounces" }, ounces: { d: "mass", f: 0.0283495231, label: "ounces" },
+      l: { d: "vol", f: 1, label: "litres" }, liter: { d: "vol", f: 1, label: "litres" }, litre: { d: "vol", f: 1, label: "litres" }, liters: { d: "vol", f: 1, label: "litres" }, litres: { d: "vol", f: 1, label: "litres" },
+      ml: { d: "vol", f: 0.001, label: "millilitres" },
+      gal: { d: "vol", f: 3.78541, label: "US gallons" }, gallon: { d: "vol", f: 3.78541, label: "US gallons" }, gallons: { d: "vol", f: 3.78541, label: "US gallons" }, gelen: { d: "vol", f: 3.78541, label: "US gallons" },
+      c: { d: "temp", label: "degrees Celsius" }, celsius: { d: "temp", label: "degrees Celsius" }, celcius: { d: "temp", label: "degrees Celsius" },
+      f: { d: "temp", label: "degrees Fahrenheit" }, fahrenheit: { d: "temp", label: "degrees Fahrenheit" },
+      k: { d: "temp", label: "kelvin" }, kelvin: { d: "temp", label: "kelvin" }
+    };
+    function fmtNum(n) { return String(Math.round(n * 10000) / 10000); }
+    function convertUnits(q) {
+      var m = q.replace(/°/g, "").match(/(\d+(?:\.\d+)?)\s*([a-z]+)\s*(?:to|ke|in|=)\s*([a-z]+)/);
+      if (!m) return null;
+      var val = parseFloat(m[1]), a = UNITS[m[2]], b = UNITS[m[3]];
+      if (!a || !b || a.d !== b.d) return null;
+      var out;
+      if (a.d === "temp") {
+        var cVal = m[2] === "f" ? (val - 32) * 5 / 9 : m[2] === "k" ? val - 273.15 : val;
+        out = m[3] === "f" ? cVal * 9 / 5 + 32 : m[3] === "k" ? cVal + 273.15 : cVal;
+      } else {
+        out = val * a.f / b.f;
+      }
+      return val + " " + a.label + " is " + fmtNum(out) + " " + b.label + ".";
+    }
+    /* days between today and a parsed date phrase; returns null when unparseable */
+    var MON_LOOKUP = { january: 0, jan: 0, february: 1, feb: 1, march: 2, mar: 2, april: 3, apr: 3, may: 4, june: 5, jun: 5, july: 6, jul: 6, august: 7, aug: 7, september: 8, sep: 8, sept: 8, october: 9, oct: 9, november: 10, nov: 10, december: 11, dec: 11,
+      januari: 0, februari: 1, mac: 2, mei: 4, jun: 5, julai: 6, ogos: 7, oktober: 9, disember: 11 };
+    function parseDatePhrase(s) {
+      s = s.trim().replace(/[?.!,]+$/, "");
+      if (/\bdubai\b/.test(s) || /\bfinals?\b/.test(s)) return { date: new Date(2027, 0, 10), label: "the AI Film Award finals in Dubai" };
+      if (/\bpremiere\b/.test(s)) return { date: new Date(2027, 0, 9), label: "the Dubai premiere" };
+      if (/new year/.test(s) || /tahun baru/.test(s)) { var ny = new Date(); var y = ny.getFullYear(); return { date: new Date(ny.getMonth() === 0 && ny.getDate() === 1 ? y : y + 1, 0, 1), label: "New Year" }; }
+      var iso = s.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (iso) return { date: new Date(+iso[1], +iso[2] - 1, +iso[3]), label: iso[3] + " " + MON_EN[+iso[2] - 1] + " " + iso[1] };
+      var dm = s.match(/(\d{1,2})(?:st|nd|rd|th)?\s+([a-z]+)(?:\s+(\d{4}))?/);
+      if (dm && MON_LOOKUP[dm[2]] !== undefined) {
+        var yr = dm[3] ? +dm[3] : new Date().getFullYear();
+        var dt = new Date(yr, MON_LOOKUP[dm[2]], +dm[1]);
+        if (!dm[3] && dt < new Date(new Date().toDateString())) dt = new Date(yr + 1, MON_LOOKUP[dm[2]], +dm[1]);
+        return { date: dt, label: dm[1] + " " + MON_EN[MON_LOOKUP[dm[2]]] + " " + dt.getFullYear() };
+      }
+      var md = s.match(/([a-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(\d{4}))?/);
+      if (md && MON_LOOKUP[md[1]] !== undefined) {
+        var yr2 = md[3] ? +md[3] : new Date().getFullYear();
+        var dt2 = new Date(yr2, MON_LOOKUP[md[1]], +md[2]);
+        if (!md[3] && dt2 < new Date(new Date().toDateString())) dt2 = new Date(yr2 + 1, MON_LOOKUP[md[1]], +md[2]);
+        return { date: dt2, label: md[2] + " " + MON_EN[MON_LOOKUP[md[1]]] + " " + dt2.getFullYear() };
+      }
+      return null;
+    }
+    function daysUntilPhrase(s, bm) {
+      var p = parseDatePhrase(s);
+      if (!p) return null;
+      var today = new Date(); today.setHours(0, 0, 0, 0);
+      var target = new Date(p.date); target.setHours(0, 0, 0, 0);
+      var days = Math.round((target - today) / 86400000);
+      if (days < 0) return bm ? (p.label + " telah berlalu " + Math.abs(days) + " hari lepas, Tuanku.") : (cap(p.label) + " was " + Math.abs(days) + " day" + (Math.abs(days) === 1 ? "" : "s") + " ago, sir.");
+      if (days === 0) return bm ? ("Hari ini, Tuanku — " + p.label + ".") : ("Today, sir — " + p.label + ".");
+      return bm ? ("Lagi " + days + " hari ke " + p.label + ", Tuanku.") : (days + " day" + (days === 1 ? "" : "s") + " until " + p.label + ", sir.");
+    }
+    function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
     function handleCommand(raw) {
       var text = (raw || "").trim();
       if (!text) return;
@@ -1041,6 +1656,46 @@
       var bm = state.lang === "ms-MY" || isBM(q);
       var respond = function (msg, force) { setTimeout(function () { if (state.mode === "thinking") setMode("idle"); say(msg, force); }, reducedMotion ? 60 : 420); };
 
+      // --- switch language by voice/text command ---
+      if (/\b(cakap melayu|bertutur melayu|bahasa melayu|suara melayu|speak malay|malay voice|tukar.*melayu|guna.*melayu)\b/.test(q)) {
+        setLanguage("ms-MY");
+        var bmCmd = bestMalayVoice();
+        if (bmCmd) { state.voiceURI = bmCmd.voiceURI; var vsCmd = $("voiceSel"); if (vsCmd) vsCmd.value = bmCmd.voiceURI; }
+        respond(bmCmd ? ("Baik, Tuanku. Patik kini bertutur dalam Bahasa Melayu dengan suara " + bmCmd.name + ". Ada apa yang boleh patik bantu?") : "Baik, Tuanku. Patik kini bertutur dalam Bahasa Melayu. Tiada suara Melayu khas dikesan, jadi patik guna suara lalai peranti ini.", true);
+        return;
+      }
+      if (/\b(cakap inggeris|speak english|english voice|tukar.*inggeris)\b/.test(q)) {
+        setLanguage("en-GB");
+        respond("Very good, sir. Switching to English.", true);
+        return;
+      }
+      if (/\b(apa khabar|assalamualaikum)\b/.test(q)) {
+        respond(bm ? "Khabar baik, Tuanku. Patik sihat dan semua sistem beroperasi dengan baik. Tuanku apa khabar? Ada apa yang boleh patik bantu hari ini?" : "I am well, sir. All systems are operating well. How may I assist you today?");
+        return;
+      }
+
+      // --- notes ---
+      var noteMatch = text.match(/^(?:note|catat(?:kan)?|nota)\s*[:\-]?\s+(.+)$/i);
+      if (noteMatch) {
+        addNote(noteMatch[1]);
+        respond(bm ? "Dicatat, Tuanku. Nota disimpan dalam bank memori sesi ini." : "Noted, sir. Stored in this session's memory banks.");
+        return;
+      }
+      if (/^(?:show|list|senarai|tunjuk).{0,12}(?:notes?|nota)\b/.test(q) || q === "notes" || q === "nota") {
+        respond(notes.length
+          ? (bm ? ("Tuanku ada " + notes.length + " nota: " + notes.map(function (n) { return n.text; }).join("; ") + ".")
+                : ("You have " + notes.length + " note" + (notes.length > 1 ? "s" : "") + ", sir: " + notes.map(function (n) { return n.text; }).join("; ") + "."))
+          : (bm ? "Tiada nota dalam sesi ini, Tuanku." : "No notes stored this session, sir."));
+        return;
+      }
+
+      // --- unit converter ---
+      if (/^(convert|tukar|tukarkan)\b/.test(q)) {
+        var cvt = convertUnits(q);
+        if (cvt) respond(cvt);
+        else respond(bm ? "Maaf Tuanku, penukaran itu tidak patik kenali. Cuba: tukar 10 km ke batu, atau convert 100 f to c." : "Apologies, sir — I could not parse that conversion. Try: convert 10 km to miles, or convert 100 f to c.");
+        return;
+      }
       // --- calculator: explicit keywords or bare expression ---
       var calcMatch = q.match(/^(?:calculate|calc|compute|kira|hitung|what is|berapa)\s+(.+)$/);
       var expr = null;
@@ -1076,12 +1731,24 @@
         respond((bm ? "Baik, Tuanku. Pemasa ditetapkan untuk " : "Very good, sir. Timer set for ") + fmtDur(dur.ms) + ": " + label + ".");
         return;
       }
+      // --- Kastam KLIA news (dedicated) ---
+      if (/\bklia\b/.test(q)) {
+        var kliaNews = NEWS.filter(function (n) { return n.klia; });
+        var kliaHeads = kliaNews.map(function (n, i) { return (i + 1) + ". " + n.title + " (" + n.source + ", " + newsDateLabel(n.date) + ")."; }).join(" ");
+        respond(bm
+          ? ("Berita Kastam KLIA, Tuanku — " + kliaNews.length + " item dalam wire: " + kliaHeads + " Butiran penuh, ringkasan dan pautan sumber ada dalam panel News Wire bertanda KLIA.")
+          : ("Kastam KLIA headlines, sir — " + kliaNews.length + " items in the wire: " + kliaHeads + " Full summaries and source links are in the News Wire panel, tagged KLIA."));
+        return;
+      }
       // --- Kastam Malaysia news wire ---
       if (/\b(kastam|customs|berita|headlines?|news)\b/.test(q)) {
-        var topHeads = NEWS.slice(0, 3).map(function (n, i) { return (i + 1) + ". " + n.title + "."; }).join(" ");
+        var kliaAll = NEWS.filter(function (n) { return n.klia; });
+        // Rotation: top 2 overall + top KLIA item, so KLIA is always in the spoken summary
+        var rot = [NEWS[0], NEWS[1], kliaAll[0]].filter(Boolean);
+        var topHeads = rot.map(function (n, i) { return (i + 1) + ". " + n.title + "."; }).join(" ");
         respond(bm
-          ? ("Berita Kastam terkini, Tuanku. " + topHeads + " Senarai penuh ada dalam panel News Wire di sebelah kanan.")
-          : ("The latest from the Kastam Malaysia wire, sir. " + topHeads + " The full feed is in the News Wire panel."));
+          ? ("Berita Kastam terkini, Tuanku — " + NEWS.length + " item termasuk " + kliaAll.length + " berita KLIA. " + topHeads + " Sebut “berita KLIA” untuk fokus KLIA sahaja. Senarai penuh ada dalam panel News Wire.")
+          : ("The latest from the Kastam Malaysia wire, sir — " + NEWS.length + " items including " + kliaAll.length + " KLIA stories. " + topHeads + " Say “KLIA news” for KLIA only. The full feed is in the News Wire panel."));
         return;
       }
       // --- briefing: time + weather + top headline + timers ---
@@ -1097,6 +1764,23 @@
           ? (bm ? ("Tuanku ada " + state.tasks.length + " pemasa aktif.") : ("You have " + state.tasks.length + " active timer" + (state.tasks.length > 1 ? "s" : "") + " running."))
           : (bm ? "Tiada pemasa aktif." : "No active timers."));
         respond(bparts.join(" "));
+        return;
+      }
+      // --- prayer times ---
+      if (/\b(solat|prayer|maghrib|subuh|zohor|asar|isyak|fajr|dhuhr|isha)\b/.test(q)) {
+        if (prayerTimes) {
+          var pnow = new Date(), pmins = pnow.getHours() * 60 + pnow.getMinutes();
+          var pnext = null;
+          for (var pi2 = 0; pi2 < prayerTimes.length; pi2++) {
+            if (prayerTimes[pi2].name !== "Syuruk" && prayerTimes[pi2].mins > pmins) { pnext = prayerTimes[pi2]; break; }
+          }
+          var plist = prayerTimes.map(function (p) { return p.name + " " + p.label; }).join(", ");
+          respond(bm
+            ? ("Waktu solat hari ini, Tuanku: " + plist + ". " + (pnext ? ("Solat berikutnya: " + pnext.name + " pukul " + pnext.label + ".") : "Solat berikutnya Subuh esok."))
+            : ("Today's prayer times, sir: " + plist + ". " + (pnext ? ("Next prayer: " + pnext.name + " at " + pnext.label + ".") : "The next prayer is Subuh tomorrow.")));
+        } else {
+          respond(bm ? "Sebentar Tuanku, jadual solat sedang dimuatkan." : "One moment, sir — the prayer schedule is still loading.");
+        }
         return;
       }
       // --- weather ---
@@ -1147,8 +1831,36 @@
       // --- help ---
       if (/\b(help|tolong|what can you do|boleh buat apa|command|arahan)\b/.test(q)) {
         respond(bm
-          ? "Patik boleh: bacakan berita Kastam Malaysia terkini, beri taklimat penuh (masa, cuaca dan berita utama), beritahu masa dan tarikh, cuaca semasa, status sistem dan bateri, kira matematik, buka laman seperti YouTube atau Gmail, tetapkan pemasa dan peringatan, serta ceritakan lawak. Cuba taip atau sebut salah satu."
-          : "At your disposal, sir: the latest Kastam Malaysia headlines, a full briefing — time, weather and the top story — plus the time and date, live weather, system and battery status, calculations, opening sites such as YouTube or Gmail, timers and reminders, and the occasional joke. Type or say a command to begin.");
+          ? "Patik boleh: bacakan berita Kastam Malaysia terkini termasuk berita Kastam KLIA (sebut “berita KLIA”), beri taklimat penuh (masa, cuaca dan berita utama), beritahu masa dan tarikh, cuaca semasa, waktu solat JAKIM dan solat berikutnya, status sistem dan bateri, kira matematik, tukar unit (cth. tukar 10 km ke batu), buka laman seperti YouTube atau Gmail, tetapkan pemasa dan peringatan, simpan nota sesi, kira hari ke sesuatu tarikh (cth. berapa hari lagi ke Dubai), lambung syiling atau dadu, serta ceritakan lawak. Cuba taip atau sebut salah satu."
+          : "At your disposal, sir: the latest Kastam Malaysia headlines including Kastam KLIA news (say “KLIA news”), a full briefing — time, weather and the top story — plus the time and date, live weather with UV and sunrise data, JAKIM prayer times with the next prayer, system and battery status, calculations, unit conversions (try: convert 10 km to miles), opening sites such as YouTube or Gmail, timers and reminders, session notes, day counts to a date (try: days until Dubai), a coin flip or dice roll, and the occasional joke. Type or say a command to begin.");
+        return;
+      }
+      // --- chance: coin, dice, random number ---
+      if (/\b(coin|syiling)\b/.test(q) && /\b(flip|toss|baling|lambung)\b/.test(q)) {
+        var heads = Math.random() < 0.5;
+        respond(bm ? ("Patik lambungkan… " + (heads ? "Kepala" : "Ekor") + ", Tuanku.") : ("Flipping… it's " + (heads ? "heads" : "tails") + ", sir."));
+        return;
+      }
+      if (/\b(dice|die|dadu)\b/.test(q)) {
+        var roll = 1 + Math.floor(Math.random() * 6);
+        respond(bm ? ("Dadu bergolek… " + roll + ", Tuanku.") : ("Rolling… you got a " + roll + ", sir."));
+        return;
+      }
+      if (/\b(random number|nombor rawak|pick a number|nombor antara)\b/.test(q)) {
+        var rm = q.match(/between\s+(\d+)\s+and\s+(\d+)|antara\s+(\d+)\s+(?:dan|hingga|ke)\s+(\d+)/);
+        var lo = rm ? Number(rm[1] || rm[3]) : 1, hi = rm ? Number(rm[2] || rm[4]) : 100;
+        if (hi < lo) { var tmp = lo; lo = hi; hi = tmp; }
+        var rn = lo + Math.floor(Math.random() * (hi - lo + 1));
+        respond(bm ? ("Nombor rawak antara " + lo + " dan " + hi + ": " + rn + ", Tuanku.") : ("A random number between " + lo + " and " + hi + ": " + rn + ", sir."));
+        return;
+      }
+      // --- days until / countdown queries ---
+      var duMatch = q.match(/(?:days?\s+(?:until|till|before)|countdown\s+to|berapa\s+hari[^?]*?(?:ke|hingga|sebelum|untuk)|hari\s+(?:ke|hingga))\s+(.+)$/);
+      if (!duMatch && /\bdubai\b/.test(q) && /\b(days?|countdown|bila|when|lagi)\b/.test(q)) duMatch = [null, "dubai"];
+      if (duMatch) {
+        var du = daysUntilPhrase(duMatch[1], bm);
+        if (du) { respond(du); return; }
+        respond(bm ? "Maaf Tuanku, tarikh itu tidak dapat patik kenal pasti. Cuba: berapa hari lagi ke Dubai?" : "Apologies, sir — I could not identify that date. Try: how many days until Dubai?");
         return;
       }
       // --- fallback ---
@@ -1158,11 +1870,39 @@
     }
 
     /* ============================== command deck wiring ============================== */
-    function submit() { handleCommand($("cmdInput").value); }
+    var cmdHistory = [], histIdx = -1;
+    function submit() {
+      var v = $("cmdInput").value.trim();
+      if (v) { cmdHistory.push(v); if (cmdHistory.length > 40) cmdHistory.shift(); }
+      histIdx = -1;
+      handleCommand($("cmdInput").value);
+    }
     $("sendBtn").addEventListener("click", submit);
-    $("cmdInput").addEventListener("keydown", function (e) { if (e.key === "Enter") submit(); });
+    $("cmdInput").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { submit(); return; }
+      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+        if (!cmdHistory.length) return;
+        e.preventDefault();
+        if (histIdx === -1) histIdx = cmdHistory.length;
+        histIdx = e.key === "ArrowUp" ? Math.max(0, histIdx - 1) : Math.min(cmdHistory.length, histIdx + 1);
+        this.value = histIdx === cmdHistory.length ? "" : cmdHistory[histIdx];
+      }
+    });
 
-    var CHIPS = ["System status", "What's the weather?", "Berita Kastam", "Morning briefing", "What time is it?", "Kira 128 × 46", "Set a timer for 1 minute", "Open YouTube", "Tell me a joke", "Cuaca hari ini"];
+    $("fsBtn").addEventListener("click", function () {
+      try {
+        if (document.fullscreenElement) { document.exitFullscreen(); }
+        else {
+          var p = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+          if (p && p.catch) p.catch(function () { sysLog("Fullscreen was blocked by the browser frame."); });
+        }
+      } catch (e) { sysLog("Fullscreen is not available in this context."); }
+    });
+    document.addEventListener("fullscreenchange", function () {
+      $("fsBtn").textContent = document.fullscreenElement ? "EXIT FULLSCREEN" : "FULLSCREEN";
+    });
+
+    var CHIPS = ["System status", "What's the weather?", "Berita Kastam", "Berita Kastam KLIA", "Morning briefing", "Waktu solat hari ini", "Convert 10 km to miles", "Days until Dubai", "Flip a coin", "Roll a dice", "What time is it?", "Kira 128 × 46", "Set a timer for 1 minute", "Open YouTube", "Tell me a joke", "Cuaca hari ini", "Apa khabar JARVIS", "Pukul berapa sekarang", "Cerita lawak", "Tukar 5 kg ke batu", "Ingatkan saya minum air dalam 10 minit"];
     CHIPS.forEach(function (c) {
       var b = document.createElement("button"); b.className = "chip"; b.textContent = c;
       b.addEventListener("click", function () { handleCommand(c); });
@@ -1184,10 +1924,18 @@
     $("partyToggle").addEventListener("click", toggleParty);
 
     $("langSel").addEventListener("change", function () {
-      state.lang = this.value;
-      sysLog("Voice language set to " + (state.lang === "ms-MY" ? "Bahasa Melayu." : "English."));
-      say(state.lang === "ms-MY" ? "Baik, Tuanku. Patik bertutur dalam Bahasa Melayu sekarang." : "Very good, sir. English it is.", true);
+      setLanguage(this.value);
+      if (state.lang === "ms-MY") {
+        var bmSel = bestMalayVoice();
+        sysLog("Voice language set to Bahasa Melayu." + (bmSel ? " Suara: " + bmSel.name + "." : " Tiada suara ms-MY dikesan — suara lalai digunakan."));
+        say(bmSel ? "Baik, Tuanku. Patik bertutur dalam Bahasa Melayu sekarang." : "Baik, Tuanku. Patik bertutur dalam Bahasa Melayu sekarang. Tiada suara Melayu khas dikesan, jadi patik guna suara lalai peranti ini.", true);
+      } else {
+        sysLog("Voice language set to English.");
+        say("Very good, sir. English it is.", true);
+      }
     });
+    // Initialise BM UI state
+    syncLangButtons(); updateBmStatus();
 
     /* ============================== greeting ============================== */
     (function greet() {
