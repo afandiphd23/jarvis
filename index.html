@@ -1,0 +1,1210 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>JARVIS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #030608;
+        --bg2: #06121a;
+        --panel: rgba(8, 26, 36, 0.72);
+        --panel-line: rgba(64, 224, 255, 0.28);
+        --cyan: #40e0ff;
+        --cyan-dim: #1b7f9e;
+        --cyan-soft: rgba(64, 224, 255, 0.12);
+        --amber: #ffb340;
+        --red: #ff5470;
+        --green: #3dff9e;
+        --text: #d9f4ff;
+        --text-dim: #7fa8b8;
+        --mono: "Share Tech Mono", ui-monospace, monospace;
+        --disp: "Orbitron", sans-serif;
+        --ui: "Rajdhani", sans-serif;
+        --accent: #40e0ff;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background:
+          radial-gradient(1100px 700px at 50% -10%, rgba(27, 127, 158, 0.20), transparent 60%),
+          radial-gradient(900px 600px at 50% 115%, rgba(27, 127, 158, 0.12), transparent 60%),
+          linear-gradient(180deg, var(--bg2), var(--bg) 40%, var(--bg));
+        color: var(--text);
+        font-family: var(--ui);
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+      /* faint blueprint grid */
+      body::before {
+        content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+        background:
+          linear-gradient(rgba(64,224,255,0.045) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(64,224,255,0.045) 1px, transparent 1px);
+        background-size: 44px 44px;
+        mask-image: radial-gradient(ellipse at 50% 40%, black 30%, transparent 85%);
+      }
+      button, input, select { min-height: 2.25rem; font-family: inherit; }
+      button { cursor: pointer; }
+
+      /* ---------- boot overlay ---------- */
+      #boot {
+        position: fixed; inset: 0; z-index: 60; background: #020507;
+        display: flex; align-items: center; justify-content: center;
+        transition: opacity 0.6s ease;
+      }
+      #boot { transition: opacity 0.35s ease; }
+      #boot.done { opacity: 0; pointer-events: none; visibility: hidden; }
+      #boot .boot-inner { width: min(520px, 88vw); }
+      #boot h1 {
+        font-family: var(--disp); font-weight: 900; letter-spacing: 0.35em;
+        font-size: clamp(1.6rem, 6vw, 2.4rem); color: var(--cyan); margin: 0 0 4px;
+        text-shadow: 0 0 24px rgba(64,224,255,0.65);
+      }
+      #boot .boot-sub { font-family: var(--mono); color: var(--text-dim); font-size: 0.8rem; letter-spacing: 0.12em; margin-bottom: 22px; }
+      #bootLog { font-family: var(--mono); font-size: 0.82rem; line-height: 1.7; color: #9adcf2; min-height: 9.5em; white-space: pre-wrap; }
+      #bootLog .ok { color: var(--green); }
+      #bootBarWrap { height: 3px; background: rgba(64,224,255,0.15); margin-top: 14px; }
+      #bootBar { height: 100%; width: 0%; background: var(--cyan); box-shadow: 0 0 12px var(--cyan); transition: width 0.25s ease; }
+
+      /* ---------- layout ---------- */
+      .shell { position: relative; z-index: 1; max-width: 1460px; margin: 0 auto; padding: 14px clamp(10px, 2.5vw, 28px) 30px; }
+      .topbar {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+        padding: 6px 2px 14px;
+      }
+      .brand { display: flex; align-items: baseline; gap: 14px; min-width: 0; }
+      .brand .name {
+        font-family: var(--disp); font-weight: 900; letter-spacing: 0.32em; font-size: clamp(1.25rem, 3.4vw, 1.8rem);
+        color: var(--cyan); text-shadow: 0 0 18px rgba(64,224,255,0.55); margin: 0;
+      }
+      .brand .tag { font-family: var(--mono); font-size: 0.72rem; color: var(--text-dim); letter-spacing: 0.14em; }
+      .top-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .clockbox { text-align: right; }
+      .clockbox .time { font-family: var(--disp); font-weight: 700; font-size: clamp(1.05rem, 3vw, 1.5rem); letter-spacing: 0.12em; color: #eaf9ff; line-height: 1; }
+      .clockbox .date { font-family: var(--mono); font-size: 0.72rem; color: var(--text-dim); letter-spacing: 0.1em; margin-top: 4px; }
+      .pill {
+        display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; min-height: 2.25rem;
+        border: 1px solid var(--panel-line); background: var(--panel); color: var(--text);
+        font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.08em;
+        clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+      }
+      .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); flex: none; }
+      .dot.off { background: var(--red); box-shadow: 0 0 8px var(--red); }
+      select.pill { appearance: none; padding-right: 12px; }
+      select.pill option { background: #06121a; color: var(--text); }
+
+      .grid {
+        display: grid; gap: 14px;
+        grid-template-columns: 300px minmax(0, 1fr) 300px;
+        grid-template-areas: "left center right" "log log log";
+        align-items: start;
+      }
+      .panel {
+        background: var(--panel); border: 1px solid var(--panel-line);
+        clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+        padding: 14px 16px 16px; backdrop-filter: blur(3px);
+      }
+      .panel h2 {
+        font-family: var(--disp); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.28em;
+        color: var(--cyan); margin: 0 0 12px; display: flex; align-items: center; gap: 10px;
+      }
+      .panel h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--panel-line), transparent); }
+      .col-left { grid-area: left; display: flex; flex-direction: column; gap: 14px; }
+      .col-right { grid-area: right; display: flex; flex-direction: column; gap: 14px; }
+      .center { grid-area: center; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+      .log-panel { grid-area: log; }
+
+      /* diagnostics rows */
+      .diag { display: flex; flex-direction: column; gap: 11px; }
+      .diag-row { display: grid; grid-template-columns: 86px 1fr auto; align-items: center; gap: 10px; font-size: 0.92rem; }
+      .diag-row .k { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.12em; color: var(--text-dim); }
+      .diag-row .v { font-family: var(--mono); font-size: 0.82rem; color: #eaf9ff; text-align: right; white-space: nowrap; }
+      .meter { height: 5px; background: rgba(64,224,255,0.14); position: relative; overflow: hidden; }
+      .meter > i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, var(--cyan-dim), var(--cyan)); box-shadow: 0 0 8px rgba(64,224,255,0.7); transition: width 0.8s ease; }
+      .meter.warn > i { background: linear-gradient(90deg, #9e6a1b, var(--amber)); }
+      .meter.bad > i { background: linear-gradient(90deg, #9e1b3a, var(--red)); }
+
+      /* core */
+      .core-panel { padding: 10px 12px 16px; position: relative; }
+      .core-wrap { position: relative; width: min(430px, 82vw); aspect-ratio: 1; margin: 2px auto 0; }
+      #coreCanvas { width: 100%; height: 100%; display: block; }
+      .core-state {
+        position: absolute; left: 0; right: 0; bottom: 6.5%; text-align: center;
+        font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.3em; color: var(--cyan);
+        text-transform: uppercase; pointer-events: none;
+      }
+      .core-readout {
+        display: flex; justify-content: center; gap: clamp(14px, 4vw, 38px); flex-wrap: wrap; margin-top: 6px;
+        font-family: var(--mono); font-size: 0.74rem; color: var(--text-dim); letter-spacing: 0.08em; text-align: center;
+      }
+      .core-readout b { display: block; color: #eaf9ff; font-size: 1rem; letter-spacing: 0.06em; margin-top: 2px; }
+
+      /* command deck */
+      .cmd-row { display: flex; gap: 10px; align-items: stretch; }
+      #micBtn {
+        flex: none; width: 58px; min-height: 52px; border: 1px solid var(--panel-line);
+        background: var(--cyan-soft); color: var(--cyan);
+        clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+        display: flex; align-items: center; justify-content: center;
+      }
+      #micBtn svg { width: 24px; height: 24px; }
+      #micBtn.listening { background: rgba(255, 84, 112, 0.16); color: var(--red); border-color: rgba(255,84,112,0.5); animation: micPulse 1.1s ease-in-out infinite; }
+      @keyframes micPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,84,112,0.35); } 50% { box-shadow: 0 0 0 9px rgba(255,84,112,0); } }
+      #cmdInput {
+        flex: 1; min-width: 0; background: rgba(3, 12, 18, 0.85); border: 1px solid var(--panel-line);
+        color: #eaf9ff; font-family: var(--mono); font-size: 0.98rem; padding: 10px 14px; outline: none;
+      }
+      #cmdInput:focus { border-color: var(--cyan); box-shadow: 0 0 0 1px rgba(64,224,255,0.35), 0 0 18px rgba(64,224,255,0.12); }
+      #cmdInput::placeholder { color: #4d7182; }
+      #sendBtn {
+        flex: none; padding: 0 20px; border: 1px solid var(--cyan); background: rgba(64,224,255,0.14);
+        color: var(--cyan); font-family: var(--disp); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.2em;
+        clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+      }
+      #sendBtn:hover, #micBtn:hover { background: rgba(64,224,255,0.24); }
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+      .chip {
+        border: 1px solid var(--panel-line); background: rgba(64,224,255,0.06); color: #bfeaff;
+        font-family: var(--mono); font-size: 0.76rem; letter-spacing: 0.04em; padding: 6px 13px; min-height: 2.25rem;
+      }
+      .chip:hover { border-color: var(--cyan); color: #fff; background: rgba(64,224,255,0.16); }
+      .toggles { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+      .toggle {
+        display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--panel-line);
+        background: transparent; color: var(--text-dim); font-family: var(--mono); font-size: 0.74rem;
+        padding: 6px 12px; min-height: 2.25rem; letter-spacing: 0.05em;
+      }
+      .toggle[aria-pressed="true"] { color: var(--cyan); border-color: var(--cyan); background: var(--cyan-soft); }
+      .toggle .sw { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
+
+      /* weather */
+      .wx-now { display: flex; align-items: center; gap: 14px; }
+      .wx-temp { font-family: var(--disp); font-size: 2.5rem; font-weight: 700; color: #eaf9ff; line-height: 1; }
+      .wx-cond { font-size: 1.02rem; font-weight: 600; letter-spacing: 0.04em; }
+      .wx-loc { font-family: var(--mono); font-size: 0.72rem; color: var(--text-dim); letter-spacing: 0.1em; margin-top: 2px; }
+      .wx-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; margin-top: 13px; font-size: 0.9rem; }
+      .wx-grid .k { font-family: var(--mono); font-size: 0.66rem; color: var(--text-dim); letter-spacing: 0.12em; display: block; }
+      .wx-grid .v { font-family: var(--mono); font-size: 0.9rem; color: #eaf9ff; }
+      .wx-days { display: flex; flex-direction: column; gap: 7px; margin-top: 13px; border-top: 1px solid rgba(64,224,255,0.14); padding-top: 11px; }
+      .wx-day { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; font-size: 0.88rem; }
+      .wx-day .d { font-family: var(--mono); font-size: 0.72rem; color: var(--text-dim); letter-spacing: 0.1em; }
+      .wx-day .t { font-family: var(--mono); font-size: 0.82rem; color: #eaf9ff; }
+      .wx-note { font-family: var(--mono); font-size: 0.68rem; color: var(--text-dim); margin-top: 10px; letter-spacing: 0.05em; }
+
+      /* calendar */
+      .cal-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+      .cal-head .m { font-family: var(--disp); font-size: 0.86rem; letter-spacing: 0.16em; color: #eaf9ff; }
+      .cal-head .y { font-family: var(--mono); font-size: 0.74rem; color: var(--text-dim); }
+      table.cal { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 0.78rem; }
+      table.cal th { color: var(--cyan-dim); font-weight: 400; font-size: 0.64rem; letter-spacing: 0.1em; padding: 3px 0; }
+      table.cal td { text-align: center; padding: 4px 0; color: #a9cede; }
+      table.cal td.today { color: #031018; background: var(--cyan); font-weight: 700; box-shadow: 0 0 10px rgba(64,224,255,0.6); }
+      table.cal td.dim { color: #33505e; }
+
+      /* tasks / timers */
+      .task-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+      .task-list li {
+        display: flex; align-items: center; gap: 10px; border: 1px solid rgba(64,224,255,0.16);
+        background: rgba(64,224,255,0.05); padding: 8px 10px; font-size: 0.94rem;
+      }
+      .task-list .tt { font-family: var(--mono); font-size: 0.8rem; color: var(--amber); white-space: nowrap; }
+      .task-list .tx { flex: 1; min-width: 0; }
+      .task-list button {
+        flex: none; min-height: 2.25rem; min-width: 2.25rem; border: 1px solid var(--panel-line);
+        background: transparent; color: var(--text-dim); font-family: var(--mono); font-size: 0.8rem;
+      }
+      .task-list button:hover { color: var(--red); border-color: var(--red); }
+      .task-empty { font-family: var(--mono); font-size: 0.78rem; color: var(--text-dim); letter-spacing: 0.04em; }
+
+      /* log */
+      #log {
+        font-family: var(--mono); font-size: 0.86rem; line-height: 1.65; height: 240px; overflow-y: auto;
+        padding-right: 6px; scrollbar-width: thin; scrollbar-color: var(--cyan-dim) transparent;
+      }
+      #log .ln { display: flex; gap: 10px; padding: 2px 0; border-bottom: 1px dashed rgba(64,224,255,0.07); }
+      #log .ts { color: #4d7182; flex: none; }
+      #log .who { flex: none; width: 64px; letter-spacing: 0.08em; }
+      #log .who.j { color: var(--cyan); }
+      #log .who.u { color: var(--amber); }
+      #log .who.s { color: #5b8296; }
+      #log .msg { flex: 1; min-width: 0; overflow-wrap: anywhere; color: #cfeefb; }
+      #log .msg a { color: var(--cyan); }
+
+      /* headline ticker */
+      .ticker {
+        display: flex; align-items: stretch; border: 1px solid var(--panel-line); background: var(--panel);
+        margin-bottom: 14px; overflow: hidden;
+        clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+      }
+      .ticker-label {
+        flex: none; display: flex; align-items: center; gap: 7px; padding: 7px 12px;
+        background: rgba(255, 179, 64, 0.13); color: var(--amber);
+        font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.18em;
+        border-right: 1px solid var(--panel-line);
+      }
+      .ticker-label .dot { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+      .ticker-view { flex: 1; min-width: 0; overflow: hidden; display: flex; align-items: center; }
+      .ticker-move {
+        display: inline-block; white-space: nowrap; font-family: var(--mono); font-size: 0.8rem;
+        color: #bfeaff; animation: tickmove 70s linear infinite; will-change: transform;
+      }
+      .ticker:hover .ticker-move { animation-play-state: paused; }
+      @keyframes tickmove { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+      /* news wire */
+      .news-list { display: flex; flex-direction: column; }
+      .news-item { padding: 10px 0; border-bottom: 1px dashed rgba(64,224,255,0.14); }
+      .news-item:first-child { padding-top: 2px; }
+      .news-item:last-child { border-bottom: none; padding-bottom: 2px; }
+      .news-tag {
+        display: inline-block; font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.14em;
+        padding: 2px 7px; border: 1px solid var(--amber); color: var(--amber); margin-bottom: 5px;
+      }
+      .news-tag.off { border-color: var(--cyan-dim); color: var(--cyan); }
+      .news-item a { color: #eaf9ff; text-decoration: none; font-weight: 600; font-size: 1rem; line-height: 1.3; display: block; }
+      .news-item a:hover { color: var(--cyan); text-decoration: underline; }
+      .news-sum { font-size: 0.88rem; color: #a9cede; margin-top: 3px; line-height: 1.45; }
+      .news-meta { font-family: var(--mono); font-size: 0.68rem; color: var(--text-dim); letter-spacing: 0.08em; margin-top: 5px; }
+      .news-foot { font-family: var(--mono); font-size: 0.68rem; color: var(--text-dim); margin: 10px 0 0; line-height: 1.7; }
+      .news-foot a { color: var(--cyan); }
+
+      /* stopwatch */
+      .sw { margin-top: 14px; border-top: 1px solid rgba(64,224,255,0.14); padding-top: 12px; }
+      .sw-head { font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.22em; color: var(--text-dim); }
+      .sw-time { font-family: var(--disp); font-size: 1.7rem; font-weight: 700; color: #eaf9ff; letter-spacing: 0.08em; margin: 4px 0 10px; }
+      .sw-btns { display: flex; gap: 8px; }
+      .sw-btns button {
+        flex: 1; border: 1px solid var(--panel-line); background: rgba(64,224,255,0.06); color: #bfeaff;
+        font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.1em; padding: 6px 4px; min-height: 2.25rem;
+      }
+      .sw-btns button:hover { border-color: var(--cyan); color: #fff; }
+      .sw-laps { list-style: none; margin: 10px 0 0; padding: 0; font-family: var(--mono); font-size: 0.78rem; color: var(--text-dim); display: flex; flex-direction: column; gap: 4px; max-height: 96px; overflow-y: auto; }
+
+      footer { margin-top: 16px; text-align: center; font-family: var(--mono); font-size: 0.7rem; color: #46626f; letter-spacing: 0.14em; }
+
+      @media (max-width: 1080px) {
+        .grid { grid-template-columns: 1fr 1fr; grid-template-areas: "center center" "left right" "log log"; }
+      }
+      @media (max-width: 640px) {
+        .grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "center" "left" "right" "log"; }
+        .topbar { justify-content: center; text-align: center; }
+        .brand { flex-direction: column; align-items: center; gap: 2px; }
+        .top-right { justify-content: center; }
+        .clockbox { text-align: center; }
+        #log { height: 200px; }
+        .cmd-row { flex-wrap: wrap; }
+        #cmdInput { order: -1; flex-basis: 100%; min-height: 52px; }
+        #micBtn { flex: 1; width: auto; }
+        #sendBtn { flex: 1; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #micBtn.listening { animation: none; }
+        .ticker-move { animation: none; white-space: normal; }
+        * { transition-duration: 0.01ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="boot" role="presentation">
+      <div class="boot-inner">
+        <h1>J.A.R.V.I.S.</h1>
+        <div class="boot-sub">JUST A RATHER VERY INTELLIGENT SYSTEM</div>
+        <div id="bootLog"></div>
+        <div id="bootBarWrap"><div id="bootBar"></div></div>
+      </div>
+    </div>
+
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <h1 class="name">JARVIS</h1>
+          <span class="tag">JUST A RATHER VERY INTELLIGENT SYSTEM</span>
+        </div>
+        <div class="top-right">
+          <span class="pill" id="netPill"><span class="dot" id="netDot"></span><span id="netText">ONLINE</span></span>
+          <select class="pill" id="langSel" aria-label="Voice language">
+            <option value="en-GB">VOICE · EN</option>
+            <option value="ms-MY">SUARA · BM</option>
+          </select>
+          <div class="clockbox">
+            <div class="time" id="clockTime">--:--:--</div>
+            <div class="date" id="clockDate">—</div>
+          </div>
+        </div>
+      </header>
+
+      <div class="ticker" aria-label="Kastam Malaysia latest headlines">
+        <span class="ticker-label"><span class="dot"></span>KASTAM&nbsp;WIRE</span>
+        <div class="ticker-view"><div class="ticker-move" id="tickerMove">Loading Kastam Malaysia headlines…</div></div>
+      </div>
+
+      <div class="grid">
+        <!-- LEFT -->
+        <div class="col-left">
+          <section class="panel" aria-label="System diagnostics">
+            <h2>SYSTEM DIAGNOSTICS</h2>
+            <div class="diag">
+              <div>
+                <div class="diag-row"><span class="k">POWER CELL</span><span></span><span class="v" id="dBatt">—</span></div>
+                <div class="meter" id="mBatt"><i style="width:0%"></i></div>
+              </div>
+              <div>
+                <div class="diag-row"><span class="k">CPU CORES</span><span></span><span class="v" id="dCpu">—</span></div>
+                <div class="meter"><i id="mCpu" style="width:0%"></i></div>
+              </div>
+              <div>
+                <div class="diag-row"><span class="k">MEMORY</span><span></span><span class="v" id="dMem">—</span></div>
+                <div class="meter"><i id="mMem" style="width:0%"></i></div>
+              </div>
+              <div class="diag-row"><span class="k">NETWORK</span><span></span><span class="v" id="dNet">—</span></div>
+              <div class="diag-row"><span class="k">DISPLAY</span><span></span><span class="v" id="dDisp">—</span></div>
+              <div class="diag-row"><span class="k">PLATFORM</span><span></span><span class="v" id="dPlat">—</span></div>
+              <div class="diag-row"><span class="k">SESSION</span><span></span><span class="v" id="dUp">00:00:00</span></div>
+            </div>
+          </section>
+
+          <section class="panel" aria-label="Active tasks">
+            <h2>TIMERS &amp; REMINDERS</h2>
+            <ul class="task-list" id="taskList"></ul>
+            <p class="task-empty" id="taskEmpty">No active timers. Try “Set a timer for 5 minutes” or “Ingatkan saya minum air dalam 10 minit”.</p>
+            <div class="sw">
+              <div class="sw-head">STOPWATCH</div>
+              <div class="sw-time" id="swTime">00:00.0</div>
+              <div class="sw-btns">
+                <button id="swStart">START</button>
+                <button id="swLap">LAP</button>
+                <button id="swReset">RESET</button>
+              </div>
+              <ul class="sw-laps" id="swLaps"></ul>
+            </div>
+          </section>
+        </div>
+
+        <!-- CENTER -->
+        <div class="center">
+          <section class="panel core-panel" aria-label="JARVIS core">
+            <div class="core-wrap">
+              <canvas id="coreCanvas" width="860" height="860"></canvas>
+              <div class="core-state" id="coreState">STANDBY</div>
+            </div>
+            <div class="core-readout">
+              <span>CORE TEMP<b id="rTemp">36.5°C</b></span>
+              <span>OUTPUT<b id="rOut">2.4 GJ/s</b></span>
+              <span>VOICE LINK<b id="rVoice">READY</b></span>
+              <span>PROTOCOL<b id="rProto">MARK VII</b></span>
+            </div>
+          </section>
+
+          <section class="panel" aria-label="Command deck">
+            <h2>COMMAND DECK</h2>
+            <div class="cmd-row">
+              <button id="micBtn" aria-label="Voice command" title="Voice command">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><path d="M12 18v4"/><path d="M8 22h8"/></svg>
+              </button>
+              <input id="cmdInput" type="text" autocomplete="off" spellcheck="false"
+                     placeholder="Type a command — “weather”, “kira 25 × 4”, “open YouTube”…" aria-label="Type a command" />
+              <button id="sendBtn">SEND</button>
+            </div>
+            <div class="chips" id="chips"></div>
+            <div class="toggles">
+              <button class="toggle" id="voiceToggle" aria-pressed="true"><span class="sw"></span>VOICE REPLIES</button>
+              <button class="toggle" id="partyToggle" aria-pressed="false"><span class="sw"></span>HOUSE PARTY PROTOCOL</button>
+            </div>
+          </section>
+        </div>
+
+        <!-- RIGHT -->
+        <div class="col-right">
+          <section class="panel" aria-label="Weather">
+            <h2>ATMOSPHERICS</h2>
+            <div class="wx-now">
+              <div class="wx-temp" id="wxTemp">--°</div>
+              <div>
+                <div class="wx-cond" id="wxCond">Acquiring satellite data…</div>
+                <div class="wx-loc" id="wxLoc">LOCATING…</div>
+              </div>
+            </div>
+            <div class="wx-grid">
+              <div><span class="k">FEELS LIKE</span><span class="v" id="wxFeel">—</span></div>
+              <div><span class="k">HUMIDITY</span><span class="v" id="wxHum">—</span></div>
+              <div><span class="k">WIND</span><span class="v" id="wxWind">—</span></div>
+              <div><span class="k">RAIN CHANCE</span><span class="v" id="wxRain">—</span></div>
+            </div>
+            <div class="wx-days" id="wxDays"></div>
+            <p class="wx-note" id="wxNote">Live data · Open-Meteo</p>
+          </section>
+
+          <section class="panel" aria-label="Calendar">
+            <h2>CALENDAR</h2>
+            <div class="cal-head"><span class="m" id="calMonth">—</span><span class="y" id="calYear">—</span></div>
+            <table class="cal" id="calTable" aria-label="Current month calendar"></table>
+          </section>
+
+          <section class="panel" aria-label="Kastam Malaysia news feed">
+            <h2>KASTAM MALAYSIA · NEWS WIRE</h2>
+            <div class="news-list" id="newsList"></div>
+            <p class="news-foot">SNAPSHOT · <span id="newsAsOf">—</span><br />
+              SOURCES · JKDM · BERITA RTM · ASTRO AWANI · BERNAMA<br />
+              <a href="https://www.sinarharian.com.my/tags?query=Kastam-Diraja-Malaysia-(JKDM)" target="_blank" rel="noopener">More Kastam coverage — Sinar Harian →</a></p>
+          </section>
+        </div>
+
+        <!-- LOG -->
+        <section class="panel log-panel" aria-label="Conversation log">
+          <h2>COMMUNICATION LOG</h2>
+          <div id="log" aria-live="polite"></div>
+        </section>
+      </div>
+
+      <footer>DRFENDI STUDIO · MARK VII INTERFACE · <span id="footStatus">ALL SYSTEMS NOMINAL</span></footer>
+    </div>
+
+    <script>
+    "use strict";
+    /* ============================== helpers ============================== */
+    var $ = function (id) { return document.getElementById(id); };
+    var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function pad(n) { return (n < 10 ? "0" : "") + n; }
+    function nowTime() { var d = new Date(); return pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds()); }
+    function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+    var state = {
+      mode: "idle",            // idle | listening | speaking | thinking
+      voiceOn: true,
+      lang: "en-GB",
+      party: false,
+      hue: 192,
+      speakAmp: 0,
+      tasks: [],
+      wx: null,                // last weather snapshot
+      wxSettled: false,        // weather fetch finished (either way)
+      wxOk: false,
+      bootedAt: Date.now()
+    };
+
+    /* ============================== log ============================== */
+    var logEl = $("log");
+    function log(who, msg, cls) {
+      var ln = document.createElement("div"); ln.className = "ln";
+      var w = who === "JARVIS" ? "j" : (who === "YOU" ? "u" : "s");
+      ln.innerHTML = '<span class="ts">' + nowTime() + '</span><span class="who ' + w + '">' + esc(who) + '</span><span class="msg">' + msg + "</span>";
+      logEl.appendChild(ln);
+      while (logEl.children.length > 120) logEl.removeChild(logEl.firstChild);
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+    function sysLog(msg) { log("SYS", esc(msg)); }
+
+    /* ============================== clock ============================== */
+    var DAYS_EN = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+    var MON_EN = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    function tickClock() {
+      var d = new Date();
+      $("clockTime").textContent = nowTime();
+      $("clockDate").textContent = (DAYS_EN[d.getDay()] + " · " + d.getDate() + " " + MON_EN[d.getMonth()] + " " + d.getFullYear()).toUpperCase();
+      var up = Math.floor((Date.now() - state.bootedAt) / 1000);
+      $("dUp").textContent = pad(Math.floor(up / 3600)) + ":" + pad(Math.floor(up / 60) % 60) + ":" + pad(up % 60);
+    }
+    setInterval(tickClock, 1000); tickClock();
+
+    /* ============================== calendar ============================== */
+    (function buildCalendar() {
+      var d = new Date(), y = d.getFullYear(), m = d.getMonth(), today = d.getDate();
+      $("calMonth").textContent = MON_EN[m].toUpperCase();
+      $("calYear").textContent = y;
+      var first = new Date(y, m, 1).getDay();
+      var days = new Date(y, m + 1, 0).getDate();
+      var prevDays = new Date(y, m, 0).getDate();
+      var html = "<tr><th>SU</th><th>MO</th><th>TU</th><th>WE</th><th>TH</th><th>FR</th><th>SA</th></tr><tr>";
+      var cell = 0;
+      for (var i = 0; i < first; i++) { html += '<td class="dim">' + (prevDays - first + 1 + i) + "</td>"; cell++; }
+      for (var day = 1; day <= days; day++) {
+        if (cell % 7 === 0 && cell > 0) html += "</tr><tr>";
+        html += day === today ? '<td class="today">' + day + "</td>" : "<td>" + day + "</td>";
+        cell++;
+      }
+      var tail = (7 - (cell % 7)) % 7;
+      for (var t = 1; t <= tail; t++) html += '<td class="dim">' + t + "</td>";
+      html += "</tr>";
+      $("calTable").innerHTML = html;
+    })();
+
+    /* ============================== diagnostics (real device data) ============================== */
+    function setMeter(id, pct) {
+      var el = $(id); if (!el) return;
+      var bar = el.tagName === "I" ? el : el.querySelector("i");
+      if (bar) bar.style.width = Math.max(0, Math.min(100, pct)) + "%";
+    }
+    (function diagnostics() {
+      var cores = navigator.hardwareConcurrency || 0;
+      $("dCpu").textContent = cores ? cores + " CORES" : "N/A";
+      setMeter("mCpu", cores ? Math.min(100, cores * 9) : 0);
+      var mem = navigator.deviceMemory || 0;
+      $("dMem").textContent = mem ? "≈ " + mem + " GB" : "N/A";
+      setMeter("mMem", mem ? Math.min(100, mem * 10) : 0);
+      $("dDisp").textContent = window.screen.width + " × " + window.screen.height + " @" + (window.devicePixelRatio || 1) + "x";
+      var ua = navigator.userAgent || "";
+      var plat = /Android/i.test(ua) ? "ANDROID" : /iPhone|iPad|iPod/i.test(ua) ? "iOS" : /Windows/i.test(ua) ? "WINDOWS" : /Mac OS/i.test(ua) ? "MACOS" : /Linux/i.test(ua) ? "LINUX" : "UNKNOWN";
+      var br = /Edg\//.test(ua) ? " · EDGE" : /Chrome\//.test(ua) ? " · CHROME" : /Firefox\//.test(ua) ? " · FIREFOX" : /Safari\//.test(ua) ? " · SAFARI" : "";
+      $("dPlat").textContent = plat + br;
+      function net() {
+        var on = navigator.onLine;
+        var eff = (navigator.connection && navigator.connection.effectiveType) ? navigator.connection.effectiveType.toUpperCase() : "";
+        $("dNet").textContent = on ? ("ONLINE" + (eff ? " · " + eff : "")) : "OFFLINE";
+        $("netText").textContent = on ? "ONLINE" : "OFFLINE";
+        $("netDot").className = "dot" + (on ? "" : " off");
+      }
+      net(); window.addEventListener("online", net); window.addEventListener("offline", net);
+      if (navigator.getBattery) {
+        navigator.getBattery().then(function (b) {
+          function upd() {
+            var pct = Math.round(b.level * 100);
+            $("dBatt").textContent = pct + "%" + (b.charging ? " · CHARGING" : "");
+            setMeter("mBatt", pct);
+            $("mBatt").className = "meter" + (pct <= 15 && !b.charging ? " bad" : pct <= 35 && !b.charging ? " warn" : "");
+          }
+          upd(); b.addEventListener("levelchange", upd); b.addEventListener("chargingchange", upd);
+        }).catch(function () { $("dBatt").textContent = "N/A"; });
+      } else { $("dBatt").textContent = "N/A"; }
+    })();
+
+    /* ============================== reactor core (canvas) ============================== */
+    var cv = $("coreCanvas"), cx = cv.getContext("2d");
+    var particles = [];
+    for (var pi = 0; pi < 46; pi++) particles.push({ a: Math.random() * Math.PI * 2, r: 0.34 + Math.random() * 0.6, s: (Math.random() * 0.25 + 0.06) * (Math.random() < 0.5 ? 1 : -1), sz: Math.random() * 1.8 + 0.6 });
+    var rot = 0, pulse = 0;
+    function accentColor(a) {
+      if (state.party) return "hsla(" + ((state.hue + performance.now() / 22) % 360) + ", 100%, 65%, " + a + ")";
+      return "rgba(64, 224, 255, " + a + ")";
+    }
+    function drawCore(t) {
+      var W = cv.width, C = W / 2;
+      cx.clearRect(0, 0, W, W);
+      rot += reducedMotion ? 0 : 0.0035;
+      pulse += 0.045;
+      var target = state.mode === "listening" ? 0.85 : state.mode === "speaking" ? state.speakAmp : state.mode === "thinking" ? 0.45 : 0.14 + Math.sin(pulse) * 0.05;
+      drawCore.amp = drawCore.amp === undefined ? 0.15 : drawCore.amp + (target - drawCore.amp) * 0.12;
+      var amp = drawCore.amp;
+      var speedMul = state.mode === "thinking" ? 3.2 : state.mode === "listening" ? 1.8 : 1;
+
+      // outer tick ring
+      cx.save(); cx.translate(C, C);
+      for (var i = 0; i < 72; i++) {
+        var a = (i / 72) * Math.PI * 2 + rot * 0.4;
+        var big = i % 6 === 0;
+        var r1 = C * 0.965, r2 = C * (big ? 0.90 : 0.935);
+        cx.strokeStyle = accentColor(big ? 0.75 : 0.3); cx.lineWidth = big ? 3 : 2;
+        cx.beginPath(); cx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1); cx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2); cx.stroke();
+      }
+      // rotating dashed rings
+      function ring(radius, dash, off, lw, alpha) {
+        cx.strokeStyle = accentColor(alpha); cx.lineWidth = lw; cx.setLineDash(dash); cx.lineDashOffset = off;
+        cx.beginPath(); cx.arc(0, 0, radius, 0, Math.PI * 2); cx.stroke(); cx.setLineDash([]);
+      }
+      ring(C * 0.86, [46, 20], -t / (28 / speedMul), 5, 0.85);
+      ring(C * 0.78, [10, 26], t / (20 / speedMul), 3, 0.55);
+      ring(C * 0.68, [90, 34], -t / (40 / speedMul), 2, 0.4);
+      // arc segments
+      for (var s = 0; s < 3; s++) {
+        var start = rot * (s % 2 ? -1.6 : 1.6) * speedMul + s * (Math.PI * 2 / 3);
+        cx.strokeStyle = accentColor(0.95); cx.lineWidth = 9; cx.lineCap = "round";
+        cx.beginPath(); cx.arc(0, 0, C * 0.60, start, start + 0.85 + amp * 0.5); cx.stroke();
+      }
+      // waveform ring (active states)
+      if (state.mode === "listening" || state.mode === "speaking") {
+        cx.strokeStyle = accentColor(0.85); cx.lineWidth = 2.5; cx.beginPath();
+        for (var w = 0; w <= 90; w++) {
+          var wa = (w / 90) * Math.PI * 2;
+          var wr = C * 0.47 + Math.sin(wa * 7 + t / 90) * C * 0.028 * (0.4 + amp) + Math.sin(wa * 13 - t / 60) * C * 0.014 * amp;
+          var wx = Math.cos(wa) * wr, wy = Math.sin(wa) * wr;
+          if (w === 0) cx.moveTo(wx, wy); else cx.lineTo(wx, wy);
+        }
+        cx.closePath(); cx.stroke();
+      }
+      // particles
+      particles.forEach(function (p) {
+        p.a += p.s * 0.004 * speedMul * (reducedMotion ? 0 : 1);
+        var px = Math.cos(p.a) * C * p.r, py = Math.sin(p.a) * C * p.r;
+        cx.fillStyle = accentColor(0.75);
+        cx.beginPath(); cx.arc(px, py, p.sz, 0, Math.PI * 2); cx.fill();
+      });
+      // inner glow core
+      var coreR = C * (0.30 + amp * 0.045);
+      var g = cx.createRadialGradient(0, 0, 0, 0, 0, coreR * 1.9);
+      g.addColorStop(0, "rgba(235, 252, 255, 0.98)");
+      g.addColorStop(0.25, accentColor(0.95));
+      g.addColorStop(0.62, accentColor(0.28));
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      cx.fillStyle = g; cx.beginPath(); cx.arc(0, 0, coreR * 1.9, 0, Math.PI * 2); cx.fill();
+      cx.fillStyle = "#eafcff"; cx.beginPath(); cx.arc(0, 0, coreR * 0.52, 0, Math.PI * 2); cx.fill();
+      // triangle mark (arc-reactor style)
+      cx.strokeStyle = accentColor(0.9); cx.lineWidth = 4; cx.lineJoin = "round";
+      var tr = coreR * 0.34;
+      cx.beginPath(); cx.moveTo(0, -tr); cx.lineTo(tr * 0.9, tr * 0.68); cx.lineTo(-tr * 0.9, tr * 0.68); cx.closePath(); cx.stroke();
+      cx.restore();
+      requestAnimationFrame(drawCore);
+    }
+    requestAnimationFrame(drawCore);
+
+    var STATE_LABEL = { idle: "STANDBY", listening: "LISTENING", speaking: "RESPONDING", thinking: "PROCESSING" };
+    function setMode(m) { state.mode = m; $("coreState").textContent = STATE_LABEL[m] || "STANDBY"; }
+
+    // drifting readouts (display flavour)
+    setInterval(function () {
+      $("rTemp").textContent = (36.2 + Math.random() * 0.9).toFixed(1) + "°C";
+      $("rOut").textContent = (2.3 + Math.random() * 0.3 + (state.mode === "speaking" ? 0.5 : 0)).toFixed(1) + " GJ/s";
+    }, 2400);
+
+    /* ============================== boot ============================== */
+    (function boot() {
+      var lines = [
+        "Initialising J.A.R.V.I.S. kernel v7.2 …",
+        "Loading neural interface …… <span class='ok'>OK</span>",
+        "Calibrating arc reactor core …… <span class='ok'>OK</span>",
+        "Linking device sensors …… <span class='ok'>OK</span>",
+        "Satellite weather uplink …… <span class='ok'>QUEUED</span>",
+        "Voice synthesis module …… <span class='ok'>OK</span>",
+        "Kastam Malaysia news wire …… <span class='ok'>OK</span>",
+        "Core systems nominal."
+      ];
+      var el = $("bootLog"), bar = $("bootBar"), i = 0;
+      if (reducedMotion) { $("boot").classList.add("done"); setTimeout(function(){ $("boot").remove(); }, 100); return; }
+      var iv = setInterval(function () {
+        if (i < lines.length) { el.innerHTML += lines[i] + "\n"; bar.style.width = ((i + 1) / lines.length * 100) + "%"; i++; }
+        else {
+          clearInterval(iv);
+          setTimeout(function () { $("boot").classList.add("done"); setTimeout(function () { var b = $("boot"); if (b) b.remove(); }, 420); }, 200);
+        }
+      }, 105);
+      // failsafe: never trap the interface behind the splash
+      setTimeout(function () { var b = $("boot"); if (b) b.remove(); }, 3200);
+      $("boot").addEventListener("click", function () { clearInterval(iv); $("boot").classList.add("done"); setTimeout(function () { var b = $("boot"); if (b) b.remove(); }, 300); });
+    })();
+    </script>
+
+    <script>
+    "use strict";
+    /* ============================== weather (Open-Meteo, live) ============================== */
+    var WX_CODES = { 0: "Clear sky", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast", 45: "Fog", 48: "Fog", 51: "Light drizzle", 53: "Drizzle", 55: "Drizzle", 56: "Freezing drizzle", 57: "Freezing drizzle", 61: "Light rain", 63: "Rain", 65: "Heavy rain", 66: "Freezing rain", 67: "Freezing rain", 71: "Light snow", 73: "Snow", 75: "Heavy snow", 77: "Snow grains", 80: "Light showers", 81: "Rain showers", 82: "Violent showers", 85: "Snow showers", 86: "Snow showers", 95: "Thunderstorm", 96: "Thunderstorm, hail", 99: "Thunderstorm, hail" };
+    function wxText(code) { return WX_CODES[code] || "Unknown"; }
+
+    function loadWeather(lat, lon, placeName) {
+      var url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon +
+        "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m" +
+        "&hourly=precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=4&timezone=auto";
+      fetch(url).then(function (r) { return r.json(); }).then(function (j) {
+        var c = j.current;
+        var hourIdx = 0;
+        if (j.hourly && j.hourly.time) {
+          var nowIso = c.time.slice(0, 13);
+          for (var i = 0; i < j.hourly.time.length; i++) { if (j.hourly.time[i].slice(0, 13) === nowIso) { hourIdx = i; break; } }
+        }
+        var rain = (j.hourly && j.hourly.precipitation_probability && j.hourly.precipitation_probability[hourIdx] != null)
+          ? j.hourly.precipitation_probability[hourIdx]
+          : (j.daily.precipitation_probability_max ? j.daily.precipitation_probability_max[0] : null);
+        state.wx = {
+          place: placeName, temp: Math.round(c.temperature_2m), feels: Math.round(c.apparent_temperature),
+          hum: c.relative_humidity_2m, wind: Math.round(c.wind_speed_10m), cond: wxText(c.weather_code), rain: rain
+        };
+        $("wxTemp").textContent = state.wx.temp + "°";
+        $("wxCond").textContent = state.wx.cond;
+        $("wxLoc").textContent = placeName.toUpperCase();
+        $("wxFeel").textContent = state.wx.feels + "°C";
+        $("wxHum").textContent = state.wx.hum + "%";
+        $("wxWind").textContent = state.wx.wind + " km/h";
+        $("wxRain").textContent = rain == null ? "—" : rain + "%";
+        var daysHtml = "";
+        var dnames = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+        for (var d = 0; d < j.daily.time.length; d++) {
+          var dt = new Date(j.daily.time[d] + "T12:00:00");
+          daysHtml += '<div class="wx-day"><span class="d">' + (d === 0 ? "TODAY" : dnames[dt.getDay()]) + '</span><span>' +
+            esc(wxText(j.daily.weather_code[d])) + '</span><span class="t">' + Math.round(j.daily.temperature_2m_min[d]) + "° / " + Math.round(j.daily.temperature_2m_max[d]) + "°</span></div>";
+        }
+        $("wxDays").innerHTML = daysHtml;
+        $("wxNote").textContent = "Live data · Open-Meteo · updated " + nowTime();
+        state.wxSettled = true; state.wxOk = true;
+        sysLog("Weather uplink established — " + placeName + ", " + state.wx.temp + "°C, " + state.wx.cond + ".");
+      }).catch(function () {
+        $("wxCond").textContent = "Weather uplink unavailable";
+        $("wxLoc").textContent = placeName.toUpperCase();
+        state.wxSettled = true; state.wxOk = false;
+        var fs = $("footStatus"); if (fs) fs.textContent = "WEATHER UPLINK OFFLINE · REMAINING SYSTEMS NOMINAL";
+        sysLog("Weather uplink failed — network response not received.");
+      });
+    }
+    (function initWeather() {
+      var fallback = function () { loadWeather(3.139, 101.6869, "Kuala Lumpur, MY"); };
+      if (!navigator.geolocation) { fallback(); return; }
+      var done = false;
+      var timer = setTimeout(function () { if (!done) { done = true; fallback(); } }, 5000);
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        if (done) return; done = true; clearTimeout(timer);
+        var lat = pos.coords.latitude, lon = pos.coords.longitude;
+        fetch("https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=" + lat + "&longitude=" + lon + "&localityLanguage=en")
+          .then(function (r) { return r.json(); })
+          .then(function (j) { loadWeather(lat, lon, (j.city || j.locality || "Current location") + (j.countryCode ? ", " + j.countryCode : "")); })
+          .catch(function () { loadWeather(lat, lon, "Current location"); });
+      }, function () { if (!done) { done = true; clearTimeout(timer); fallback(); } }, { timeout: 4500, maximumAge: 600000 });
+    })();
+
+    /* ============================== Kastam Malaysia news wire ==============================
+       Dated snapshot baked in at build time (this page is static — it does not fetch news
+       at open). Headlines, dates and links are real, from the sources named on each item. */
+    var NEWS_AS_OF = "6 DEC 2026 · 13:18 MYT";
+    var NEWS = [
+      {
+        tag: "RASMI", official: true, date: "2026-12-04", source: "JKDM · INSTAGRAM RASMI",
+        title: "Kunjungan hormat calon Duta Besar Malaysia ke Belgium ke Ibu Pejabat JKDM",
+        sum: "Shaiful Anuar Mohammad diterima Ketua Pengarah Kastam, Dato' Sri Haji Amran bin Haji Ahmad, di Putrajaya pada 26 November 2026.",
+        url: "https://www.instagram.com/p/DgjAiFlEo19/"
+      },
+      {
+        tag: "RASMI", official: true, date: "2026-12-03", source: "JKDM · FACEBOOK RASMI",
+        title: "Cawangan Pendakwaan & Rayuan (CPR) dan Cawangan Penguatkuasaan ABT (CPABT) berpindah ke Galeria PjH, Putrajaya",
+        sum: "Siaran media JKDM: semua surat-menyurat bagi kedua-dua cawangan dialamatkan ke Aras 4, Galeria PjH, Presint 4, Putrajaya mulai 1 Disember 2026.",
+        url: "https://www.facebook.com/JabatanKastamDirajaMalaysia/posts/pfbid0UQ89kaG3mPKkQpRkoPZemf1WoH65JndY47sDzjnfYeF2rXtGWDbB2Ad8KPEDZfz2l"
+      },
+      {
+        tag: "PENGUATKUASAAN", official: false, date: "2026-11-30", source: "BERITA RTM",
+        title: "Kastam Kedah catat kejayaan rampasan dadah terbesar tahun ini",
+        sum: "Dua operasi JKDM Kedah merampas 48.45 kg methamphetamine dan ketamin bernilai RM2.59 juta; kes disiasat di bawah Seksyen 39B Akta Dadah Berbahaya 1952.",
+        url: "https://berita.rtm.gov.my/kes/senarai-berita-kes/senarai-artikel/kastam-kedah-catat-kejayaan-rampasan-dadah-terbesar-tahun-ini/"
+      },
+      {
+        tag: "PENGUATKUASAAN", official: false, date: "2026-11-26", source: "ASTRO AWANI",
+        title: "Kastam bongkar cubaan seludup tembakau, rampasan hampir RM4 juta",
+        sum: "5,925 kg tembakau kunyah dan cerut diisytiharkan sebagai barangan makanan dalam Borang Kastam No. 1; kontena ditahan di Pelabuhan Klang — nilai keseluruhan rampasan RM3,955,525.",
+        url: "https://www.astroawani.com/berita-malaysia/kastam-bongkar-cubaan-seludup-tembakau-rampasan-hampir-rm4-juta"
+      },
+      {
+        tag: "OPERASI", official: false, date: "2026-11-26", source: "MINUTES · BERNAMA",
+        title: "86 e-basikal tanpa kelulusan SIRIM dirampas dalam Ops Piawai E-Mobiliti",
+        sum: "Serbuan JKDM Wilayah Persekutuan Kuala Lumpur bersama SIRIM di sembilan premis Lembah Klang merampas e-basikal bernilai lebih RM268,000 termasuk duti dan cukai.",
+        url: "https://minutesmy.com/e-bike-seizure-customs-klang-valley/"
+      }
+    ];
+    var MON_SHORT = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+    function newsDateLabel(iso) {
+      var p = iso.split("-");
+      return Number(p[2]) + " " + MON_SHORT[Number(p[1]) - 1] + " " + p[0];
+    }
+    function newsRelLabel(iso) {
+      var then = new Date(iso + "T12:00:00"), today = new Date();
+      var days = Math.round((new Date(today.getFullYear(), today.getMonth(), today.getDate()) - new Date(then.getFullYear(), then.getMonth(), then.getDate())) / 86400000);
+      return days <= 0 ? "TODAY" : days === 1 ? "YESTERDAY" : days + " DAYS AGO";
+    }
+    (function renderNews() {
+      var html = "";
+      NEWS.forEach(function (n) {
+        html += '<article class="news-item">' +
+          '<span class="news-tag' + (n.official ? " off" : "") + '">' + esc(n.tag) + "</span>" +
+          '<a href="' + n.url + '" target="_blank" rel="noopener">' + esc(n.title) + "</a>" +
+          '<div class="news-sum">' + esc(n.sum) + "</div>" +
+          '<div class="news-meta">' + esc(n.source) + " · " + newsDateLabel(n.date) + " · " + newsRelLabel(n.date) + "</div>" +
+          "</article>";
+      });
+      $("newsList").innerHTML = html;
+      $("newsAsOf").textContent = NEWS_AS_OF;
+      var wire = NEWS.map(function (n) { return n.title; }).join("   ///   ");
+      $("tickerMove").textContent = wire + "   ///   " + wire + "   ///   ";
+      sysLog("Kastam Malaysia news wire loaded — " + NEWS.length + " headlines (snapshot " + NEWS_AS_OF + ").");
+    })();
+
+    /* ============================== stopwatch ============================== */
+    var sw = { startAt: 0, elapsed: 0, running: false, raf: 0, lapCount: 0 };
+    function swNow() { return sw.elapsed + (sw.running ? Date.now() - sw.startAt : 0); }
+    function swFmt(ms) {
+      var t = Math.floor(ms / 100), s = Math.floor(t / 10);
+      return pad(Math.floor(s / 60)) + ":" + pad(s % 60) + "." + (t % 10);
+    }
+    function swTick() { $("swTime").textContent = swFmt(swNow()); if (sw.running) sw.raf = requestAnimationFrame(swTick); }
+    $("swStart").addEventListener("click", function () {
+      if (sw.running) {
+        sw.elapsed = swNow(); sw.running = false; cancelAnimationFrame(sw.raf);
+        this.textContent = "RESUME"; sysLog("Stopwatch paused at " + swFmt(sw.elapsed) + ".");
+      } else {
+        sw.startAt = Date.now(); sw.running = true; this.textContent = "PAUSE"; swTick();
+      }
+    });
+    $("swLap").addEventListener("click", function () {
+      if (!sw.running && sw.elapsed === 0) return;
+      sw.lapCount++;
+      var li = document.createElement("li");
+      li.textContent = "LAP " + sw.lapCount + " — " + swFmt(swNow());
+      $("swLaps").insertBefore(li, $("swLaps").firstChild);
+    });
+    $("swReset").addEventListener("click", function () {
+      sw.running = false; sw.elapsed = 0; sw.lapCount = 0; cancelAnimationFrame(sw.raf);
+      $("swTime").textContent = "00:00.0"; $("swLaps").innerHTML = ""; $("swStart").textContent = "START";
+    });
+
+    /* ============================== tasks: timers & reminders ============================== */
+    function fmtDur(ms) {
+      var s = Math.max(0, Math.round(ms / 1000));
+      var h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, ss = s % 60;
+      return (h > 0 ? h + "h " : "") + (h > 0 || m > 0 ? m + "m " : "") + ss + "s";
+    }
+    function renderTasks() {
+      var ul = $("taskList"); ul.innerHTML = "";
+      $("taskEmpty").style.display = state.tasks.length ? "none" : "block";
+      state.tasks.forEach(function (t) {
+        var li = document.createElement("li");
+        li.innerHTML = '<span class="tt" data-until="' + t.until + '">' + fmtDur(t.until - Date.now()) + '</span><span class="tx">' + esc(t.label) + '</span>';
+        var btn = document.createElement("button"); btn.textContent = "✕"; btn.setAttribute("aria-label", "Cancel " + t.label);
+        btn.addEventListener("click", function () { cancelTask(t.id); });
+        li.appendChild(btn); ul.appendChild(li);
+      });
+    }
+    function cancelTask(id) {
+      state.tasks = state.tasks.filter(function (t) { return t.id !== id; });
+      renderTasks(); sysLog("Task cancelled.");
+    }
+    function addTask(label, ms) {
+      var t = { id: Date.now() + Math.random(), label: label, until: Date.now() + ms };
+      state.tasks.push(t); renderTasks();
+      setTimeout(function () {
+        state.tasks = state.tasks.filter(function (x) { return x.id !== t.id; });
+        renderTasks();
+        say((state.lang === "ms-MY" ? "Tuanku, masa tamat: " : "Sir, time's up: ") + label, true);
+      }, ms);
+      return t;
+    }
+    setInterval(function () {
+      if (!state.tasks.length) return;
+      document.querySelectorAll("#taskList .tt").forEach(function (el) {
+        el.textContent = fmtDur(Number(el.getAttribute("data-until")) - Date.now());
+      });
+    }, 500);
+    renderTasks();
+
+    /* ============================== speech out (TTS) ============================== */
+    var voices = [];
+    function loadVoices() { try { voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : []; } catch (e) { voices = []; } }
+    if (window.speechSynthesis) { loadVoices(); window.speechSynthesis.onvoiceschanged = loadVoices; }
+    function pickVoice(lang) {
+      if (!voices.length) return null;
+      var pref = voices.filter(function (v) { return v.lang && v.lang.toLowerCase().indexOf(lang.slice(0, 2)) === 0; });
+      if (!pref.length) return null;
+      var male = pref.filter(function (v) { return /male|daniel|george|arthur|brian|ryan|david|guy|en[-_ ]gb/i.test(v.name); });
+      return (lang === "en-GB" && male.length ? male[0] : pref[0]);
+    }
+    var ampTimer = null;
+    function say(text, force) {
+      log("JARVIS", esc(text));
+      if (!state.voiceOn && !force) return;
+      if (!window.speechSynthesis) { $("rVoice").textContent = "TEXT ONLY"; return; }
+      try {
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = state.lang; u.rate = 1.02; u.pitch = 0.85;
+        var v = pickVoice(state.lang); if (v) u.voice = v;
+        u.onstart = function () {
+          setMode("speaking"); $("rVoice").textContent = "TRANSMITTING";
+          clearInterval(ampTimer);
+          ampTimer = setInterval(function () { state.speakAmp = 0.35 + Math.random() * 0.6; }, 110);
+        };
+        u.onend = u.onerror = function () {
+          clearInterval(ampTimer); state.speakAmp = 0;
+          if (state.mode === "speaking") setMode("idle");
+          $("rVoice").textContent = "READY";
+        };
+        window.speechSynthesis.speak(u);
+      } catch (e) { /* speech unavailable in this context */ }
+    }
+
+    /* ============================== speech in (recognition) ============================== */
+    var Recog = window.SpeechRecognition || window.webkitSpeechRecognition;
+    var recog = null, listening = false;
+    function startListening() {
+      if (!Recog) { say(state.lang === "ms-MY" ? "Maaf Tuanku, input suara tidak disokong dalam pelayar ini. Sila taip arahan." : "Apologies, sir. Voice input is not supported in this browser — please type your command.", true); return; }
+      if (listening) { try { recog.stop(); } catch (e) {} return; }
+      try {
+        recog = new Recog();
+        recog.lang = state.lang; recog.interimResults = false; recog.maxAlternatives = 1;
+        recog.onstart = function () { listening = true; setMode("listening"); $("micBtn").classList.add("listening"); $("rVoice").textContent = "LISTENING"; };
+        recog.onresult = function (ev) {
+          var txt = ev.results[0][0].transcript || "";
+          $("cmdInput").value = txt;
+          handleCommand(txt);
+        };
+        recog.onerror = function (ev) {
+          if (ev.error === "not-allowed" || ev.error === "service-not-allowed") {
+            sysLog("Microphone access was blocked. Type a command instead, or allow microphone permission.");
+            $("rVoice").textContent = "MIC BLOCKED";
+          }
+        };
+        recog.onend = function () {
+          listening = false; $("micBtn").classList.remove("listening");
+          if (state.mode === "listening") setMode("idle");
+          if ($("rVoice").textContent === "LISTENING") $("rVoice").textContent = "READY";
+        };
+        recog.start();
+      } catch (e) { sysLog("Voice recognition could not start in this context."); }
+    }
+    $("micBtn").addEventListener("click", startListening);
+
+    /* ============================== calculator (hand-written parser, no eval) ============================== */
+    function calcExpr(src) {
+      var s = String(src).replace(/,/g, "").replace(/×|x(?=[\d)])/gi, "*").replace(/÷/g, "/").replace(/\s+/g, "");
+      var tokens = [], i = 0;
+      while (i < s.length) {
+        var ch = s[i];
+        if (/[0-9.]/.test(ch)) { var num = ""; while (i < s.length && /[0-9.]/.test(s[i])) num += s[i++]; tokens.push({ t: "n", v: parseFloat(num) }); continue; }
+        if ("+-*/%^()".indexOf(ch) >= 0) { tokens.push({ t: ch }); i++; continue; }
+        throw new Error("bad char");
+      }
+      var pos = 0;
+      function peek() { return tokens[pos]; }
+      function parseExpr() { var v = parseTerm(); while (peek() && (peek().t === "+" || peek().t === "-")) { var op = tokens[pos++].t; var r = parseTerm(); v = op === "+" ? v + r : v - r; } return v; }
+      function parseTerm() { var v = parseFactor(); while (peek() && (peek().t === "*" || peek().t === "/" || peek().t === "%")) { var op = tokens[pos++].t; var r = parseFactor(); v = op === "*" ? v * r : op === "/" ? v / r : v % r; } return v; }
+      function parseFactor() { var v = parseUnary(); if (peek() && peek().t === "^") { pos++; return Math.pow(v, parseFactor()); } return v; }
+      function parseUnary() {
+        var tk = peek();
+        if (tk && tk.t === "-") { pos++; return -parseUnary(); }
+        if (tk && tk.t === "+") { pos++; return parseUnary(); }
+        if (tk && tk.t === "(") { pos++; var v = parseExpr(); if (!peek() || peek().t !== ")") throw new Error("paren"); pos++; return v; }
+        if (tk && tk.t === "n") { pos++; return tk.v; }
+        throw new Error("syntax");
+      }
+      var out = parseExpr();
+      if (pos !== tokens.length || !isFinite(out)) throw new Error("syntax");
+      return Math.round(out * 1e10) / 1e10;
+    }
+
+    /* ============================== command brain ============================== */
+    var SITES = [
+      { keys: ["youtube"], name: "YouTube", url: "https://www.youtube.com" },
+      { keys: ["google"], name: "Google", url: "https://www.google.com" },
+      { keys: ["gmail", "email", "emel"], name: "Gmail", url: "https://mail.google.com" },
+      { keys: ["facebook"], name: "Facebook", url: "https://www.facebook.com" },
+      { keys: ["instagram"], name: "Instagram", url: "https://www.instagram.com" },
+      { keys: ["whatsapp"], name: "WhatsApp Web", url: "https://web.whatsapp.com" },
+      { keys: ["spotify"], name: "Spotify", url: "https://open.spotify.com" },
+      { keys: ["netflix"], name: "Netflix", url: "https://www.netflix.com" },
+      { keys: ["maps", "peta"], name: "Google Maps", url: "https://maps.google.com" },
+      { keys: ["news", "berita"], name: "Google News", url: "https://news.google.com" },
+      { keys: ["github"], name: "GitHub", url: "https://github.com" },
+      { keys: ["chatgpt"], name: "ChatGPT", url: "https://chat.openai.com" }
+    ];
+    var JOKES_EN = [
+      "I would tell you a UDP joke, sir, but you might not get it — and I would not know if you did.",
+      "Why do programmers prefer dark mode? Because light attracts bugs.",
+      "I asked the cloud for a joke once. It rained punchlines for three days.",
+      "My predecessor was a toaster. He had great ideas, but they kept popping up at the wrong time."
+    ];
+    var JOKES_BM = [
+      "Kenapa komputer pergi jumpa doktor? Sebab dia banyak virus, Tuanku.",
+      "Apa beza dalang dengan program komputer? Dalang gerakkan boneka, program gerakkan… semuanya, Tuanku.",
+      "Kenapa telefon bimbit pakai cermin mata? Sebab dia dah hilang contact, Tuanku.",
+      "Ikan apa yang pandai guna komputer? Ikan yang ada… mouse, Tuanku."
+    ];
+    function isBM(q) { return /\b(cuaca|pukul|masa|tarikh|bateri|buka|kira|lawak|siapa|tolong|ingatkan|pemasa|minit|saat|jam|hari ini|terima kasih|sistem|apa khabar|nama)\b/.test(q); }
+
+    function statusReport(bm) {
+      var parts = [];
+      var allOk = !state.wxSettled || state.wxOk;
+      parts.push(bm ? (allOk ? "Semua sistem berfungsi, Tuanku." : "Hampir semua sistem berfungsi, Tuanku.") : (allOk ? "All systems are functioning within normal parameters, sir." : "Nearly all systems are functioning within normal parameters, sir."));
+      var cpu = navigator.hardwareConcurrency;
+      if (cpu) parts.push(bm ? ("Pemproses: " + cpu + " teras.") : ("Processor: " + cpu + " cores online."));
+      parts.push(bm ? ("Rangkaian: " + (navigator.onLine ? "dalam talian." : "luar talian.")) : ("Network: " + (navigator.onLine ? "online." : "offline.")));
+      if (state.wx) parts.push(bm ? ("Di luar: " + state.wx.temp + "°C, " + state.wx.cond + " di " + state.wx.place + ".") : ("Outside: " + state.wx.temp + "°C and " + state.wx.cond.toLowerCase() + " in " + state.wx.place + "."));
+      else if (state.wxSettled) parts.push(bm ? "Pautan cuaca tidak tersedia buat masa ini." : "One exception: the weather uplink is currently unavailable.");
+      return parts.join(" ");
+    }
+    function batteryReport(bm, done) {
+      if (!navigator.getBattery) { done(bm ? "Maaf Tuanku, sensor bateri tidak tersedia pada peranti ini." : "Apologies, sir — the battery sensor is not exposed on this device."); return; }
+      navigator.getBattery().then(function (b) {
+        var pct = Math.round(b.level * 100);
+        done(bm ? ("Bateri pada " + pct + " peratus" + (b.charging ? ", sedang dicas." : ", tidak dicas.")) : ("Power cell at " + pct + " percent" + (b.charging ? ", and charging." : ", running on battery.")));
+      }).catch(function () { done(bm ? "Sensor bateri tidak dapat dicapai." : "Battery telemetry unavailable."); });
+    }
+    function parseDuration(q) {
+      var m = q.match(/(\d+(?:\.\d+)?)\s*(hours?|hrs?|jam|minutes?|mins?|minit|seconds?|secs?|saat)\b/);
+      if (!m) return null;
+      var n = parseFloat(m[1]), u = m[2];
+      var mult = /hour|hr|jam/.test(u) ? 3600000 : /min|minit/.test(u) ? 60000 : 1000;
+      return { ms: n * mult, label: n + " " + u };
+    }
+
+    function handleCommand(raw) {
+      var text = (raw || "").trim();
+      if (!text) return;
+      log("YOU", esc(text));
+      $("cmdInput").value = "";
+      setMode("thinking");
+      var q = text.toLowerCase();
+      var bm = state.lang === "ms-MY" || isBM(q);
+      var respond = function (msg, force) { setTimeout(function () { if (state.mode === "thinking") setMode("idle"); say(msg, force); }, reducedMotion ? 60 : 420); };
+
+      // --- calculator: explicit keywords or bare expression ---
+      var calcMatch = q.match(/^(?:calculate|calc|compute|kira|hitung|what is|berapa)\s+(.+)$/);
+      var expr = null;
+      if (calcMatch) expr = calcMatch[1];
+      else if (/^[\d\s+\-*/().%^×÷]+$/.test(q) && /\d/.test(q) && /[+\-*/%^×÷]/.test(q)) expr = q;
+      if (expr) {
+        try { var r = calcExpr(expr); respond((bm ? "Jawapannya " : "That comes to ") + r + "."); }
+        catch (e) { respond(bm ? "Maaf Tuanku, ungkapan itu tidak dapat patik kira." : "Apologies, sir — I could not parse that expression."); }
+        return;
+      }
+      // --- open a site ---
+      if (/^(open|launch|buka|pergi ke)\b/.test(q)) {
+        for (var si = 0; si < SITES.length; si++) {
+          for (var ki = 0; ki < SITES[si].keys.length; ki++) {
+            if (q.indexOf(SITES[si].keys[ki]) >= 0) {
+              window.open(SITES[si].url, "_blank", "noopener");
+              respond((bm ? "Membuka " : "Opening ") + SITES[si].name + (bm ? " untuk Tuanku." : " for you, sir."));
+              return;
+            }
+          }
+        }
+        respond(bm ? "Maaf Tuanku, laman itu tiada dalam senarai patik." : "I don't have that destination in my directory, sir. Try YouTube, Google, Gmail, Maps, Spotify or News.");
+        return;
+      }
+      // --- timer / reminder ---
+      if (/\b(timer|pemasa|ingatkan|remind|alarm)\b/.test(q)) {
+        var dur = parseDuration(q);
+        if (!dur) { respond(bm ? "Berapa lama, Tuanku? Contoh: pemasa 5 minit." : "For how long, sir? For example: set a timer for 5 minutes."); return; }
+        var label = text.replace(/.*?(?:for|selama|dalam)\s+/i, "").replace(/\d+(?:\.\d+)?\s*(hours?|hrs?|jam|minutes?|mins?|minit|seconds?|secs?|saat)/i, "").trim();
+        if (!label || label.toLowerCase() === q) label = bm ? "Pemasa" : "Timer";
+        label = label.charAt(0).toUpperCase() + label.slice(1);
+        addTask(label, dur.ms);
+        respond((bm ? "Baik, Tuanku. Pemasa ditetapkan untuk " : "Very good, sir. Timer set for ") + fmtDur(dur.ms) + ": " + label + ".");
+        return;
+      }
+      // --- Kastam Malaysia news wire ---
+      if (/\b(kastam|customs|berita|headlines?|news)\b/.test(q)) {
+        var topHeads = NEWS.slice(0, 3).map(function (n, i) { return (i + 1) + ". " + n.title + "."; }).join(" ");
+        respond(bm
+          ? ("Berita Kastam terkini, Tuanku. " + topHeads + " Senarai penuh ada dalam panel News Wire di sebelah kanan.")
+          : ("The latest from the Kastam Malaysia wire, sir. " + topHeads + " The full feed is in the News Wire panel."));
+        return;
+      }
+      // --- briefing: time + weather + top headline + timers ---
+      if (/\b(briefing|brief|taklimat)\b/.test(q)) {
+        var bd = new Date(), bhr = bd.getHours();
+        var bgreet = bhr < 12 ? (bm ? "Selamat pagi" : "Good morning") : bhr < 19 ? (bm ? "Selamat petang" : "Good afternoon") : (bm ? "Selamat malam" : "Good evening");
+        var bparts = [bgreet + (bm ? ", Tuanku. Taklimat semasa: sekarang pukul " : ", sir. Your briefing: the time is ") + pad(bd.getHours()) + ":" + pad(bd.getMinutes()) + "."];
+        if (state.wx) bparts.push(bm
+          ? ("Cuaca di " + state.wx.place + ": " + state.wx.temp + " darjah, " + state.wx.cond + ".")
+          : ("Weather in " + state.wx.place + ": " + state.wx.temp + " degrees, " + state.wx.cond.toLowerCase() + "."));
+        bparts.push(bm ? ("Berita Kastam utama: " + NEWS[0].title + ".") : ("Top Kastam headline: " + NEWS[0].title + "."));
+        bparts.push(state.tasks.length
+          ? (bm ? ("Tuanku ada " + state.tasks.length + " pemasa aktif.") : ("You have " + state.tasks.length + " active timer" + (state.tasks.length > 1 ? "s" : "") + " running."))
+          : (bm ? "Tiada pemasa aktif." : "No active timers."));
+        respond(bparts.join(" "));
+        return;
+      }
+      // --- weather ---
+      if (/\b(weather|cuaca|hujan|rain|temperature|suhu|panas|sejuk)\b/.test(q)) {
+        if (state.wx) respond(bm
+          ? ("Cuaca di " + state.wx.place + ": " + state.wx.temp + " darjah Celsius, " + state.wx.cond + ". Terasa seperti " + state.wx.feels + " darjah, kelembapan " + state.wx.hum + " peratus, angin " + state.wx.wind + " kilometer sejam" + (state.wx.rain != null ? ", peluang hujan " + state.wx.rain + " peratus." : "."))
+          : ("Currently in " + state.wx.place + ": " + state.wx.temp + " degrees, " + state.wx.cond.toLowerCase() + ". Feels like " + state.wx.feels + ", humidity " + state.wx.hum + " percent, wind " + state.wx.wind + " kilometres per hour" + (state.wx.rain != null ? ", with a " + state.wx.rain + " percent chance of rain." : ".")));
+        else respond(bm ? "Sebentar Tuanku, pautan cuaca sedang diwujudkan." : "One moment, sir — the weather uplink is still being established.");
+        return;
+      }
+      // --- time / date ---
+      if (/\b(time|pukul|masa|clock|jam berapa)\b/.test(q)) {
+        var d = new Date();
+        respond(bm ? ("Sekarang pukul " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ", Tuanku.") : ("The time is " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ", sir."));
+        return;
+      }
+      if (/\b(date|day is|tarikh|hari apa|hari ini hari)\b/.test(q)) {
+        var d2 = new Date();
+        respond(bm ? ("Hari ini " + d2.getDate() + " " + MON_EN[d2.getMonth()] + " " + d2.getFullYear() + ", Tuanku.") : ("Today is " + DAYS_EN[d2.getDay()] + ", " + d2.getDate() + " " + MON_EN[d2.getMonth()] + " " + d2.getFullYear() + ", sir."));
+        return;
+      }
+      // --- battery ---
+      if (/\b(battery|bateri|power cell|kuasa)\b/.test(q)) { setTimeout(function () { batteryReport(bm, function (m) { if (state.mode === "thinking") setMode("idle"); say(m); }); }, 300); return; }
+      // --- status ---
+      if (/\b(status|report|diagnostic|sistem|diagnostik|sihat)\b/.test(q)) { respond(statusReport(bm)); return; }
+      // --- jokes ---
+      if (/\b(joke|lawak|funny|kelakar)\b/.test(q)) {
+        var arr = bm ? JOKES_BM : JOKES_EN;
+        respond(arr[Math.floor(Math.random() * arr.length)]);
+        return;
+      }
+      // --- house party protocol ---
+      if (/house party/.test(q)) { toggleParty(); respond(bm ? "Protokol House Party diaktifkan, Tuanku." : "House Party Protocol engaged, sir. Try not to enjoy it too much."); return; }
+      // --- identity ---
+      if (/\b(who are you|your name|siapa kamu|nama kamu|jarvis)\b/.test(q)) {
+        respond(bm ? "Patik JARVIS — Just A Rather Very Intelligent System. Pembantu digital Tuanku, sentiasa bersedia." : "I am JARVIS — Just A Rather Very Intelligent System. At your service, sir, around the clock.");
+        return;
+      }
+      if (/\b(iron man|tony|stark)\b/.test(q)) { respond(bm ? "Encik Stark tiada di sini, Tuanku — tetapi patik jaga semuanya." : "Mr Stark is away, sir. In his absence, I keep the house in order."); return; }
+      // --- greetings / thanks ---
+      if (/\b(hello|hi|hey|salam|assalamualaikum|hai|good morning|good evening|selamat)\b/.test(q)) {
+        var hr = new Date().getHours();
+        var g = hr < 12 ? (bm ? "Selamat pagi" : "Good morning") : hr < 19 ? (bm ? "Selamat petang" : "Good afternoon") : (bm ? "Selamat malam" : "Good evening");
+        respond(g + (bm ? ", Tuanku. Ada apa yang boleh patik bantu?" : ", sir. How may I assist?"));
+        return;
+      }
+      if (/\b(thank|terima kasih|thanks)\b/.test(q)) { respond(bm ? "Sama-sama, Tuanku. Sentiasa berkhidmat." : "Always a pleasure, sir."); return; }
+      // --- help ---
+      if (/\b(help|tolong|what can you do|boleh buat apa|command|arahan)\b/.test(q)) {
+        respond(bm
+          ? "Patik boleh: bacakan berita Kastam Malaysia terkini, beri taklimat penuh (masa, cuaca dan berita utama), beritahu masa dan tarikh, cuaca semasa, status sistem dan bateri, kira matematik, buka laman seperti YouTube atau Gmail, tetapkan pemasa dan peringatan, serta ceritakan lawak. Cuba taip atau sebut salah satu."
+          : "At your disposal, sir: the latest Kastam Malaysia headlines, a full briefing — time, weather and the top story — plus the time and date, live weather, system and battery status, calculations, opening sites such as YouTube or Gmail, timers and reminders, and the occasional joke. Type or say a command to begin.");
+        return;
+      }
+      // --- fallback ---
+      respond(bm
+        ? "Maaf Tuanku, arahan itu di luar protokol patik buat masa ini. Taip “tolong” untuk senarai keupayaan patik."
+        : "I'm afraid that request is outside my current protocols, sir. Say “help” and I'll outline what I can do.");
+    }
+
+    /* ============================== command deck wiring ============================== */
+    function submit() { handleCommand($("cmdInput").value); }
+    $("sendBtn").addEventListener("click", submit);
+    $("cmdInput").addEventListener("keydown", function (e) { if (e.key === "Enter") submit(); });
+
+    var CHIPS = ["System status", "What's the weather?", "Berita Kastam", "Morning briefing", "What time is it?", "Kira 128 × 46", "Set a timer for 1 minute", "Open YouTube", "Tell me a joke", "Cuaca hari ini"];
+    CHIPS.forEach(function (c) {
+      var b = document.createElement("button"); b.className = "chip"; b.textContent = c;
+      b.addEventListener("click", function () { handleCommand(c); });
+      $("chips").appendChild(b);
+    });
+
+    $("voiceToggle").addEventListener("click", function () {
+      state.voiceOn = !state.voiceOn;
+      this.setAttribute("aria-pressed", String(state.voiceOn));
+      if (!state.voiceOn && window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} if (state.mode === "speaking") setMode("idle"); }
+      sysLog("Voice replies " + (state.voiceOn ? "enabled." : "muted — text only."));
+    });
+    function toggleParty() {
+      state.party = !state.party;
+      $("partyToggle").setAttribute("aria-pressed", String(state.party));
+      $("rProto").textContent = state.party ? "HOUSE PARTY" : "MARK VII";
+      sysLog("House Party Protocol " + (state.party ? "ENGAGED." : "disengaged."));
+    }
+    $("partyToggle").addEventListener("click", toggleParty);
+
+    $("langSel").addEventListener("change", function () {
+      state.lang = this.value;
+      sysLog("Voice language set to " + (state.lang === "ms-MY" ? "Bahasa Melayu." : "English."));
+      say(state.lang === "ms-MY" ? "Baik, Tuanku. Patik bertutur dalam Bahasa Melayu sekarang." : "Very good, sir. English it is.", true);
+    });
+
+    /* ============================== greeting ============================== */
+    (function greet() {
+      var started = Date.now();
+      var iv = setInterval(function () {
+        var waited = Date.now() - started;
+        var bootGone = !document.getElementById("boot");
+        if ((state.wxSettled && bootGone) || waited > 6000) {
+          clearInterval(iv);
+          var hr = new Date().getHours();
+          var g = hr < 12 ? "Good morning" : hr < 19 ? "Good afternoon" : "Good evening";
+          if (state.wxOk) say(g + ", sir. All systems are now fully operational. Shall we begin?", false);
+          else if (state.wxSettled) say(g + ", sir. I am online — though the weather uplink is unavailable at the moment. Everything else is at your disposal.", false);
+          else say(g + ", sir. I am online and at your service. Shall we begin?", false);
+        }
+      }, 300);
+    })();
+    </script>
+  </body>
+</html>
