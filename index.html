@@ -226,6 +226,26 @@
       .toggle[aria-pressed="true"] { color: var(--cyan); border-color: var(--cyan); background: var(--cyan-soft); }
       .toggle .sw { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
 
+      /* clap activation · hands-free double-clap */
+      .clap-box { margin-top: 12px; border: 1px solid rgba(var(--accent-rgb),0.3); background: rgba(var(--accent-rgb),0.05); padding: 11px 12px; }
+      .clap-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+      .clap-badge { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.12em; padding: 3px 8px; border: 1px solid var(--text-dim); color: var(--text-dim); white-space: nowrap; }
+      .clap-badge.on { border-color: var(--green); color: var(--green); }
+      .clap-badge.hit { border-color: var(--amber); color: var(--on-accent); background: var(--amber); font-weight: 700; }
+      .clap-badge.bad { border-color: var(--red); color: var(--red); }
+      .clap-status { font-size: 0.92rem; line-height: 1.5; color: var(--pale); margin: 8px 0 0; }
+      .clap-sens-row { display: grid; grid-template-columns: 92px 1fr 44px; align-items: center; gap: 10px; margin-top: 8px; }
+      .clap-sens-row .vs-k { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.12em; color: var(--text-dim); }
+      .clap-sens-row .vs-v { font-family: var(--mono); font-size: 0.82rem; color: var(--bright); text-align: right; }
+      .clap-meter { height: 5px; background: rgba(var(--accent-rgb),0.14); margin-top: 9px; overflow: hidden; }
+      .clap-meter > i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--cyan-dim), var(--cyan)); box-shadow: 0 0 8px rgba(var(--accent-rgb),0.7); }
+      .clap-note { font-family: var(--mono); font-size: 0.66rem; line-height: 1.6; color: var(--text-dim); margin: 8px 0 0; letter-spacing: 0.03em; }
+      .core-wrap.flash #coreCanvas { animation: clapFlashAnim 0.65s ease-out; }
+      @keyframes clapFlashAnim {
+        0% { filter: brightness(2.4) drop-shadow(0 0 36px rgba(var(--accent-rgb),0.95)); }
+        100% { filter: brightness(1) drop-shadow(0 0 0 rgba(var(--accent-rgb),0)); }
+      }
+
       /* weather */
       .wx-now { display: flex; align-items: center; gap: 14px; }
       .wx-temp { font-family: var(--disp); font-size: 2.5rem; font-weight: 700; color: var(--bright); line-height: 1; }
@@ -531,6 +551,7 @@
       }
       @media (prefers-reduced-motion: reduce) {
         #micBtn.listening { animation: none; }
+        .core-wrap.flash #coreCanvas { animation: none; }
         .ticker-move { animation: none; white-space: normal; }
         * { transition-duration: 0.01ms !important; }
       }
@@ -683,6 +704,20 @@
             <div class="toggles">
               <button class="toggle" id="voiceToggle" aria-pressed="true"><span class="sw"></span>VOICE REPLIES</button>
               <button class="toggle" id="partyToggle" aria-pressed="false"><span class="sw"></span>HOUSE PARTY PROTOCOL</button>
+            </div>
+            <div class="clap-box" aria-label="Clap activation">
+              <div class="clap-head">
+                <button class="toggle" id="clapToggle" aria-pressed="false"><span class="sw"></span>CLAP ACTIVATION · AKTIVASI TEPUK</button>
+                <span class="clap-badge" id="clapBadge">OFF</span>
+              </div>
+              <p class="clap-status" id="clapStatus">Off — double-clap (tepuk dua kali) to wake JARVIS hands-free, no screen touch needed.</p>
+              <div class="clap-sens-row">
+                <span class="vs-k">SENSITIVITY</span>
+                <input type="range" id="clapSensRange" min="1" max="3" step="1" value="2" aria-label="Clap sensitivity" />
+                <span class="vs-v" id="clapSensVal">MED</span>
+              </div>
+              <div class="clap-meter" aria-hidden="true"><i id="clapMeterBar"></i></div>
+              <p class="clap-note">Microphone is requested <b>only</b> when you turn this ON. Audio is analysed locally on this device to detect claps — it is <b>never recorded and never sent anywhere</b>. · Mikrofon hanya diminta bila anda ON — audio dianalisis setempat pada peranti ini sahaja, <b>tidak dirakam dan tidak dihantar ke mana-mana</b>.</p>
             </div>
           </section>
 
@@ -880,6 +915,8 @@
       pitch: 0.85,
       rate: 1.02,
       party: false,
+      clapOn: false,           // clap activation (double-clap hands-free wake)
+      clapSens: 2,             // 1 = LOW, 2 = MED, 3 = HIGH sensitivity
       hue: 192,
       theme: "mark7",          // mark7 | crimson | emerald | violet | stealth
       themeRgb: "64, 224, 255",
@@ -2655,6 +2692,186 @@
       sysLog("Speech engine restored: Microsoft Neural (" + (NEURAL_VOICES[state.neuralVoice] || {}).label + "). Probing voice service…");
       checkNeuralHealth(false);
     }
+
+    /* ============================== clap activation (hands-free double clap) ==============================
+       Web Audio detector: getUserMedia (audio only) -> AnalyserNode -> peak level
+       per frame. Audio is analysed ON-DEVICE ONLY — never recorded, never sent.
+       A valid trigger needs TWO brief transient peaks: the level must fall back
+       below a low threshold between them (so sustained loud noise is ignored),
+       and the second peak must land ~0.22–1.2s after the first (single claps
+       time out and are ignored). On a double clap: flash the core, speak a
+       confirmation via the existing speech engine, then start the existing
+       voice recognition so the user can speak a command hands-free. */
+    var clap = {
+      stream: null, ctx: null, analyser: null, raf: 0, data: null,
+      ambient: 0.02, phase: "idle", firstAt: 0, cooldownUntil: 0, starting: false
+    };
+    var CLAP_SENS = {
+      1: { label: "LOW", mult: 4.2, floor: 0.20 },
+      2: { label: "MED", mult: 3.2, floor: 0.12 },
+      3: { label: "HIGH", mult: 2.4, floor: 0.07 }
+    };
+    function clapSensCfg() { return CLAP_SENS[state.clapSens] || CLAP_SENS[2]; }
+    function saveClapPrefs() {
+      try {
+        localStorage.setItem("jarvis.clapOn", state.clapOn ? "1" : "0");
+        localStorage.setItem("jarvis.clapSens", String(state.clapSens));
+      } catch (e) { /* storage unavailable — session-only */ }
+    }
+    function setClapUI(mode, msg) {
+      var badge = $("clapBadge"), status = $("clapStatus"), btn = $("clapToggle");
+      if (btn) btn.setAttribute("aria-pressed", String(!!state.clapOn));
+      if (badge) {
+        badge.textContent = mode;
+        badge.className = "clap-badge" + (mode === "ON" ? " on" : mode === "CLAP!" ? " hit" : (mode === "MIC BLOCKED" || mode === "ERROR") ? " bad" : "");
+      }
+      if (status && msg) status.textContent = msg;
+    }
+    function clapPeakLevel() {
+      if (!clap.analyser || !clap.data) return 0;
+      try { clap.analyser.getFloatTimeDomainData(clap.data); }
+      catch (e) { return 0; } // analyser time-domain data unsupported — stay silent rather than break the loop
+      var peak = 0;
+      for (var ci = 0; ci < clap.data.length; ci++) { var v = Math.abs(clap.data[ci]); if (v > peak) peak = v; }
+      return peak;
+    }
+    function clapLoop() {
+      if (!state.clapOn) return;
+      clap.raf = requestAnimationFrame(clapLoop);
+      var level = clapPeakLevel();
+      var bar = $("clapMeterBar");
+      if (bar) bar.style.width = Math.min(100, Math.round(level * 140)) + "%";
+      var cfg = clapSensCfg();
+      var threshold = Math.max(cfg.floor, clap.ambient * cfg.mult);
+      var now = performance.now();
+      // Adapt the ambient floor from quiet signal only, so claps stand out against room noise
+      if (level < threshold * 0.6) clap.ambient = clap.ambient * 0.96 + level * 0.04;
+      if (now < clap.cooldownUntil) return;
+      var isPeak = level > threshold;
+      var isLow = level < threshold * 0.55;
+      if (clap.phase === "idle") {
+        if (isPeak) { clap.phase = "peak1"; clap.firstAt = now; }
+      } else if (clap.phase === "peak1") {
+        if (isLow) { clap.phase = "wait2"; }
+        else if (now - clap.firstAt > 450) { clap.phase = "idle"; } // sustained loud noise — not a clap, ignore
+      } else if (clap.phase === "wait2") {
+        if (now - clap.firstAt > 1200) {
+          clap.phase = "idle"; // single clap — second never came, ignore
+          setClapUI("ON", "Listening for claps — single clap ignored; double-clap to activate JARVIS. · Satu tepukan diabaikan — tepuk dua kali untuk aktifkan.");
+        } else if (isPeak && now - clap.firstAt >= 220) {
+          clap.phase = "idle";
+          clap.cooldownUntil = now + 2600;
+          onDoubleClap();
+        }
+      }
+    }
+    function onDoubleClap() {
+      setClapUI("CLAP!", "CLAP DETECTED — JARVIS activated. Speak your command… · TEPUKAN DIKESAN — sila beri arahan suara.");
+      sysLog("Double clap detected — JARVIS activated hands-free.");
+      var wrap = document.querySelector(".core-wrap");
+      if (wrap && !reducedMotion) {
+        wrap.classList.remove("flash");
+        void wrap.offsetWidth; // restart the flash animation
+        wrap.classList.add("flash");
+        setTimeout(function () { wrap.classList.remove("flash"); }, 750);
+      }
+      var isBm = state.lang === "ms-MY";
+      var nm = addressName(isBm);
+      say(isBm ? ("Ya, " + nm + "? Patik mendengar.") : ("Yes, " + nm + "? I'm listening."), true);
+      setTimeout(function () {
+        if (!listening) startListening();
+        setTimeout(function () {
+          if (state.clapOn) setClapUI("ON", "Listening for claps — double-clap to activate JARVIS. · Mendengar tepukan — tepuk dua kali untuk aktifkan JARVIS.");
+        }, 2400);
+      }, 900);
+    }
+    function stopClapListening() {
+      state.clapOn = false;
+      cancelAnimationFrame(clap.raf);
+      if (clap.stream) { try { clap.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} clap.stream = null; }
+      if (clap.ctx) { try { clap.ctx.close(); } catch (e) {} clap.ctx = null; }
+      clap.analyser = null; clap.data = null; clap.phase = "idle";
+      var bar = $("clapMeterBar"); if (bar) bar.style.width = "0%";
+      saveClapPrefs();
+      setClapUI("OFF", "Off — double-clap (tepuk dua kali) to wake JARVIS hands-free, no screen touch needed.");
+    }
+    function startClapListening() {
+      if (clap.starting || state.clapOn) return;
+      if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) {
+        setClapUI("ERROR", "Clap activation is unavailable in this browser/context — microphone capture is not supported here. The voice button still works.");
+        sysLog("Clap activation unavailable — getUserMedia not supported in this context. Toggle kept OFF.");
+        return;
+      }
+      clap.starting = true;
+      setClapUI("…", "Requesting microphone — audio is analysed locally on this device only, never recorded or sent anywhere.");
+      navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
+        .then(function (stream) {
+          clap.starting = false;
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) {
+            try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+            setClapUI("ERROR", "Clap activation is unavailable — this browser has no Web Audio API. The voice button still works.");
+            sysLog("Clap activation unavailable — no AudioContext in this browser. Toggle kept OFF.");
+            return;
+          }
+          clap.stream = stream;
+          clap.ctx = new AC();
+          if (clap.ctx.state === "suspended") { try { clap.ctx.resume(); } catch (e) {} }
+          var src = clap.ctx.createMediaStreamSource(stream);
+          clap.analyser = clap.ctx.createAnalyser();
+          clap.analyser.fftSize = 1024;
+          clap.data = new Float32Array(clap.analyser.fftSize);
+          src.connect(clap.analyser);
+          state.clapOn = true;
+          clap.phase = "idle"; clap.ambient = 0.02; clap.cooldownUntil = 0;
+          saveClapPrefs();
+          setClapUI("ON", "LISTENING FOR CLAPS — double-clap to activate JARVIS. · Mendengar tepukan — tepuk dua kali untuk aktifkan JARVIS.");
+          sysLog("Clap activation ON — listening locally for a double clap (sensitivity " + clapSensCfg().label + "). Audio analysed on-device only; nothing recorded or sent.");
+          clapLoop();
+          // Some browsers keep the AudioContext suspended until a user gesture — resume on next tap
+          var resumeOnce = function () {
+            if (clap.ctx && clap.ctx.state === "suspended") { try { clap.ctx.resume(); } catch (e) {} }
+            document.removeEventListener("pointerdown", resumeOnce);
+          };
+          document.addEventListener("pointerdown", resumeOnce);
+        })
+        .catch(function (err) {
+          clap.starting = false;
+          state.clapOn = false;
+          saveClapPrefs();
+          setClapUI("MIC BLOCKED", "Microphone permission was denied or no microphone is available — clap activation stays OFF. Allow mic access in the browser, or use the voice button instead.");
+          sysLog("Clap activation could not start — microphone unavailable (" + (err && err.name ? err.name : "permission denied") + "). Toggle kept OFF.");
+        });
+    }
+    $("clapToggle").addEventListener("click", function () {
+      if (state.clapOn || clap.starting) {
+        clap.starting = false;
+        stopClapListening();
+        sysLog("Clap activation OFF — microphone released.");
+      } else {
+        startClapListening();
+      }
+    });
+    $("clapSensRange").addEventListener("input", function () {
+      state.clapSens = Number(this.value) || 2;
+      $("clapSensVal").textContent = clapSensCfg().label;
+      saveClapPrefs();
+      sysLog("Clap sensitivity: " + clapSensCfg().label + ".");
+    });
+    // Restore persisted clap preferences (this device only). Mic access is only
+    // re-requested here because the user previously turned the toggle ON.
+    try {
+      var savedClapSens = parseInt(localStorage.getItem("jarvis.clapSens"), 10);
+      if (savedClapSens >= 1 && savedClapSens <= 3) {
+        state.clapSens = savedClapSens;
+        $("clapSensRange").value = String(savedClapSens);
+        $("clapSensVal").textContent = clapSensCfg().label;
+      }
+      if (localStorage.getItem("jarvis.clapOn") === "1") {
+        sysLog("Clap activation was ON — resuming local double-clap listening (nothing is recorded or sent).");
+        startClapListening();
+      }
+    } catch (e) { /* storage unavailable — clap activation stays off until toggled */ }
 
     /* ============================== greeting ============================== */
     (function greet() {
