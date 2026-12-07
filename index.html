@@ -13,6 +13,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
     <style>
       :root {
         /* MARK VII BLUE — the default theme. Every colour below is theme-driven:
@@ -462,6 +463,55 @@
       .theme-btn:hover { color: var(--bright); border-color: var(--cyan); }
       .theme-btn[aria-pressed="true"] { color: var(--bright); border-color: var(--cyan); background: var(--cyan-soft); }
 
+      /* google sign-in · personalisation */
+      .auth-bar {
+        display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+        border: 1px solid var(--panel-line); background: var(--panel);
+        padding: 10px 14px; margin-bottom: 14px;
+        clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+      }
+      .auth-copy { flex: 1 1 320px; min-width: 0; }
+      .auth-title { font-family: var(--disp); font-size: 0.68rem; letter-spacing: 0.22em; color: var(--cyan); font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .auth-badge { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.12em; color: var(--on-accent); background: var(--amber); padding: 2px 7px; font-weight: 700; }
+      .auth-desc { font-size: 0.88rem; color: var(--pale); line-height: 1.45; margin-top: 3px; }
+      .auth-desc a { color: var(--cyan); }
+      .auth-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+      #googleBtnWrap { min-height: 40px; display: flex; align-items: center; }
+      #googleBtnWrap:empty::after { content: "Loading Google sign-in…"; font-family: var(--mono); font-size: 0.72rem; color: var(--text-dim); letter-spacing: 0.06em; }
+      .auth-profile { display: none; align-items: center; gap: 10px; border: 1px solid rgba(var(--accent-rgb),0.35); background: rgba(var(--accent-rgb),0.08); padding: 6px 8px 6px 6px; }
+      .auth-profile.show { display: flex; }
+      .auth-avatar { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 2px solid var(--cyan); background: var(--bg2); flex: none; }
+      .auth-avatar-fallback[hidden] { display: none !important; }
+      #userAvatar[hidden] { display: none !important; }
+      .auth-avatar-fallback { width: 36px; height: 36px; border-radius: 50%; background: var(--cyan); color: var(--on-accent); display: flex; align-items: center; justify-content: center; font-family: var(--disp); font-weight: 900; font-size: 0.9rem; flex: none; }
+      .auth-user-meta { line-height: 1.15; min-width: 0; }
+      .auth-user-label { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.14em; color: var(--text-dim); }
+      .auth-user-name { font-weight: 700; color: var(--bright); font-size: 0.98rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px; }
+      .auth-signout {
+        border: 1px solid var(--panel-line); background: transparent; color: var(--mid);
+        font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.1em; padding: 7px 11px; min-height: 2.25rem;
+      }
+      .auth-signout:hover { border-color: var(--red); color: var(--red); }
+      .auth-signed-note { font-family: var(--mono); font-size: 0.68rem; color: var(--green); letter-spacing: 0.06em; width: 100%; text-align: right; }
+
+      /* privacy policy */
+      .privacy-panel { margin-top: 14px; }
+      .privacy-panel h2 { font-family: var(--disp); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.28em; color: var(--cyan); margin: 0 0 12px; display: flex; align-items: center; gap: 10px; }
+      .privacy-panel h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--panel-line), transparent); }
+      .privacy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+      .privacy-grid h3 { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.16em; color: var(--amber); margin: 0 0 8px; }
+      .privacy-grid p, .privacy-grid li { font-size: 0.92rem; line-height: 1.55; color: var(--pale); }
+      .privacy-grid ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+      .privacy-grid p { margin: 0 0 8px; }
+      .privacy-note { font-family: var(--mono); font-size: 0.7rem; color: var(--text-dim); letter-spacing: 0.04em; margin-top: 12px; border-top: 1px dashed rgba(var(--accent-rgb),0.16); padding-top: 10px; line-height: 1.6; }
+      @media (max-width: 640px) {
+        .privacy-grid { grid-template-columns: 1fr; }
+        .auth-bar { justify-content: center; text-align: center; }
+        .auth-controls { justify-content: center; width: 100%; }
+        .auth-signed-note { text-align: center; }
+        .auth-title { justify-content: center; }
+      }
+
       footer { margin-top: 16px; text-align: center; font-family: var(--mono); font-size: 0.7rem; color: var(--ghost); letter-spacing: 0.14em; }
 
       @media (max-width: 1080px) {
@@ -515,6 +565,26 @@
           </div>
         </div>
       </header>
+
+      <div class="auth-bar" id="authBar" aria-label="Google sign-in personalisation">
+        <div class="auth-copy">
+          <div class="auth-title">PERSONALISE JARVIS <span class="auth-badge">OPTIONAL</span></div>
+          <div class="auth-desc">Sign in with Google <strong>only</strong> personalises your greeting — JARVIS will greet you by your first name. No email access, nothing sent to a server. See <a href="#privacy-policy">Privacy Policy</a> below. &nbsp;·&nbsp; <span lang="ms">Log masuk hanya untuk sapaan peribadi — pilihan sahaja.</span></div>
+        </div>
+        <div class="auth-controls">
+          <div id="googleBtnWrap" aria-label="Sign in with Google button"></div>
+          <div class="auth-profile" id="userProfile" aria-live="polite">
+            <img class="auth-avatar" id="userAvatar" alt="" width="36" height="36" referrerpolicy="no-referrer" />
+            <span class="auth-avatar-fallback" id="userAvatarFallback" hidden></span>
+            <div class="auth-user-meta">
+              <div class="auth-user-label">SIGNED IN · GREETING AS</div>
+              <div class="auth-user-name" id="userName">—</div>
+            </div>
+            <button class="auth-signout" id="signOutBtn" type="button">SIGN OUT</button>
+          </div>
+          <div class="auth-signed-note" id="authNote" hidden>Signed in on this device only — sign out any time to clear it.</div>
+        </div>
+      </div>
 
       <div class="ticker" aria-label="Kastam Malaysia latest headlines">
         <span class="ticker-label"><span class="dot"></span>KASTAM&nbsp;WIRE</span>
@@ -759,7 +829,35 @@
         </section>
       </div>
 
-      <footer>DRFENDI STUDIO · MARK VII INTERFACE · <span id="footStatus">ALL SYSTEMS NOMINAL</span></footer>
+      <section class="panel privacy-panel" id="privacy-policy" aria-label="Privacy Policy">
+        <h2>PRIVACY POLICY · DASAR PRIVASI</h2>
+        <div class="privacy-grid">
+          <div>
+            <h3>ENGLISH</h3>
+            <p><strong>Sign-in is optional.</strong> You can use JARVIS fully without signing in. The “Sign in with Google” button exists for one purpose only:</p>
+            <ul>
+              <li><strong>Used only to personalise your greeting.</strong> If you sign in, JARVIS reads only your first name and profile picture from the Google ID token — decoded in your browser — so it can greet you by name (for example, “Good evening, Ahmad”).</li>
+              <li><strong>No email access.</strong> JARVIS does <strong>not</strong> access, read, open or store your email, Gmail, Drive, contacts or any other Google account data. It does not request Gmail or any sensitive Google scope.</li>
+              <li><strong>Nothing is sent to a server.</strong> No sign-in data — no token, no email, no profile data — is sent to any server. Your name and profile picture stay in your browser on your device (browser local storage) so JARVIS can greet you on your next visit without asking you to sign in again.</li>
+              <li><strong>You stay in control.</strong> You can sign out at any time using the SIGN OUT button in the header. Signing out immediately clears your saved name and picture from this device.</li>
+              <li><strong>What else this page stores on-device:</strong> only your own preferences on this device — HUD theme, voice engine / voice choice, pitch &amp; rate and language — also in browser local storage, never sent to a server by this page. Session notes and timers exist only while the page is open.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>BAHASA MELAYU</h3>
+            <p><strong>Log masuk adalah pilihan.</strong> Anda boleh guna JARVIS sepenuhnya tanpa log masuk. Butang “Sign in with Google” hanya untuk satu tujuan:</p>
+            <ul>
+              <li><strong>Hanya untuk sapaan peribadi.</strong> Jika anda log masuk, JARVIS hanya mengambil nama pertama dan gambar profil anda daripada token Google — dinyahkod dalam pelayar anda — supaya dapat menyapa anda dengan nama.</li>
+              <li><strong>Tiada akses email.</strong> JARVIS <strong>tidak</strong> mengakses, membaca atau menyimpan email, Gmail, Drive, kenalan atau sebarang data akaun Google anda.</li>
+              <li><strong>Tiada data dihantar ke server.</strong> Tiada data log masuk dihantar ke mana-mana server. Nama dan gambar profil anda kekal dalam pelayar pada peranti anda sahaja (storan setempat pelayar).</li>
+              <li><strong>Anda boleh log keluar bila-bila masa</strong> dengan butang SIGN OUT di bahagian atas — nama dan gambar yang disimpan akan dipadam serta-merta daripada peranti ini.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="privacy-note">This page is the privacy policy for the JARVIS public interface at jarvis-l502.onrender.com. Last updated: 7 December 2026. Operator: drfendi studio. Questions about this policy: use the SIGN OUT control above to clear on-device data instantly — no account or server record exists to delete.</p>
+      </section>
+
+      <footer>DRFENDI STUDIO · MARK VII INTERFACE · <span id="footStatus">ALL SYSTEMS NOMINAL</span> · <a href="#privacy-policy" style="color:inherit">PRIVACY POLICY</a></footer>
     </div>
 
     <script>
@@ -790,8 +888,125 @@
       wx: null,                // last weather snapshot
       wxSettled: false,        // weather fetch finished (either way)
       wxOk: false,
-      bootedAt: Date.now()
+      bootedAt: Date.now(),
+      user: null               // { given_name, name, picture } — Google sign-in, this device only
     };
+
+    /* ================= Google sign-in · personalisation (client-side only) =================
+       Client ID for project muse-project. The ID token is decoded IN THE BROWSER ONLY:
+       only given_name + picture are kept, in localStorage on this device. The token
+       itself and the visitor's email are never stored and never sent to any server. */
+    var GOOGLE_CLIENT_ID = "668790857698-2befuichtfvo5pvjdv0hrfulu65kr3vs.apps.googleusercontent.com";
+    var GOOGLE_USER_KEY = "jarvis.googleUser";
+    function loadGoogleUser() {
+      try {
+        var raw = localStorage.getItem(GOOGLE_USER_KEY);
+        if (!raw) return null;
+        var u = JSON.parse(raw);
+        if (!u || !u.given_name) return null;
+        return { given_name: String(u.given_name), name: String(u.name || u.given_name), picture: String(u.picture || "") };
+      } catch (e) { return null; }
+    }
+    function saveGoogleUser(u) {
+      try {
+        if (u) localStorage.setItem(GOOGLE_USER_KEY, JSON.stringify({ given_name: u.given_name, name: u.name, picture: u.picture || "" }));
+        else localStorage.removeItem(GOOGLE_USER_KEY);
+      } catch (e) { /* private mode — session-only */ }
+    }
+    function visitorFirstName() { return (state.user && state.user.given_name) ? state.user.given_name : ""; }
+    function addressName(isBm) {
+      var n = visitorFirstName();
+      if (n) return n;
+      return isBm ? "Tuanku" : "sir";
+    }
+    function personalizeText(text) {
+      var n = visitorFirstName();
+      if (!n || !text) return text;
+      var out = String(text);
+      out = out.replace(/\bTuanku\b/g, n);
+      out = out.replace(/,\s*sir\b/gi, ", " + n);
+      out = out.replace(/\bsir\./gi, n + ".");
+      out = out.replace(/\bsir\b/gi, n);
+      return out;
+    }
+    function decodeJwtPayload(token) {
+      try {
+        var part = String(token || "").split(".")[1];
+        if (!part) return null;
+        var b64 = part.replace(/-/g, "+").replace(/_/g, "/");
+        while (b64.length % 4) b64 += "=";
+        var json = decodeURIComponent(Array.prototype.map.call(atob(b64), function (c) {
+          return "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2);
+        }).join(""));
+        return JSON.parse(json);
+      } catch (e) { return null; }
+    }
+    function syncAuthUI() {
+      var wrap = $("googleBtnWrap"), prof = $("userProfile"), note = $("authNote");
+      var img = $("userAvatar"), fb = $("userAvatarFallback"), nm = $("userName");
+      if (!wrap || !prof) return;
+      if (state.user) {
+        wrap.style.display = "none";
+        prof.classList.add("show");
+        if (note) note.hidden = false;
+        if (nm) nm.textContent = state.user.name || state.user.given_name;
+        if (state.user.picture) {
+          if (img) { img.src = state.user.picture; img.style.display = ""; }
+          if (fb) fb.hidden = true;
+        } else {
+          if (img) img.style.display = "none";
+          if (fb) { fb.hidden = false; fb.textContent = (state.user.given_name || "?").charAt(0).toUpperCase(); }
+        }
+      } else {
+        wrap.style.display = "";
+        prof.classList.remove("show");
+        if (note) note.hidden = true;
+        if (img) { img.removeAttribute("src"); }
+      }
+    }
+    function handleGoogleCredential(response) {
+      var payload = response && response.credential ? decodeJwtPayload(response.credential) : null;
+      if (!payload) { sysLog("Google sign-in returned no readable profile — greeting not personalised."); return; }
+      var given = String(payload.given_name || (payload.name ? String(payload.name).split(" ")[0] : "") || "").trim();
+      if (!given) { sysLog("Google sign-in gave no first name — greeting not personalised."); return; }
+      state.user = { given_name: given, name: String(payload.name || given), picture: String(payload.picture || "") };
+      saveGoogleUser(state.user);
+      syncAuthUI();
+      sysLog("Signed in with Google — greeting personalised as " + given + " (this device only, no email access).");
+      var hr = new Date().getHours();
+      var g = hr < 12 ? "Good morning" : hr < 19 ? "Good afternoon" : "Good evening";
+      var isBm = state.lang === "ms-MY";
+      say((isBm ? (hr < 12 ? "Selamat pagi" : hr < 19 ? "Selamat petang" : "Selamat malam") : g) + ", " + given + ". " + (isBm ? "Semua sistem beroperasi. Sapaan peribadi aktif pada peranti ini sahaja." : "All systems operational. Personalised greeting active — on this device only."), true);
+    }
+    function initGoogleSignIn() {
+      var wrap = $("googleBtnWrap");
+      if (!wrap) return;
+      if (!(window.google && google.accounts && google.accounts.id)) {
+        // GIS still loading (async) — retry briefly, then leave an honest note
+        var tries = (initGoogleSignIn._tries || 0) + 1;
+        initGoogleSignIn._tries = tries;
+        if (tries < 20) { setTimeout(initGoogleSignIn, 400); return; }
+        wrap.innerHTML = '<span style="font-family:var(--mono);font-size:0.72rem;color:var(--text-dim)">Google sign-in unavailable offline — JARVIS works fully without it.</span>';
+        return;
+      }
+      try {
+        initGoogleSignIn._tries = 0;
+        google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleGoogleCredential, auto_select: false, cancel_on_tap_outside: true });
+        wrap.innerHTML = "";
+        google.accounts.id.renderButton(wrap, { theme: "outline", size: "large", type: "standard", shape: "rectangular", text: "signin_with", logo_alignment: "left" });
+      } catch (e) {
+        wrap.innerHTML = '<span style="font-family:var(--mono);font-size:0.72rem;color:var(--text-dim)">Google sign-in could not start in this browser — JARVIS works fully without it.</span>';
+      }
+    }
+    function signOutGoogle() {
+      state.user = null;
+      saveGoogleUser(null);
+      try { if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect(); } catch (e) {}
+      syncAuthUI();
+      initGoogleSignIn();
+      sysLog("Signed out — personalised name and picture cleared from this device.");
+      say(state.lang === "ms-MY" ? "Anda telah log keluar. Nama dan gambar dipadam daripada peranti ini." : "You have signed out. Your name and picture have been cleared from this device.", true);
+    }
 
     /* ============================== log ============================== */
     var logEl = $("log");
@@ -1729,15 +1944,16 @@
       } catch (e) { /* speech unavailable in this context */ }
     }
     function say(text, force) {
-      log("JARVIS", esc(text));
+      var spoken = personalizeText(text);
+      log("JARVIS", esc(spoken));
       if (!state.voiceOn && !force) return;
       if (state.engine === "neural") {
         if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
-        speakNeural(text);
+        speakNeural(spoken);
         return;
       }
       stopNeuralSpeech();
-      sayDevice(text, force);
+      sayDevice(spoken, force);
     }
 
     /* ============================== HUD themes ==============================
@@ -2414,6 +2630,17 @@
         say("Very good, sir. English it is.", true);
       }
     });
+    // Restore Google personalisation (name + picture only, this device) before greeting
+    state.user = loadGoogleUser();
+    syncAuthUI();
+    if (state.user) sysLog("Welcome back — greeting personalised as " + state.user.given_name + " (saved on this device only).");
+    var signOutEl = $("signOutBtn");
+    if (signOutEl) signOutEl.addEventListener("click", signOutGoogle);
+    if (document.readyState === "complete") initGoogleSignIn();
+    else window.addEventListener("load", initGoogleSignIn);
+    // GIS script is async — also try shortly after parse in case load already fired
+    setTimeout(initGoogleSignIn, 600);
+
     // Initialise BM UI state + persisted voice preferences
     loadVoicePrefs();
     // Restore the persisted HUD theme (the head script already applied it pre-paint;
@@ -2439,9 +2666,22 @@
           clearInterval(iv);
           var hr = new Date().getHours();
           var g = hr < 12 ? "Good morning" : hr < 19 ? "Good afternoon" : "Good evening";
-          if (state.wxOk) say(g + ", sir. All systems are now fully operational. Shall we begin?", false);
-          else if (state.wxSettled) say(g + ", sir. I am online — though the weather uplink is unavailable at the moment. Everything else is at your disposal.", false);
-          else say(g + ", sir. I am online and at your service. Shall we begin?", false);
+          var who = visitorFirstName();
+          if (state.lang === "ms-MY") {
+            var gBm = hr < 12 ? "Selamat pagi" : hr < 19 ? "Selamat petang" : "Selamat malam";
+            var addrBm = who || "Tuanku";
+            if (state.wxOk) say(gBm + ", " + addrBm + ". Semua sistem kini beroperasi sepenuhnya. Boleh kita mulakan?", false);
+            else if (state.wxSettled) say(gBm + ", " + addrBm + ". Patik dalam talian — cuma pautan cuaca tidak tersedia buat masa ini. Semua yang lain sedia untuk " + addrBm + ".", false);
+            else say(gBm + ", " + addrBm + ". Patik dalam talian dan sedia berkhidmat. Boleh kita mulakan?", false);
+          } else if (who) {
+            if (state.wxOk) say(g + ", " + who + ". All systems operational. Shall we begin?", false);
+            else if (state.wxSettled) say(g + ", " + who + ". All systems operational — though the weather uplink is unavailable at the moment. Everything else is at your disposal.", false);
+            else say(g + ", " + who + ". All systems operational. Shall we begin?", false);
+          } else {
+            if (state.wxOk) say(g + ", sir. All systems are now fully operational. Shall we begin?", false);
+            else if (state.wxSettled) say(g + ", sir. I am online — though the weather uplink is unavailable at the moment. Everything else is at your disposal.", false);
+            else say(g + ", sir. I am online and at your service. Shall we begin?", false);
+          }
         }
       }, 300);
     })();
