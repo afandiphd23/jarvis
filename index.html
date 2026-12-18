@@ -769,7 +769,7 @@
                 <span class="vs-bm-badge" id="bmBadge">MENYEMAK…</span>
               </div>
               <p class="vs-bm-status" id="bmStatus">Mengesan suara Melayu (ms-MY) pada peranti ini…</p>
-              <p class="vs-bm-hint" id="bmHint">Bila BM aktif, JARVIS mendengar &amp; membalas dalam Bahasa Melayu — pengecaman suara <b>ms-MY</b>, sebutan BM, dan sapaan “Tuanku”. Jika tiada suara BM dikesan, pasang pek suara Melayu: Windows — Settings › Speech › Add Malay; Android — Google Text-to-Speech › Bahasa Melayu; iPhone — Settings › Accessibility › Spoken Content › Malay.</p>
+              <p class="vs-bm-hint" id="bmHint">Bila BM aktif, JARVIS mendengar &amp; membalas dalam Bahasa Melayu — pengecaman suara <b>ms-MY</b>, sebutan BM, dan sapaan “Dr”. Jika tiada suara BM dikesan, pasang pek suara Melayu: Windows — Settings › Speech › Add Malay; Android — Google Text-to-Speech › Bahasa Melayu; iPhone — Settings › Accessibility › Spoken Content › Malay.</p>
               <div class="vs-bm-actions">
                 <button id="bmBestBtn">★ GUNA SUARA BM TERBAIK</button>
                 <button id="bmPresetBtn">TALAAN JARVIS BM</button>
@@ -954,16 +954,13 @@
     function addressName(isBm) {
       var n = visitorFirstName();
       if (n) return n;
-      return isBm ? "Tuanku" : "sir";
+      return "Dr";
     }
     function personalizeText(text) {
       var n = visitorFirstName();
       if (!n || !text) return text;
       var out = String(text);
-      out = out.replace(/\bTuanku\b/g, n);
-      out = out.replace(/,\s*sir\b/gi, ", " + n);
-      out = out.replace(/\bsir\./gi, n + ".");
-      out = out.replace(/\bsir\b/gi, n);
+      out = out.replace(/\bDr\b/g, n);
       return out;
     }
     function decodeJwtPayload(token) {
@@ -1543,7 +1540,7 @@
       setTimeout(function () {
         state.tasks = state.tasks.filter(function (x) { return x.id !== t.id; });
         renderTasks();
-        say((state.lang === "ms-MY" ? "Tuanku, masa tamat: " : "Sir, time's up: ") + label, true);
+        say((state.lang === "ms-MY" ? "Dr, masa tamat: " : "Dr, time's up: ") + label, true);
       }, ms);
       return t;
     }
@@ -1637,7 +1634,7 @@
       if (mv.length) {
         var best = bestMalayVoice();
         badge.textContent = mv.length + " SUARA BM ✓"; badge.className = "vs-bm-badge ok";
-        status.innerHTML = "Dikesan <b>" + mv.length + " suara Melayu</b> pada peranti ini. Terbaik: <b>" + esc(best ? best.name + " · " + best.lang : "—") + "</b>. Tekan <b>GUNA SUARA BM TERBAIK</b> atau pilih kumpulan BAHASA MELAYU di atas — JARVIS akan bertutur BM penuh sebagai “Tuanku”.";
+        status.innerHTML = "Dikesan <b>" + mv.length + " suara Melayu</b> pada peranti ini. Terbaik: <b>" + esc(best ? best.name + " · " + best.lang : "—") + "</b>. Tekan <b>GUNA SUARA BM TERBAIK</b> atau pilih kumpulan BAHASA MELAYU di atas — JARVIS akan bertutur BM penuh dan menyapa sebagai “Dr”.";
       } else {
         badge.textContent = "TIADA SUARA BM"; badge.className = "vs-bm-badge none";
         status.innerHTML = "Tiada suara <b>ms-MY</b> dikesan pada peranti ini buat masa ini. JARVIS tetap faham arahan BM dan akan cuba bertutur BM dengan suara lalai peranti (sebutan mungkin berbunyi Inggeris). Untuk suara Melayu sebenar, pasang pek suara Melayu pada peranti — lihat panduan di bawah.";
@@ -2029,7 +2026,7 @@
     document.querySelectorAll("[data-theme-btn]").forEach(function (b) {
       b.addEventListener("click", function () {
         var t = applyTheme(b.getAttribute("data-theme-btn"));
-        say(state.lang === "ms-MY" ? ("Tema ditukar kepada " + t.name + ", Tuanku.") : ("Theme set to " + t.name + ", sir."));
+        say(state.lang === "ms-MY" ? ("Tema ditukar kepada " + t.name + ", Dr.") : ("Theme set to " + t.name + ", Dr."));
       });
     });
 
@@ -2067,12 +2064,12 @@
     $("engineDeviceBtn").addEventListener("click", function () {
       if (state.engine === "device") return;
       setEngine("device");
-      say(state.lang === "ms-MY" ? "Baik, Tuanku. Suara peranti digunakan sekarang." : "Very good, sir. Device voice it is.", true);
+      say(state.lang === "ms-MY" ? "Baik, Dr. Suara peranti digunakan sekarang." : "Very good, Dr. Device voice it is.", true);
     });
     $("engineNeuralBtn").addEventListener("click", function () {
       if (state.engine === "neural") { checkNeuralHealth(true); return; }
       setEngine("neural");
-      say(state.lang === "ms-MY" ? "Baik, Tuanku. Suara neural Microsoft digunakan sekarang." : "Very good, sir. Microsoft Neural voice engaged.", true);
+      say(state.lang === "ms-MY" ? "Baik, Dr. Suara neural Microsoft digunakan sekarang." : "Very good, Dr. Microsoft Neural voice engaged.", true);
     });
     $("neuralVoiceSel").addEventListener("change", function () {
       state.neuralVoice = this.value;
@@ -2117,21 +2114,21 @@
       else if (prevLang === "ms-MY") { /* EN test from BM mode: stay in BM UI, voice restore */ state.lang = prevLang; state.voiceURI = prevVoice; syncLangButtons(); }
     }
     $("voiceTest").addEventListener("click", function () {
-      sayAs("en-GB", "At your service, sir. Voice systems are functioning within normal parameters.");
+      sayAs("en-GB", "At your service, Dr. Voice systems are functioning within normal parameters.");
     });
     $("voiceTestBm").addEventListener("click", function () {
-      sayAs("ms-MY", "Sedia berkhidmat, Tuanku. Sistem suara Bahasa Melayu berfungsi dengan baik. Semua sistem beroperasi seperti biasa.");
+      sayAs("ms-MY", "Sedia berkhidmat, Dr. Sistem suara Bahasa Melayu berfungsi dengan baik. Semua sistem beroperasi seperti biasa.");
     });
     $("langBtnEn").addEventListener("click", function () {
       setLanguage("en-GB");
       sysLog("Voice language set to English.");
-      say("Very good, sir. English it is.", true);
+      say("Very good, Dr. English it is.", true);
     });
     $("langBtnBm").addEventListener("click", function () {
       setLanguage("ms-MY");
       var bm = bestMalayVoice();
       sysLog(bm ? ("Suara Bahasa Melayu aktif — " + bm.name + " (" + bm.lang + ").") : "Bahasa Melayu aktif — tiada suara ms-MY dikesan, menggunakan suara lalai peranti untuk BM.");
-      say(bm ? "Baik, Tuanku. Patik bertutur dalam Bahasa Melayu sekarang, dengan suara Melayu terbaik pada peranti ini." : "Baik, Tuanku. Patik bertutur dalam Bahasa Melayu sekarang. Nota: tiada suara Melayu khas dikesan pada peranti ini, jadi sebutan menggunakan suara lalai.", true);
+      say(bm ? "Baik, Dr. Saya bertutur dalam Bahasa Melayu sekarang, dengan suara Melayu terbaik pada peranti ini." : "Baik, Dr. Saya bertutur dalam Bahasa Melayu sekarang. Nota: tiada suara Melayu khas dikesan pada peranti ini, jadi sebutan menggunakan suara lalai.", true);
     });
     $("bmBestBtn").addEventListener("click", function () {
       var bm2 = bestMalayVoice();
@@ -2139,7 +2136,7 @@
         sysLog("Tiada suara Melayu (ms-MY) dikesan pada peranti ini.");
         // Still switch to BM mode so recognition + replies are BM
         setLanguage("ms-MY");
-        say("Maaf Tuanku, tiada suara Melayu dikesan pada peranti ini. Patik tetap bertutur dalam Bahasa Melayu dengan suara lalai. Sila pasang pek suara Bahasa Melayu untuk sebutan yang sebenar.", true);
+        say("Maaf, Dr, tiada suara Melayu dikesan pada peranti ini. Saya tetap bertutur dalam Bahasa Melayu dengan suara lalai. Sila pasang pek suara Bahasa Melayu untuk sebutan yang sebenar.", true);
         return;
       }
       setLanguage("ms-MY", { keepVoice: true });
@@ -2147,7 +2144,7 @@
       var sel = $("voiceSel"); if (sel) sel.value = bm2.voiceURI;
       syncLangButtons(); updateBmStatus();
       sysLog("Suara BM terbaik dipilih: " + bm2.name + " · " + bm2.lang + ".");
-      say("Baik, Tuanku. Suara Melayu terbaik telah dipilih: " + bm2.name + ". Patik sedia berkhidmat dalam Bahasa Melayu.", true);
+      say("Baik, Dr. Suara Melayu terbaik telah dipilih: " + bm2.name + ". Saya sedia berkhidmat dalam Bahasa Melayu.", true);
     });
     $("bmPresetBtn").addEventListener("click", function () {
       // JARVIS BM tuning: calm, slightly lower pitch, measured pace for clear Malay diction
@@ -2157,14 +2154,14 @@
       setLanguage("ms-MY");
       var bm3 = bestMalayVoice(); if (bm3) { state.voiceURI = bm3.voiceURI; var s3 = $("voiceSel"); if (s3) s3.value = bm3.voiceURI; }
       sysLog("Talaan JARVIS BM digunakan — pitch 0.82, rate 0.94, suara Melayu terbaik.");
-      say("Talaan JARVIS Bahasa Melayu digunakan, Tuanku. Nada tenang, kelajuan sederhana, sebutan lebih jelas.", true);
+      say("Talaan JARVIS Bahasa Melayu digunakan, Dr. Nada tenang, kelajuan sederhana, sebutan lebih jelas.", true);
     });
 
     /* ============================== speech in (recognition) ============================== */
     var Recog = window.SpeechRecognition || window.webkitSpeechRecognition;
     var recog = null, listening = false;
     function startListening() {
-      if (!Recog) { say(state.lang === "ms-MY" ? "Maaf Tuanku, input suara tidak disokong dalam pelayar ini. Sila taip arahan." : "Apologies, sir. Voice input is not supported in this browser — please type your command.", true); return; }
+      if (!Recog) { say(state.lang === "ms-MY" ? "Maaf, Dr, input suara tidak disokong dalam pelayar ini. Sila taip arahan." : "Apologies, Dr. Voice input is not supported in this browser — please type your command.", true); return; }
       if (listening) { try { recog.stop(); } catch (e) {} return; }
       try {
         recog = new Recog();
@@ -2235,23 +2232,23 @@
       { keys: ["chatgpt"], name: "ChatGPT", url: "https://chat.openai.com" }
     ];
     var JOKES_EN = [
-      "I would tell you a UDP joke, sir, but you might not get it — and I would not know if you did.",
+      "I would tell you a UDP joke, Dr, but you might not get it — and I would not know if you did.",
       "Why do programmers prefer dark mode? Because light attracts bugs.",
       "I asked the cloud for a joke once. It rained punchlines for three days.",
       "My predecessor was a toaster. He had great ideas, but they kept popping up at the wrong time."
     ];
     var JOKES_BM = [
-      "Kenapa komputer pergi jumpa doktor? Sebab dia banyak virus, Tuanku.",
-      "Apa beza dalang dengan program komputer? Dalang gerakkan boneka, program gerakkan… semuanya, Tuanku.",
-      "Kenapa telefon bimbit pakai cermin mata? Sebab dia dah hilang contact, Tuanku.",
-      "Ikan apa yang pandai guna komputer? Ikan yang ada… mouse, Tuanku."
+      "Kenapa komputer pergi jumpa doktor? Sebab dia banyak virus, Dr.",
+      "Apa beza dalang dengan program komputer? Dalang gerakkan boneka, program gerakkan… semuanya, Dr.",
+      "Kenapa telefon bimbit pakai cermin mata? Sebab dia dah hilang contact, Dr.",
+      "Ikan apa yang pandai guna komputer? Ikan yang ada… mouse, Dr."
     ];
-    function isBM(q) { return /\b(cuaca|pukul|masa|tarikh|bateri|buka|kira|lawak|siapa|tolong|ingatkan|pemasa|minit|saat|jam|hari ini|terima kasih|sistem|apa khabar|nama|tuanku|patik|selamat|berapa|boleh|cerita|tukar|berita|solat|khabar|suara|melayu|bahasa)\b/.test(q); }
+    function isBM(q) { return /\b(cuaca|pukul|masa|tarikh|bateri|buka|kira|lawak|siapa|tolong|ingatkan|pemasa|minit|saat|jam|hari ini|terima kasih|sistem|apa khabar|nama|selamat|berapa|boleh|cerita|tukar|berita|solat|khabar|suara|melayu|bahasa)\b/.test(q); }
 
     function statusReport(bm) {
       var parts = [];
       var allOk = !state.wxSettled || state.wxOk;
-      parts.push(bm ? (allOk ? "Semua sistem berfungsi, Tuanku." : "Hampir semua sistem berfungsi, Tuanku.") : (allOk ? "All systems are functioning within normal parameters, sir." : "Nearly all systems are functioning within normal parameters, sir."));
+      parts.push(bm ? (allOk ? "Semua sistem berfungsi, Dr." : "Hampir semua sistem berfungsi, Dr.") : (allOk ? "All systems are functioning within normal parameters, Dr." : "Nearly all systems are functioning within normal parameters, Dr."));
       var cpu = navigator.hardwareConcurrency;
       if (cpu) parts.push(bm ? ("Pemproses: " + cpu + " teras.") : ("Processor: " + cpu + " cores online."));
       parts.push(bm ? ("Rangkaian: " + (navigator.onLine ? "dalam talian." : "luar talian.")) : ("Network: " + (navigator.onLine ? "online." : "offline.")));
@@ -2260,7 +2257,7 @@
       return parts.join(" ");
     }
     function batteryReport(bm, done) {
-      if (!navigator.getBattery) { done(bm ? "Maaf Tuanku, sensor bateri tidak tersedia pada peranti ini." : "Apologies, sir — the battery sensor is not exposed on this device."); return; }
+      if (!navigator.getBattery) { done(bm ? "Maaf, Dr, sensor bateri tidak tersedia pada peranti ini." : "Apologies, Dr — the battery sensor is not exposed on this device."); return; }
       navigator.getBattery().then(function (b) {
         var pct = Math.round(b.level * 100);
         done(bm ? ("Bateri pada " + pct + " peratus" + (b.charging ? ", sedang dicas." : ", tidak dicas.")) : ("Power cell at " + pct + " percent" + (b.charging ? ", and charging." : ", running on battery.")));
@@ -2341,9 +2338,9 @@
       var today = new Date(); today.setHours(0, 0, 0, 0);
       var target = new Date(p.date); target.setHours(0, 0, 0, 0);
       var days = Math.round((target - today) / 86400000);
-      if (days < 0) return bm ? (p.label + " telah berlalu " + Math.abs(days) + " hari lepas, Tuanku.") : (cap(p.label) + " was " + Math.abs(days) + " day" + (Math.abs(days) === 1 ? "" : "s") + " ago, sir.");
-      if (days === 0) return bm ? ("Hari ini, Tuanku — " + p.label + ".") : ("Today, sir — " + p.label + ".");
-      return bm ? ("Lagi " + days + " hari ke " + p.label + ", Tuanku.") : (days + " day" + (days === 1 ? "" : "s") + " until " + p.label + ", sir.");
+      if (days < 0) return bm ? (p.label + " telah berlalu " + Math.abs(days) + " hari lepas, Dr.") : (cap(p.label) + " was " + Math.abs(days) + " day" + (Math.abs(days) === 1 ? "" : "s") + " ago, Dr.");
+      if (days === 0) return bm ? ("Hari ini, Dr — " + p.label + ".") : ("Today, Dr — " + p.label + ".");
+      return bm ? ("Lagi " + days + " hari ke " + p.label + ", Dr.") : (days + " day" + (days === 1 ? "" : "s") + " until " + p.label + ", Dr.");
     }
     function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
@@ -2360,12 +2357,12 @@
       // --- switch speech engine by voice/text command ---
       if (/\b(suara neural|neural voice|microsoft neural|guna neural|use neural)\b/.test(q)) {
         setEngine("neural");
-        respond(bm ? "Baik, Tuanku. Suara neural Microsoft digunakan sekarang — Osman dan Yasmin untuk Bahasa Melayu, Ryan untuk English." : "Very good, sir. Microsoft Neural voice engaged — Osman and Yasmin for Malay, Ryan for English.", true);
+        respond(bm ? "Baik, Dr. Suara neural Microsoft digunakan sekarang — Osman dan Yasmin untuk Bahasa Melayu, Ryan untuk English." : "Very good, Dr. Microsoft Neural voice engaged — Osman and Yasmin for Malay, Ryan for English.", true);
         return;
       }
       if (/\b(suara peranti|device voice|guna suara peranti|use device voice)\b/.test(q)) {
         setEngine("device");
-        respond(bm ? "Baik, Tuanku. Suara peranti digunakan sekarang." : "Very good, sir. Device voice it is.", true);
+        respond(bm ? "Baik, Dr. Suara peranti digunakan sekarang." : "Very good, Dr. Device voice it is.", true);
         return;
       }
       // --- interface themes: "tema crimson", "tema emerald", "tukar tema" cycles ---
@@ -2378,14 +2375,14 @@
         else if (/mark|biru|blue/.test(q)) themeTarget = "mark7";
         if (themeTarget) {
           var tt = applyTheme(themeTarget);
-          respond(bm ? ("Tema ditukar kepada " + tt.name + ", Tuanku.") : ("Theme set to " + tt.name + ", sir."), true);
+          respond(bm ? ("Tema ditukar kepada " + tt.name + ", Dr.") : ("Theme set to " + tt.name + ", Dr."), true);
         } else if (/tukar|change|cycle|next|berikut/.test(q)) {
           var nt = cycleTheme();
-          respond(bm ? ("Tema ditukar kepada " + nt.name + ", Tuanku.") : ("Theme changed to " + nt.name + ", sir."), true);
+          respond(bm ? ("Tema ditukar kepada " + nt.name + ", Dr.") : ("Theme changed to " + nt.name + ", Dr."), true);
         } else {
           respond(bm
-            ? "Tema yang ada, Tuanku: Mark VII Blue, Crimson Protocol, Emerald Ops, Violet Nebula dan Stealth Gold. Sebut contohnya “tema crimson”, atau “tukar tema” untuk kitaran."
-            : "Available themes, sir: Mark VII Blue, Crimson Protocol, Emerald Ops, Violet Nebula and Stealth Gold. Say “theme crimson”, or “change theme” to cycle through them.");
+            ? "Tema yang ada, Dr: Mark VII Blue, Crimson Protocol, Emerald Ops, Violet Nebula dan Stealth Gold. Sebut contohnya “tema crimson”, atau “tukar tema” untuk kitaran."
+            : "Available themes, Dr: Mark VII Blue, Crimson Protocol, Emerald Ops, Violet Nebula and Stealth Gold. Say “theme crimson”, or “change theme” to cycle through them.");
         }
         return;
       }
@@ -2394,16 +2391,16 @@
         setLanguage("ms-MY");
         var bmCmd = bestMalayVoice();
         if (bmCmd) { state.voiceURI = bmCmd.voiceURI; var vsCmd = $("voiceSel"); if (vsCmd) vsCmd.value = bmCmd.voiceURI; }
-        respond(bmCmd ? ("Baik, Tuanku. Patik kini bertutur dalam Bahasa Melayu dengan suara " + bmCmd.name + ". Ada apa yang boleh patik bantu?") : "Baik, Tuanku. Patik kini bertutur dalam Bahasa Melayu. Tiada suara Melayu khas dikesan, jadi patik guna suara lalai peranti ini.", true);
+        respond(bmCmd ? ("Baik, Dr. Saya kini bertutur dalam Bahasa Melayu dengan suara " + bmCmd.name + ". Ada apa yang boleh saya bantu?") : "Baik, Dr. Saya kini bertutur dalam Bahasa Melayu. Tiada suara Melayu khas dikesan, jadi saya guna suara lalai peranti ini.", true);
         return;
       }
       if (/\b(cakap inggeris|speak english|english voice|tukar.*inggeris)\b/.test(q)) {
         setLanguage("en-GB");
-        respond("Very good, sir. Switching to English.", true);
+        respond("Very good, Dr. Switching to English.", true);
         return;
       }
       if (/\b(apa khabar|assalamualaikum)\b/.test(q)) {
-        respond(bm ? "Khabar baik, Tuanku. Patik sihat dan semua sistem beroperasi dengan baik. Tuanku apa khabar? Ada apa yang boleh patik bantu hari ini?" : "I am well, sir. All systems are operating well. How may I assist you today?");
+        respond(bm ? "Khabar baik, Dr. Saya sihat dan semua sistem beroperasi dengan baik. Dr apa khabar? Ada apa yang boleh saya bantu hari ini?" : "I am well, Dr. All systems are operating well. How may I assist you today?");
         return;
       }
 
@@ -2411,14 +2408,14 @@
       var noteMatch = text.match(/^(?:note|catat(?:kan)?|nota)\s*[:\-]?\s+(.+)$/i);
       if (noteMatch) {
         addNote(noteMatch[1]);
-        respond(bm ? "Dicatat, Tuanku. Nota disimpan dalam bank memori sesi ini." : "Noted, sir. Stored in this session's memory banks.");
+        respond(bm ? "Dicatat, Dr. Nota disimpan dalam bank memori sesi ini." : "Noted, Dr. Stored in this session's memory banks.");
         return;
       }
       if (/^(?:show|list|senarai|tunjuk).{0,12}(?:notes?|nota)\b/.test(q) || q === "notes" || q === "nota") {
         respond(notes.length
-          ? (bm ? ("Tuanku ada " + notes.length + " nota: " + notes.map(function (n) { return n.text; }).join("; ") + ".")
-                : ("You have " + notes.length + " note" + (notes.length > 1 ? "s" : "") + ", sir: " + notes.map(function (n) { return n.text; }).join("; ") + "."))
-          : (bm ? "Tiada nota dalam sesi ini, Tuanku." : "No notes stored this session, sir."));
+          ? (bm ? ("Dr ada " + notes.length + " nota: " + notes.map(function (n) { return n.text; }).join("; ") + ".")
+                : ("You have " + notes.length + " note" + (notes.length > 1 ? "s" : "") + ", Dr: " + notes.map(function (n) { return n.text; }).join("; ") + "."))
+          : (bm ? "Tiada nota dalam sesi ini, Dr." : "No notes stored this session, Dr."));
         return;
       }
 
@@ -2426,7 +2423,7 @@
       if (/^(convert|tukar|tukarkan)\b/.test(q)) {
         var cvt = convertUnits(q);
         if (cvt) respond(cvt);
-        else respond(bm ? "Maaf Tuanku, penukaran itu tidak patik kenali. Cuba: tukar 10 km ke batu, atau convert 100 f to c." : "Apologies, sir — I could not parse that conversion. Try: convert 10 km to miles, or convert 100 f to c.");
+        else respond(bm ? "Maaf, Dr, penukaran itu tidak saya kenali. Cuba: tukar 10 km ke batu, atau convert 100 f to c." : "Apologies, Dr — I could not parse that conversion. Try: convert 10 km to miles, or convert 100 f to c.");
         return;
       }
       // --- calculator: explicit keywords or bare expression ---
@@ -2436,7 +2433,7 @@
       else if (/^[\d\s+\-*/().%^×÷]+$/.test(q) && /\d/.test(q) && /[+\-*/%^×÷]/.test(q)) expr = q;
       if (expr) {
         try { var r = calcExpr(expr); respond((bm ? "Jawapannya " : "That comes to ") + r + "."); }
-        catch (e) { respond(bm ? "Maaf Tuanku, ungkapan itu tidak dapat patik kira." : "Apologies, sir — I could not parse that expression."); }
+        catch (e) { respond(bm ? "Maaf, Dr, ungkapan itu tidak dapat saya kira." : "Apologies, Dr — I could not parse that expression."); }
         return;
       }
       // --- open a site ---
@@ -2445,23 +2442,23 @@
           for (var ki = 0; ki < SITES[si].keys.length; ki++) {
             if (q.indexOf(SITES[si].keys[ki]) >= 0) {
               window.open(SITES[si].url, "_blank", "noopener");
-              respond((bm ? "Membuka " : "Opening ") + SITES[si].name + (bm ? " untuk Tuanku." : " for you, sir."));
+              respond((bm ? "Membuka " : "Opening ") + SITES[si].name + (bm ? " untuk Dr." : " for you, Dr."));
               return;
             }
           }
         }
-        respond(bm ? "Maaf Tuanku, laman itu tiada dalam senarai patik." : "I don't have that destination in my directory, sir. Try YouTube, Google, Gmail, Maps, Spotify or News.");
+        respond(bm ? "Maaf, Dr, laman itu tiada dalam senarai saya." : "I don't have that destination in my directory, Dr. Try YouTube, Google, Gmail, Maps, Spotify or News.");
         return;
       }
       // --- timer / reminder ---
       if (/\b(timer|pemasa|ingatkan|remind|alarm)\b/.test(q)) {
         var dur = parseDuration(q);
-        if (!dur) { respond(bm ? "Berapa lama, Tuanku? Contoh: pemasa 5 minit." : "For how long, sir? For example: set a timer for 5 minutes."); return; }
+        if (!dur) { respond(bm ? "Berapa lama, Dr? Contoh: pemasa 5 minit." : "For how long, Dr? For example: set a timer for 5 minutes."); return; }
         var label = text.replace(/.*?(?:for|selama|dalam)\s+/i, "").replace(/\d+(?:\.\d+)?\s*(hours?|hrs?|jam|minutes?|mins?|minit|seconds?|secs?|saat)/i, "").trim();
         if (!label || label.toLowerCase() === q) label = bm ? "Pemasa" : "Timer";
         label = label.charAt(0).toUpperCase() + label.slice(1);
         addTask(label, dur.ms);
-        respond((bm ? "Baik, Tuanku. Pemasa ditetapkan untuk " : "Very good, sir. Timer set for ") + fmtDur(dur.ms) + ": " + label + ".");
+        respond((bm ? "Baik, Dr. Pemasa ditetapkan untuk " : "Very good, Dr. Timer set for ") + fmtDur(dur.ms) + ": " + label + ".");
         return;
       }
       // --- Kastam KLIA news (dedicated) ---
@@ -2469,8 +2466,8 @@
         var kliaNews = NEWS.filter(function (n) { return n.klia; });
         var kliaHeads = kliaNews.map(function (n, i) { return (i + 1) + ". " + n.title + " (" + n.source + ", " + newsDateLabel(n.date) + ")."; }).join(" ");
         respond(bm
-          ? ("Berita Kastam KLIA, Tuanku — " + kliaNews.length + " item dalam wire: " + kliaHeads + " Butiran penuh, ringkasan dan pautan sumber ada dalam panel News Wire bertanda KLIA.")
-          : ("Kastam KLIA headlines, sir — " + kliaNews.length + " items in the wire: " + kliaHeads + " Full summaries and source links are in the News Wire panel, tagged KLIA."));
+          ? ("Berita Kastam KLIA, Dr — " + kliaNews.length + " item dalam wire: " + kliaHeads + " Butiran penuh, ringkasan dan pautan sumber ada dalam panel News Wire bertanda KLIA.")
+          : ("Kastam KLIA headlines, Dr — " + kliaNews.length + " items in the wire: " + kliaHeads + " Full summaries and source links are in the News Wire panel, tagged KLIA."));
         return;
       }
       // --- Kastam Malaysia news wire ---
@@ -2480,21 +2477,21 @@
         var rot = [NEWS[0], NEWS[1], kliaAll[0]].filter(Boolean);
         var topHeads = rot.map(function (n, i) { return (i + 1) + ". " + n.title + "."; }).join(" ");
         respond(bm
-          ? ("Berita Kastam terkini, Tuanku — " + NEWS.length + " item termasuk " + kliaAll.length + " berita KLIA. " + topHeads + " Sebut “berita KLIA” untuk fokus KLIA sahaja. Senarai penuh ada dalam panel News Wire.")
-          : ("The latest from the Kastam Malaysia wire, sir — " + NEWS.length + " items including " + kliaAll.length + " KLIA stories. " + topHeads + " Say “KLIA news” for KLIA only. The full feed is in the News Wire panel."));
+          ? ("Berita Kastam terkini, Dr — " + NEWS.length + " item termasuk " + kliaAll.length + " berita KLIA. " + topHeads + " Sebut “berita KLIA” untuk fokus KLIA sahaja. Senarai penuh ada dalam panel News Wire.")
+          : ("The latest from the Kastam Malaysia wire, Dr — " + NEWS.length + " items including " + kliaAll.length + " KLIA stories. " + topHeads + " Say “KLIA news” for KLIA only. The full feed is in the News Wire panel."));
         return;
       }
       // --- briefing: time + weather + top headline + timers ---
       if (/\b(briefing|brief|taklimat)\b/.test(q)) {
         var bd = new Date(), bhr = bd.getHours();
         var bgreet = bhr < 12 ? (bm ? "Selamat pagi" : "Good morning") : bhr < 19 ? (bm ? "Selamat petang" : "Good afternoon") : (bm ? "Selamat malam" : "Good evening");
-        var bparts = [bgreet + (bm ? ", Tuanku. Taklimat semasa: sekarang pukul " : ", sir. Your briefing: the time is ") + pad(bd.getHours()) + ":" + pad(bd.getMinutes()) + "."];
+        var bparts = [bgreet + (bm ? ", Dr. Taklimat semasa: sekarang pukul " : ", Dr. Your briefing: the time is ") + pad(bd.getHours()) + ":" + pad(bd.getMinutes()) + "."];
         if (state.wx) bparts.push(bm
           ? ("Cuaca di " + state.wx.place + ": " + state.wx.temp + " darjah, " + state.wx.cond + ".")
           : ("Weather in " + state.wx.place + ": " + state.wx.temp + " degrees, " + state.wx.cond.toLowerCase() + "."));
         bparts.push(bm ? ("Berita Kastam utama: " + NEWS[0].title + ".") : ("Top Kastam headline: " + NEWS[0].title + "."));
         bparts.push(state.tasks.length
-          ? (bm ? ("Tuanku ada " + state.tasks.length + " pemasa aktif.") : ("You have " + state.tasks.length + " active timer" + (state.tasks.length > 1 ? "s" : "") + " running."))
+          ? (bm ? ("Dr ada " + state.tasks.length + " pemasa aktif.") : ("You have " + state.tasks.length + " active timer" + (state.tasks.length > 1 ? "s" : "") + " running."))
           : (bm ? "Tiada pemasa aktif." : "No active timers."));
         respond(bparts.join(" "));
         return;
@@ -2509,10 +2506,10 @@
           }
           var plist = prayerTimes.map(function (p) { return p.name + " " + p.label; }).join(", ");
           respond(bm
-            ? ("Waktu solat hari ini, Tuanku: " + plist + ". " + (pnext ? ("Solat berikutnya: " + pnext.name + " pukul " + pnext.label + ".") : "Solat berikutnya Subuh esok."))
-            : ("Today's prayer times, sir: " + plist + ". " + (pnext ? ("Next prayer: " + pnext.name + " at " + pnext.label + ".") : "The next prayer is Subuh tomorrow.")));
+            ? ("Waktu solat hari ini, Dr: " + plist + ". " + (pnext ? ("Solat berikutnya: " + pnext.name + " pukul " + pnext.label + ".") : "Solat berikutnya Subuh esok."))
+            : ("Today's prayer times, Dr: " + plist + ". " + (pnext ? ("Next prayer: " + pnext.name + " at " + pnext.label + ".") : "The next prayer is Subuh tomorrow.")));
         } else {
-          respond(bm ? "Sebentar Tuanku, jadual solat sedang dimuatkan." : "One moment, sir — the prayer schedule is still loading.");
+          respond(bm ? "Sebentar, Dr, jadual solat sedang dimuatkan." : "One moment, Dr — the prayer schedule is still loading.");
         }
         return;
       }
@@ -2521,18 +2518,18 @@
         if (state.wx) respond(bm
           ? ("Cuaca di " + state.wx.place + ": " + state.wx.temp + " darjah Celsius, " + state.wx.cond + ". Terasa seperti " + state.wx.feels + " darjah, kelembapan " + state.wx.hum + " peratus, angin " + state.wx.wind + " kilometer sejam" + (state.wx.rain != null ? ", peluang hujan " + state.wx.rain + " peratus." : "."))
           : ("Currently in " + state.wx.place + ": " + state.wx.temp + " degrees, " + state.wx.cond.toLowerCase() + ". Feels like " + state.wx.feels + ", humidity " + state.wx.hum + " percent, wind " + state.wx.wind + " kilometres per hour" + (state.wx.rain != null ? ", with a " + state.wx.rain + " percent chance of rain." : ".")));
-        else respond(bm ? "Sebentar Tuanku, pautan cuaca sedang diwujudkan." : "One moment, sir — the weather uplink is still being established.");
+        else respond(bm ? "Sebentar, Dr, pautan cuaca sedang diwujudkan." : "One moment, Dr — the weather uplink is still being established.");
         return;
       }
       // --- time / date ---
       if (/\b(time|pukul|masa|clock|jam berapa)\b/.test(q)) {
         var d = new Date();
-        respond(bm ? ("Sekarang pukul " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ", Tuanku.") : ("The time is " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ", sir."));
+        respond(bm ? ("Sekarang pukul " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ", Dr.") : ("The time is " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ", Dr."));
         return;
       }
       if (/\b(date|day is|tarikh|hari apa|hari ini hari)\b/.test(q)) {
         var d2 = new Date();
-        respond(bm ? ("Hari ini " + d2.getDate() + " " + MON_EN[d2.getMonth()] + " " + d2.getFullYear() + ", Tuanku.") : ("Today is " + DAYS_EN[d2.getDay()] + ", " + d2.getDate() + " " + MON_EN[d2.getMonth()] + " " + d2.getFullYear() + ", sir."));
+        respond(bm ? ("Hari ini " + d2.getDate() + " " + MON_EN[d2.getMonth()] + " " + d2.getFullYear() + ", Dr.") : ("Today is " + DAYS_EN[d2.getDay()] + ", " + d2.getDate() + " " + MON_EN[d2.getMonth()] + " " + d2.getFullYear() + ", Dr."));
         return;
       }
       // --- battery ---
@@ -2546,37 +2543,37 @@
         return;
       }
       // --- house party protocol ---
-      if (/house party/.test(q)) { toggleParty(); respond(bm ? "Protokol House Party diaktifkan, Tuanku." : "House Party Protocol engaged, sir. Try not to enjoy it too much."); return; }
+      if (/house party/.test(q)) { toggleParty(); respond(bm ? "Protokol House Party diaktifkan, Dr." : "House Party Protocol engaged, Dr. Try not to enjoy it too much."); return; }
       // --- identity ---
       if (/\b(who are you|your name|siapa kamu|nama kamu|jarvis)\b/.test(q)) {
-        respond(bm ? "Patik JARVIS — Just A Rather Very Intelligent System. Pembantu digital Tuanku, sentiasa bersedia." : "I am JARVIS — Just A Rather Very Intelligent System. At your service, sir, around the clock.");
+        respond(bm ? "Saya ialah JARVIS — Just A Rather Very Intelligent System. Pembantu digital Dr, sentiasa bersedia." : "I am JARVIS — Just A Rather Very Intelligent System. At your service, Dr, around the clock.");
         return;
       }
-      if (/\b(iron man|tony|stark)\b/.test(q)) { respond(bm ? "Encik Stark tiada di sini, Tuanku — tetapi patik jaga semuanya." : "Mr Stark is away, sir. In his absence, I keep the house in order."); return; }
+      if (/\b(iron man|tony|stark)\b/.test(q)) { respond(bm ? "Encik Stark tiada di sini, Dr — tetapi saya jaga semuanya." : "Mr Stark is away, Dr. In his absence, I keep the house in order."); return; }
       // --- greetings / thanks ---
       if (/\b(hello|hi|hey|salam|assalamualaikum|hai|good morning|good evening|selamat)\b/.test(q)) {
         var hr = new Date().getHours();
         var g = hr < 12 ? (bm ? "Selamat pagi" : "Good morning") : hr < 19 ? (bm ? "Selamat petang" : "Good afternoon") : (bm ? "Selamat malam" : "Good evening");
-        respond(g + (bm ? ", Tuanku. Ada apa yang boleh patik bantu?" : ", sir. How may I assist?"));
+        respond(g + (bm ? ", Dr. Ada apa yang boleh saya bantu?" : ", Dr. How may I assist?"));
         return;
       }
-      if (/\b(thank|terima kasih|thanks)\b/.test(q)) { respond(bm ? "Sama-sama, Tuanku. Sentiasa berkhidmat." : "Always a pleasure, sir."); return; }
+      if (/\b(thank|terima kasih|thanks)\b/.test(q)) { respond(bm ? "Sama-sama, Dr. Sentiasa berkhidmat." : "Always a pleasure, Dr."); return; }
       // --- help ---
       if (/\b(help|tolong|what can you do|boleh buat apa|command|arahan)\b/.test(q)) {
         respond(bm
-          ? "Patik boleh: bacakan berita Kastam Malaysia terkini termasuk berita Kastam KLIA (sebut “berita KLIA”), beri taklimat penuh (masa, cuaca dan berita utama), beritahu masa dan tarikh, cuaca semasa, waktu solat JAKIM dan solat berikutnya, status sistem dan bateri, kira matematik, tukar unit (cth. tukar 10 km ke batu), buka laman seperti YouTube atau Gmail, tetapkan pemasa dan peringatan, simpan nota sesi, kira hari ke sesuatu tarikh (cth. berapa hari lagi ke Dubai), lambung syiling atau dadu, tukar enjin suara (sebut “suara neural” atau “suara peranti”), tukar tema antara muka (sebut “tema crimson”, “tema emerald” atau “tukar tema”), serta ceritakan lawak. Cuba taip atau sebut salah satu."
-          : "At your disposal, sir: the latest Kastam Malaysia headlines including Kastam KLIA news (say “KLIA news”), a full briefing — time, weather and the top story — plus the time and date, live weather with UV and sunrise data, JAKIM prayer times with the next prayer, system and battery status, calculations, unit conversions (try: convert 10 km to miles), opening sites such as YouTube or Gmail, timers and reminders, session notes, day counts to a date (try: days until Dubai), a coin flip or dice roll, Microsoft Neural voices (say “neural voice” or “device voice” to switch engines), interface themes (say “theme crimson”, “theme emerald” or “change theme” to cycle), and the occasional joke. Type or say a command to begin.");
+          ? "Saya boleh: bacakan berita Kastam Malaysia terkini termasuk berita Kastam KLIA (sebut “berita KLIA”), beri taklimat penuh (masa, cuaca dan berita utama), beritahu masa dan tarikh, cuaca semasa, waktu solat JAKIM dan solat berikutnya, status sistem dan bateri, kira matematik, tukar unit (cth. tukar 10 km ke batu), buka laman seperti YouTube atau Gmail, tetapkan pemasa dan peringatan, simpan nota sesi, kira hari ke sesuatu tarikh (cth. berapa hari lagi ke Dubai), lambung syiling atau dadu, tukar enjin suara (sebut “suara neural” atau “suara peranti”), tukar tema antara muka (sebut “tema crimson”, “tema emerald” atau “tukar tema”), serta ceritakan lawak. Cuba taip atau sebut salah satu."
+          : "At your disposal, Dr: the latest Kastam Malaysia headlines including Kastam KLIA news (say “KLIA news”), a full briefing — time, weather and the top story — plus the time and date, live weather with UV and sunrise data, JAKIM prayer times with the next prayer, system and battery status, calculations, unit conversions (try: convert 10 km to miles), opening sites such as YouTube or Gmail, timers and reminders, session notes, day counts to a date (try: days until Dubai), a coin flip or dice roll, Microsoft Neural voices (say “neural voice” or “device voice” to switch engines), interface themes (say “theme crimson”, “theme emerald” or “change theme” to cycle), and the occasional joke. Type or say a command to begin.");
         return;
       }
       // --- chance: coin, dice, random number ---
       if (/\b(coin|syiling)\b/.test(q) && /\b(flip|toss|baling|lambung)\b/.test(q)) {
         var heads = Math.random() < 0.5;
-        respond(bm ? ("Patik lambungkan… " + (heads ? "Kepala" : "Ekor") + ", Tuanku.") : ("Flipping… it's " + (heads ? "heads" : "tails") + ", sir."));
+        respond(bm ? ("Saya lambungkan… " + (heads ? "Kepala" : "Ekor") + ", Dr.") : ("Flipping… it's " + (heads ? "heads" : "tails") + ", Dr."));
         return;
       }
       if (/\b(dice|die|dadu)\b/.test(q)) {
         var roll = 1 + Math.floor(Math.random() * 6);
-        respond(bm ? ("Dadu bergolek… " + roll + ", Tuanku.") : ("Rolling… you got a " + roll + ", sir."));
+        respond(bm ? ("Dadu bergolek… " + roll + ", Dr.") : ("Rolling… you got a " + roll + ", Dr."));
         return;
       }
       if (/\b(random number|nombor rawak|pick a number|nombor antara)\b/.test(q)) {
@@ -2584,7 +2581,7 @@
         var lo = rm ? Number(rm[1] || rm[3]) : 1, hi = rm ? Number(rm[2] || rm[4]) : 100;
         if (hi < lo) { var tmp = lo; lo = hi; hi = tmp; }
         var rn = lo + Math.floor(Math.random() * (hi - lo + 1));
-        respond(bm ? ("Nombor rawak antara " + lo + " dan " + hi + ": " + rn + ", Tuanku.") : ("A random number between " + lo + " and " + hi + ": " + rn + ", sir."));
+        respond(bm ? ("Nombor rawak antara " + lo + " dan " + hi + ": " + rn + ", Dr.") : ("A random number between " + lo + " and " + hi + ": " + rn + ", Dr."));
         return;
       }
       // --- days until / countdown queries ---
@@ -2593,13 +2590,13 @@
       if (duMatch) {
         var du = daysUntilPhrase(duMatch[1], bm);
         if (du) { respond(du); return; }
-        respond(bm ? "Maaf Tuanku, tarikh itu tidak dapat patik kenal pasti. Cuba: berapa hari lagi ke Dubai?" : "Apologies, sir — I could not identify that date. Try: how many days until Dubai?");
+        respond(bm ? "Maaf, Dr, tarikh itu tidak dapat saya kenal pasti. Cuba: berapa hari lagi ke Dubai?" : "Apologies, Dr — I could not identify that date. Try: how many days until Dubai?");
         return;
       }
       // --- fallback ---
       respond(bm
-        ? "Maaf Tuanku, arahan itu di luar protokol patik buat masa ini. Taip “tolong” untuk senarai keupayaan patik."
-        : "I'm afraid that request is outside my current protocols, sir. Say “help” and I'll outline what I can do.");
+        ? "Maaf, Dr, arahan itu di luar protokol saya buat masa ini. Taip “tolong” untuk senarai keupayaan saya."
+        : "I'm afraid that request is outside my current protocols, Dr. Say “help” and I'll outline what I can do.");
     }
 
     /* ============================== command deck wiring ============================== */
@@ -2661,10 +2658,10 @@
       if (state.lang === "ms-MY") {
         var bmSel = bestMalayVoice();
         sysLog("Voice language set to Bahasa Melayu." + (bmSel ? " Suara: " + bmSel.name + "." : " Tiada suara ms-MY dikesan — suara lalai digunakan."));
-        say(bmSel ? "Baik, Tuanku. Patik bertutur dalam Bahasa Melayu sekarang." : "Baik, Tuanku. Patik bertutur dalam Bahasa Melayu sekarang. Tiada suara Melayu khas dikesan, jadi patik guna suara lalai peranti ini.", true);
+        say(bmSel ? "Baik, Dr. Saya bertutur dalam Bahasa Melayu sekarang." : "Baik, Dr. Saya bertutur dalam Bahasa Melayu sekarang. Tiada suara Melayu khas dikesan, jadi saya guna suara lalai peranti ini.", true);
       } else {
         sysLog("Voice language set to English.");
-        say("Very good, sir. English it is.", true);
+        say("Very good, Dr. English it is.", true);
       }
     });
     // Restore Google personalisation (name + picture only, this device) before greeting
@@ -2777,7 +2774,7 @@
       }
       var isBm = state.lang === "ms-MY";
       var nm = addressName(isBm);
-      say(isBm ? ("Ya, " + nm + "? Patik mendengar.") : ("Yes, " + nm + "? I'm listening."), true);
+      say(isBm ? ("Ya, " + nm + "? Saya mendengar.") : ("Yes, " + nm + "? I'm listening."), true);
       setTimeout(function () {
         if (!listening) startListening();
         setTimeout(function () {
@@ -2886,18 +2883,18 @@
           var who = visitorFirstName();
           if (state.lang === "ms-MY") {
             var gBm = hr < 12 ? "Selamat pagi" : hr < 19 ? "Selamat petang" : "Selamat malam";
-            var addrBm = who || "Tuanku";
+            var addrBm = who || "Dr";
             if (state.wxOk) say(gBm + ", " + addrBm + ". Semua sistem kini beroperasi sepenuhnya. Boleh kita mulakan?", false);
-            else if (state.wxSettled) say(gBm + ", " + addrBm + ". Patik dalam talian — cuma pautan cuaca tidak tersedia buat masa ini. Semua yang lain sedia untuk " + addrBm + ".", false);
-            else say(gBm + ", " + addrBm + ". Patik dalam talian dan sedia berkhidmat. Boleh kita mulakan?", false);
+            else if (state.wxSettled) say(gBm + ", " + addrBm + ". Saya dalam talian — cuma pautan cuaca tidak tersedia buat masa ini. Semua yang lain sedia untuk " + addrBm + ".", false);
+            else say(gBm + ", " + addrBm + ". Saya dalam talian dan sedia berkhidmat. Boleh kita mulakan?", false);
           } else if (who) {
             if (state.wxOk) say(g + ", " + who + ". All systems operational. Shall we begin?", false);
             else if (state.wxSettled) say(g + ", " + who + ". All systems operational — though the weather uplink is unavailable at the moment. Everything else is at your disposal.", false);
             else say(g + ", " + who + ". All systems operational. Shall we begin?", false);
           } else {
-            if (state.wxOk) say(g + ", sir. All systems are now fully operational. Shall we begin?", false);
-            else if (state.wxSettled) say(g + ", sir. I am online — though the weather uplink is unavailable at the moment. Everything else is at your disposal.", false);
-            else say(g + ", sir. I am online and at your service. Shall we begin?", false);
+            if (state.wxOk) say(g + ", Dr. All systems are now fully operational. Shall we begin?", false);
+            else if (state.wxSettled) say(g + ", Dr. I am online — though the weather uplink is unavailable at the moment. Everything else is at your disposal.", false);
+            else say(g + ", Dr. I am online and at your service. Shall we begin?", false);
           }
         }
       }, 300);
