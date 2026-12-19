@@ -459,7 +459,7 @@
       }
       .vs-test:hover { background: rgba(var(--accent-rgb),0.26); color: #fff; }
       .vs-note { font-family: var(--mono); font-size: 0.68rem; color: var(--text-dim); margin: 10px 0 0; line-height: 1.6; letter-spacing: 0.04em; }
-      /* KLIA RISIKO launch/status panel (right column, below WORLD CLOCK) */
+      /* KLIA RISIKO launch/status panel (top of right column) */
       .risiko-desc { font-family: var(--mono); font-size: 0.74rem; color: var(--text-dim); line-height: 1.6; letter-spacing: 0.04em; margin: 0 0 12px; }
       .risiko-desc b { color: var(--bright); }
       .risiko-open {
@@ -900,6 +900,14 @@
 
         <!-- RIGHT -->
         <div class="col-right">
+          <section class="panel" aria-label="KLIA RISIKO Terminal Kargo">
+            <h2>KLIA RISIKO · TERMINAL KARGO</h2>
+            <p class="risiko-desc"><b>RISIK MANIFEST</b> — Operasi Kargo · Penjejakan Logistik · Pemprosesan Dokumen, Terminal Kargo KLIA.</p>
+            <a class="risiko-open" href="https://kliacustoms.net/risiko" target="_blank" rel="noopener noreferrer">BUKA RISIKO ↗</a>
+            <p class="risiko-status" id="risikoStatus" aria-live="polite"><span class="dot"></span>SEMAKAN CAPAIAN… · CHECKING REACHABILITY…</p>
+            <p class="risiko-note">Log masuk Google <b>@customs.gov.my</b> sahaja — dibuka dalam tab baharu, log masuk dibuat di laman RISIKO sendiri. Status di atas ialah semakan capaian laman (reachability) setiap 60 saat, bukan status API RISIKO. Sebut atau taip <b>“buka risiko”</b> untuk buka dari JARVIS.</p>
+          </section>
+
           <section class="panel" aria-label="Weather">
             <h2>ATMOSPHERICS</h2>
             <div class="wx-now">
@@ -938,14 +946,6 @@
           <section class="panel" aria-label="World clock">
             <h2>WORLD CLOCK</h2>
             <div id="wcList"></div>
-          </section>
-
-          <section class="panel" aria-label="KLIA RISIKO Terminal Kargo">
-            <h2>KLIA RISIKO · TERMINAL KARGO</h2>
-            <p class="risiko-desc"><b>RISIK MANIFEST</b> — Operasi Kargo · Penjejakan Logistik · Pemprosesan Dokumen, Terminal Kargo KLIA.</p>
-            <a class="risiko-open" href="https://kliacustoms.net/risiko" target="_blank" rel="noopener noreferrer">BUKA RISIKO ↗</a>
-            <p class="risiko-status" id="risikoStatus" aria-live="polite"><span class="dot"></span>SEMAKAN CAPAIAN… · CHECKING REACHABILITY…</p>
-            <p class="risiko-note">Log masuk Google <b>@customs.gov.my</b> sahaja — dibuka dalam tab baharu, log masuk dibuat di laman RISIKO sendiri. Status di atas ialah semakan capaian laman (reachability) setiap 60 saat, bukan status API RISIKO. Sebut atau taip <b>“buka risiko”</b> untuk buka dari JARVIS.</p>
           </section>
 
         </div>
