@@ -155,6 +155,10 @@
       #heroVoiceSel:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 1px rgba(var(--accent-rgb),0.35), 0 0 16px rgba(var(--accent-rgb),0.14); }
       .hero-voice-test { flex: none; color: var(--cyan); border-color: rgba(var(--accent-rgb),0.5); background: rgba(var(--accent-rgb),0.08); }
       .hero-voice-test:hover { background: rgba(var(--accent-rgb),0.22); color: #fff; }
+      /* hero nav background-music toggle · togol muzik latar */
+      .hero-music { flex: none; color: var(--cyan); border-color: rgba(var(--accent-rgb),0.5); background: rgba(var(--accent-rgb),0.08); cursor: pointer; }
+      .hero-music:hover { background: rgba(var(--accent-rgb),0.22); color: #fff; }
+      .hero-music[aria-pressed="true"] { background: var(--cyan); color: var(--on-accent); border-color: var(--cyan); font-weight: 700; box-shadow: 0 0 16px rgba(var(--accent-rgb),0.35); }
       @media (max-width: 640px) {
         .hero-voice { flex: 1 1 100%; justify-content: center; }
         #heroVoiceSel { width: min(260px, 64vw); }
@@ -392,12 +396,6 @@
       .sw-btns button:hover { border-color: var(--cyan); color: #fff; }
       .sw-laps { list-style: none; margin: 10px 0 0; padding: 0; font-family: var(--mono); font-size: 0.78rem; color: var(--text-dim); display: flex; flex-direction: column; gap: 4px; max-height: 96px; overflow-y: auto; }
 
-      /* mission countdown */
-      .cd-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; }
-      .cd-grid b { display: block; font-family: var(--disp); font-size: 1.45rem; font-weight: 700; color: var(--bright); letter-spacing: 0.04em; }
-      .cd-grid span { font-family: var(--mono); font-size: 0.62rem; color: var(--text-dim); letter-spacing: 0.18em; }
-      .cd-label { font-family: var(--mono); font-size: 0.7rem; color: var(--amber); letter-spacing: 0.1em; text-align: center; margin: 12px 0 0; line-height: 1.6; }
-
       /* world clock */
       .wc-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 5px 0; border-bottom: 1px dashed rgba(var(--accent-rgb),0.1); }
       .wc-row:last-child { border-bottom: none; }
@@ -459,6 +457,8 @@
       }
       .vs-test:hover { background: rgba(var(--accent-rgb),0.26); color: #fff; }
       .vs-note { font-family: var(--mono); font-size: 0.68rem; color: var(--text-dim); margin: 10px 0 0; line-height: 1.6; letter-spacing: 0.04em; }
+      .vs-row.music-row { margin-top: 14px; padding-top: 12px; border-top: 1px dashed rgba(var(--accent-rgb),0.18); }
+      .vs-row.music-row .vs-k { color: var(--cyan); }
       /* KLIA RISIKO + MyPEKEMA launch/status panels (top of right column; risiko-* classes shared) */
       .risiko-desc { font-family: var(--mono); font-size: 0.74rem; color: var(--text-dim); line-height: 1.6; letter-spacing: 0.04em; margin: 0 0 12px; }
       .risiko-desc b { color: var(--bright); }
@@ -657,6 +657,7 @@
             </select>
             <button class="pill hero-voice-test" id="heroVoiceTest" type="button" title="Uji suara pilihan · Test selected voice" aria-label="Uji suara pilihan · Test selected voice">▶ UJI</button>
           </div>
+          <button class="pill hero-music" id="musicToggle" type="button" aria-pressed="false" title="Muzik latar sci-fi · Sci-fi background music" aria-label="Muzik latar sci-fi · Sci-fi background music">♪ MUZIK · OFF</button>
           <button class="pill" id="fsBtn" title="Toggle fullscreen">FULLSCREEN</button>
           <div class="clockbox">
             <div class="time" id="clockTime">--:--:--</div>
@@ -713,17 +714,6 @@
               <div class="diag-row"><span class="k">PLATFORM</span><span></span><span class="v" id="dPlat">—</span></div>
               <div class="diag-row"><span class="k">SESSION</span><span></span><span class="v" id="dUp">00:00:00</span></div>
             </div>
-          </section>
-
-          <section class="panel" aria-label="Mission countdown">
-            <h2>MISSION COUNTDOWN</h2>
-            <div class="cd-grid">
-              <div><b id="cdD">—</b><span>DAYS</span></div>
-              <div><b id="cdH">—</b><span>HRS</span></div>
-              <div><b id="cdM">—</b><span>MIN</span></div>
-              <div><b id="cdS">—</b><span>SEC</span></div>
-            </div>
-            <p class="cd-label" id="cdLabel">AI FILM AWARD FINALS · DUBAI · 10 JAN 2027</p>
           </section>
 
           <section class="panel" aria-label="Active tasks">
@@ -878,6 +868,12 @@
               <input type="range" id="rateRange" min="0.5" max="1.5" step="0.01" value="1.02" aria-label="Voice rate" />
               <span class="vs-v" id="rateVal">1.02</span>
             </div>
+            <div class="vs-row music-row">
+              <span class="vs-k">MUZIK</span>
+              <input type="range" id="musicVolRange" min="0" max="100" step="1" value="35" aria-label="Volume muzik latar · Background music volume" />
+              <span class="vs-v" id="musicVolVal">35%</span>
+            </div>
+            <p class="vs-note">Muzik latar sci-fi dijana setempat pada peranti ini (Web Audio — tiada fail audio, tiada lagu berhak cipta). Tekan <b>MUZIK</b> di nav Hero atau sebut <b>“main muzik”</b> / <b>“stop muzik”</b>. Volume disimpan pada peranti ini, dan muzik diperlahankan automatik semasa JARVIS bercakap atau mendengar. Generative sci-fi ambient, synthesised on-device; it ducks automatically while JARVIS speaks or listens.</p>
             <div class="vs-actions2">
               <button class="vs-test" id="voiceTest">TEST VOICE · EN</button>
               <button class="vs-test bm" id="voiceTestBm">UJI SUARA · BM</button>
@@ -976,7 +972,7 @@
               <li><strong>No email access.</strong> JARVIS does <strong>not</strong> access, read, open or store your email, Gmail, Drive, contacts or any other Google account data. It does not request Gmail or any sensitive Google scope.</li>
               <li><strong>Nothing is sent to a server.</strong> No sign-in data — no token, no email, no profile data — is sent to any server. Your name and profile picture stay in your browser on your device (browser local storage) so JARVIS can greet you on your next visit without asking you to sign in again.</li>
               <li><strong>You stay in control.</strong> You can sign out at any time using the SIGN OUT button in the header. Signing out immediately clears your saved name and picture from this device.</li>
-              <li><strong>What else this page stores on-device:</strong> only your own preferences on this device — HUD theme, voice engine / voice choice, pitch &amp; rate and language — also in browser local storage, never sent to a server by this page. Session notes and timers exist only while the page is open.</li>
+              <li><strong>What else this page stores on-device:</strong> only your own preferences on this device — HUD theme, voice engine / voice choice, pitch &amp; rate, language, and background-music on/off &amp; volume — also in browser local storage, never sent to a server by this page. Session notes and timers exist only while the page is open.</li>
               <li><strong>Live panels fetch public data only.</strong> The Kastam Malaysia news wire auto-refreshes every 45 seconds from a public Google News RSS feed (via public CORS/RSS proxy services), and weather and prayer times come from Open-Meteo and Aladhan. These requests carry no sign-in data and no personal information — only the public feed or location query itself. The KLIA RISIKO and MyPEKEMA panels likewise send only a reachability ping to kliacustoms.net and mypekema.customs.gov.my every 60 seconds — no credentials and no data; signing in happens on each site itself, in its own tab.</li>
             </ul>
           </div>
@@ -988,6 +984,7 @@
               <li><strong>Tiada akses email.</strong> JARVIS <strong>tidak</strong> mengakses, membaca atau menyimpan email, Gmail, Drive, kenalan atau sebarang data akaun Google anda.</li>
               <li><strong>Tiada data dihantar ke server.</strong> Tiada data log masuk dihantar ke mana-mana server. Nama dan gambar profil anda kekal dalam pelayar pada peranti anda sahaja (storan setempat pelayar).</li>
               <li><strong>Anda boleh log keluar bila-bila masa</strong> dengan butang SIGN OUT di bahagian atas — nama dan gambar yang disimpan akan dipadam serta-merta daripada peranti ini.</li>
+              <li><strong>Apa lagi disimpan pada peranti ini:</strong> hanya pilihan anda sendiri — tema HUD, enjin/pilihan suara, pitch &amp; rate, bahasa, serta muzik latar (hidup/mati dan volume) — dalam storan setempat pelayar, tidak dihantar ke mana-mana server. Nota sesi dan pemasa hanya wujud semasa halaman dibuka.</li>
               <li><strong>Panel live hanya mengambil data awam.</strong> Berita Kastam Malaysia dikemas kini automatik setiap 45 saat daripada feed RSS awam Google News (melalui perkhidmatan proksi CORS/RSS awam), manakala cuaca dan waktu solat daripada Open-Meteo dan Aladhan. Permintaan ini tidak membawa data log masuk atau maklumat peribadi. Panel KLIA RISIKO dan MyPEKEMA pula hanya menghantar ping capaian ke kliacustoms.net dan mypekema.customs.gov.my setiap 60 saat — tiada kelayakan log masuk dan tiada data; log masuk dibuat di laman masing-masing, dalam tabnya sendiri.</li>
             </ul>
           </div>
@@ -1172,17 +1169,6 @@
       $("clockDate").textContent = (DAYS_EN[d.getDay()] + " · " + d.getDate() + " " + MON_EN[d.getMonth()] + " " + d.getFullYear()).toUpperCase();
       var up = Math.floor((Date.now() - state.bootedAt) / 1000);
       $("dUp").textContent = pad(Math.floor(up / 3600)) + ":" + pad(Math.floor(up / 60) % 60) + ":" + pad(up % 60);
-      // mission countdown — AI Film Award finals, Dubai, 10 Jan 2027 09:00 GST
-      var cdD = $("cdD");
-      if (cdD) {
-        var diff = Math.max(0, new Date("2027-01-10T09:00:00+04:00").getTime() - Date.now());
-        var cs = Math.floor(diff / 1000);
-        cdD.textContent = Math.floor(cs / 86400);
-        $("cdH").textContent = pad(Math.floor(cs / 3600) % 24);
-        $("cdM").textContent = pad(Math.floor(cs / 60) % 60);
-        $("cdS").textContent = pad(cs % 60);
-        if (diff === 0) $("cdLabel").textContent = "MISSION DAY — THE FINALS ARE ON · DUBAI";
-      }
     }
     setInterval(tickClock, 1000); tickClock();
 
@@ -1326,7 +1312,7 @@
     requestAnimationFrame(drawCore);
 
     var STATE_LABEL = { idle: "STANDBY", listening: "LISTENING", speaking: "RESPONDING", thinking: "PROCESSING" };
-    function setMode(m) { state.mode = m; $("coreState").textContent = STATE_LABEL[m] || "STANDBY"; }
+    function setMode(m) { state.mode = m; $("coreState").textContent = STATE_LABEL[m] || "STANDBY"; try { if (window.jarvisMusicDuck) window.jarvisMusicDuck(m); } catch (e) {} }
 
     // drifting readouts (display flavour)
     setInterval(function () {
@@ -2379,6 +2365,237 @@
       sayDevice(spoken, force);
     }
 
+    /* ============================== background music · muzik latar sci-fi ==============================
+       Generative ambient synthesised live with the Web Audio API — slow detuned
+       synth pads (Am9–Fmaj9–Cmaj9–Em9), a soft arpeggio through a feedback
+       delay, a sub pulse, and a generated-impulse reverb. No audio file, no
+       copyrighted track, nothing fetched. Default OFF (autoplay policy): it
+       starts only from the MUZIK toggle / "main muzik" command, or — when the
+       saved preference is ON — on the first user interaction. Volume and the
+       on/off preference persist on this device (localStorage, same pattern as
+       voice/theme prefs). Music ducks while JARVIS speaks or listens
+       (setMode hook above) and restores afterwards. */
+    var music = {
+      ctx: null, master: null, padGain: null, arpGain: null,
+      on: false, wanted: false, vol: 0.35, ducked: false,
+      step: 0, nextStepTime: 0, scheduler: null, active: [], suspendTimer: null
+    };
+    var MUSIC_CHORDS = [
+      { root: 45, pad: [57, 60, 64, 71] },        /* Am9   */
+      { root: 41, pad: [53, 57, 60, 64, 67] },    /* Fmaj9 */
+      { root: 48, pad: [55, 59, 62, 64] },        /* Cmaj9 */
+      { root: 40, pad: [52, 55, 59, 62, 66] }     /* Em9   */
+    ];
+    var MUSIC_ARP = [0, -1, 2, -1, 4, -1, 3, -1, 2, -1, 4, -1, 1, -1, 3, -1];
+    function midiHz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+    function musicTargetGain() { return music.on ? music.vol * 0.55 * (music.ducked ? 0.2 : 1) : 0; }
+    function applyMusicGain(rampSec) {
+      if (!music.ctx || !music.master) return;
+      var now = music.ctx.currentTime, g = music.master.gain;
+      try {
+        g.cancelScheduledValues(now);
+        g.setValueAtTime(g.value, now);
+        g.linearRampToValueAtTime(musicTargetGain(), now + (rampSec || 0.4));
+      } catch (e) {}
+    }
+    window.jarvisMusicDuck = function (mode) {
+      var d = (mode === "speaking" || mode === "listening");
+      if (d === music.ducked) return;
+      music.ducked = d;
+      applyMusicGain(d ? 0.3 : 0.9);
+    };
+    function trackOsc(osc) {
+      music.active.push(osc);
+      osc.onended = function () { var i = music.active.indexOf(osc); if (i >= 0) music.active.splice(i, 1); };
+    }
+    function buildMusicGraph() {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      var ctx = new AC();
+      music.ctx = ctx;
+      var comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -24; comp.ratio.value = 4;
+      comp.connect(ctx.destination);
+      music.master = ctx.createGain(); music.master.gain.value = 0;
+      music.master.connect(comp);
+      /* generated impulse reverb */
+      var conv = ctx.createConvolver();
+      var len = Math.floor(ctx.sampleRate * 2.8);
+      var buf = ctx.createBuffer(2, len, ctx.sampleRate);
+      for (var ch = 0; ch < 2; ch++) {
+        var data = buf.getChannelData(ch);
+        for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
+      }
+      conv.buffer = buf;
+      var revGain = ctx.createGain(); revGain.gain.value = 0.5;
+      conv.connect(revGain); revGain.connect(music.master);
+      /* feedback delay for the arpeggio */
+      var delay = ctx.createDelay(2); delay.delayTime.value = 0.42;
+      var fb = ctx.createGain(); fb.gain.value = 0.34;
+      var fbFilter = ctx.createBiquadFilter(); fbFilter.type = "lowpass"; fbFilter.frequency.value = 1800;
+      delay.connect(fbFilter); fbFilter.connect(fb); fb.connect(delay);
+      var delayWet = ctx.createGain(); delayWet.gain.value = 0.32;
+      delay.connect(delayWet); delayWet.connect(music.master);
+      /* pad bus (through a soft lowpass) + arp bus */
+      var padFilter = ctx.createBiquadFilter(); padFilter.type = "lowpass"; padFilter.frequency.value = 1050; padFilter.Q.value = 0.4;
+      padFilter.connect(music.master); padFilter.connect(conv);
+      music.padGain = ctx.createGain(); music.padGain.gain.value = 1; music.padGain.connect(padFilter);
+      music.arpGain = ctx.createGain(); music.arpGain.gain.value = 1;
+      music.arpGain.connect(music.master); music.arpGain.connect(delay); music.arpGain.connect(conv);
+      return true;
+    }
+    function schedulePad(chord, t) {
+      var ctx = music.ctx;
+      chord.pad.forEach(function (m) {
+        [["sine", 0, 0.042], ["triangle", 6, 0.016]].forEach(function (cfg) {
+          var osc = ctx.createOscillator(); osc.type = cfg[0];
+          osc.frequency.value = midiHz(m); osc.detune.value = cfg[1];
+          var g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(cfg[2], t + 2.8);
+          g.gain.setValueAtTime(cfg[2], t + 7.6);
+          g.gain.linearRampToValueAtTime(0.0001, t + 11.4);
+          osc.connect(g); g.connect(music.padGain);
+          trackOsc(osc); osc.start(t); osc.stop(t + 11.6);
+        });
+      });
+    }
+    function schedulePulse(midi, t, peak) {
+      var ctx = music.ctx;
+      var osc = ctx.createOscillator(); osc.type = "sine"; osc.frequency.value = midiHz(midi);
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(peak, t + 0.06);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 1.9);
+      osc.connect(g); g.connect(music.master);
+      trackOsc(osc); osc.start(t); osc.stop(t + 2);
+    }
+    function scheduleArpNote(midi, t, peak) {
+      var ctx = music.ctx;
+      [["sine", midi, peak], ["triangle", midi + 12, peak * 0.22]].forEach(function (cfg) {
+        var osc = ctx.createOscillator(); osc.type = cfg[0]; osc.frequency.value = midiHz(cfg[1]);
+        var g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(cfg[2], t + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 1.45);
+        osc.connect(g); g.connect(music.arpGain);
+        trackOsc(osc); osc.start(t); osc.stop(t + 1.55);
+      });
+    }
+    function scheduleMusicStep(step, t) {
+      var chord = MUSIC_CHORDS[Math.floor(step / 16) % MUSIC_CHORDS.length];
+      var inChord = step % 16;
+      if (inChord === 0) schedulePad(chord, t);
+      if (step % 8 === 0) schedulePulse(chord.root, t, 0.085);
+      else if (step % 8 === 4) schedulePulse(chord.root + 7, t, 0.04);
+      var idx = MUSIC_ARP[inChord];
+      if (idx >= 0) {
+        var notes = chord.pad;
+        scheduleArpNote(notes[idx % notes.length] + 12, t, inChord % 4 === 0 ? 0.05 : 0.036);
+      }
+    }
+    function musicSchedulerTick() {
+      if (!music.on || !music.ctx) return;
+      while (music.nextStepTime < music.ctx.currentTime + 0.7) {
+        scheduleMusicStep(music.step, music.nextStepTime);
+        music.step++; music.nextStepTime += 0.5;
+      }
+    }
+    function updateMusicUI() {
+      var btn = $("musicToggle");
+      btn.setAttribute("aria-pressed", String(music.wanted));
+      btn.textContent = music.wanted ? "♪ MUZIK · ON" : "♪ MUZIK · OFF";
+      $("musicVolRange").value = String(Math.round(music.vol * 100));
+      $("musicVolVal").textContent = Math.round(music.vol * 100) + "%";
+    }
+    function saveMusicPrefs() {
+      try {
+        localStorage.setItem("jarvis.musicOn", music.wanted ? "1" : "0");
+        localStorage.setItem("jarvis.musicVol", String(music.vol));
+      } catch (e) { /* storage unavailable — session-only music prefs */ }
+    }
+    function setMusic(on, opts) {
+      opts = opts || {};
+      if (on) {
+        try {
+          if (!music.ctx && !buildMusicGraph()) {
+            music.wanted = false; updateMusicUI();
+            if (!opts.quiet) sysLog("Muzik latar tidak disokong dalam pelayar ini (tiada Web Audio).");
+            return false;
+          }
+          if (music.suspendTimer) { clearTimeout(music.suspendTimer); music.suspendTimer = null; }
+          if (music.ctx.state === "suspended") music.ctx.resume();
+          music.wanted = true;
+          if (!music.on) {
+            music.on = true;
+            music.ducked = (state.mode === "speaking" || state.mode === "listening");
+            music.step = 0;
+            music.nextStepTime = music.ctx.currentTime + 0.12;
+            musicSchedulerTick();
+            music.scheduler = setInterval(musicSchedulerTick, 200);
+          }
+          applyMusicGain(1.2);
+          if (!opts.quiet) sysLog("Muzik latar sci-fi ON — dijana setempat (synth pads + arpeggio), diperlahankan semasa JARVIS bercakap/mendengar.");
+        } catch (e) {
+          music.on = false; music.wanted = false; updateMusicUI();
+          if (!opts.quiet) sysLog("Muzik latar gagal dimulakan dalam pelayar ini.");
+          return false;
+        }
+      } else {
+        music.wanted = false;
+        if (music.on) {
+          music.on = false;
+          if (music.scheduler) { clearInterval(music.scheduler); music.scheduler = null; }
+          applyMusicGain(0.7);
+          var stopAt = music.ctx ? music.ctx.currentTime + 0.78 : 0;
+          music.active.slice().forEach(function (osc) { try { osc.stop(stopAt); } catch (e) {} });
+          music.active = [];
+          if (music.ctx && music.ctx.state === "running") {
+            music.suspendTimer = setTimeout(function () {
+              music.suspendTimer = null;
+              if (!music.on && music.ctx && music.ctx.state === "running") music.ctx.suspend();
+            }, 950);
+          }
+          if (!opts.quiet) sysLog("Muzik latar sci-fi OFF.");
+        }
+      }
+      updateMusicUI(); saveMusicPrefs();
+      return true;
+    }
+    (function initMusic() {
+      try {
+        var v = parseFloat(localStorage.getItem("jarvis.musicVol"));
+        if (!isNaN(v)) music.vol = Math.min(1, Math.max(0, v));
+        music.wanted = localStorage.getItem("jarvis.musicOn") === "1";
+      } catch (e) {}
+      updateMusicUI();
+      $("musicToggle").addEventListener("click", function () { setMusic(!music.wanted); });
+      $("musicVolRange").addEventListener("input", function () {
+        music.vol = Math.min(1, Math.max(0, Number(this.value) / 100));
+        $("musicVolVal").textContent = Math.round(music.vol * 100) + "%";
+        applyMusicGain(0.12); saveMusicPrefs();
+      });
+      if (music.wanted) {
+        /* saved ON: autoplay policy — resume on first user interaction */
+        sysLog("Muzik latar sci-fi disimpan ON — akan bermula pada sentuhan/klik pertama (dasar autoplay pelayar).");
+        var resumeOnFirstTouch = function (e) {
+          if (!music.wanted || music.on) { cleanup(); return; }
+          var t = e.target;
+          if (t && t.closest && t.closest("#musicToggle")) return;      /* the toggle click itself decides */
+          if (t && t.id === "cmdInput") return;                            /* typing a command is not a start cue */
+          cleanup();
+          setMusic(true, { quiet: true });
+          sysLog("Muzik latar sci-fi dimulakan semula (pilihan ON disimpan).");
+        };
+        var cleanup = function () {
+          document.removeEventListener("pointerdown", resumeOnFirstTouch, true);
+          document.removeEventListener("keydown", resumeOnFirstTouch, true);
+        };
+        document.addEventListener("pointerdown", resumeOnFirstTouch, true);
+        document.addEventListener("keydown", resumeOnFirstTouch, true);
+      }
+    })();
+
     /* ============================== HUD themes ==============================
        One switch recolours the whole interface: the palettes live in CSS as
        html[data-theme="…"] variable blocks, and the canvas core reads the
@@ -2743,7 +2960,7 @@
       "Kenapa telefon bimbit pakai cermin mata? Sebab dia dah hilang contact, Dr.",
       "Ikan apa yang pandai guna komputer? Ikan yang ada… mouse, Dr."
     ];
-    function isBM(q) { return /\b(cuaca|pukul|masa|tarikh|bateri|buka|kira|lawak|siapa|tolong|ingatkan|pemasa|minit|saat|jam|hari ini|terima kasih|sistem|apa khabar|nama|selamat|berapa|boleh|cerita|tukar|berita|solat|khabar|suara|melayu|bahasa)\b/.test(q); }
+    function isBM(q) { return /\b(cuaca|pukul|masa|tarikh|bateri|buka|kira|lawak|siapa|tolong|ingatkan|pemasa|minit|saat|jam|hari ini|terima kasih|sistem|apa khabar|nama|selamat|berapa|boleh|cerita|tukar|berita|solat|khabar|suara|melayu|bahasa|muzik)\b/.test(q); }
 
     function statusReport(bm) {
       var parts = [];
@@ -2811,8 +3028,6 @@
       januari: 0, februari: 1, mac: 2, mei: 4, jun: 5, julai: 6, ogos: 7, oktober: 9, disember: 11 };
     function parseDatePhrase(s) {
       s = s.trim().replace(/[?.!,]+$/, "");
-      if (/\bdubai\b/.test(s) || /\bfinals?\b/.test(s)) return { date: new Date(2027, 0, 10), label: "the AI Film Award finals in Dubai" };
-      if (/\bpremiere\b/.test(s)) return { date: new Date(2027, 0, 9), label: "the Dubai premiere" };
       if (/new year/.test(s) || /tahun baru/.test(s)) { var ny = new Date(); var y = ny.getFullYear(); return { date: new Date(ny.getMonth() === 0 && ny.getDate() === 1 ? y : y + 1, 0, 1), label: "New Year" }; }
       var iso = s.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
       if (iso) return { date: new Date(+iso[1], +iso[2] - 1, +iso[3]), label: iso[3] + " " + MON_EN[+iso[2] - 1] + " " + iso[1] };
@@ -2854,6 +3069,18 @@
       var bm = state.lang === "ms-MY" || isBM(q);
       var respond = function (msg, force) { setTimeout(function () { if (state.mode === "thinking") setMode("idle"); say(msg, force); }, reducedMotion ? 60 : 420); };
 
+      // --- background music: "main muzik" / "muzik on" / "stop muzik" / "muzik off" ---
+      if (/\b(muzik|music)\b/.test(q) && /\b(off|stop|tutup|henti|berhenti|senyap|main|on|buka|play|start|hidupkan|mula)\b/.test(q)) {
+        if (/\b(off|stop|tutup|henti|berhenti|senyap)\b/.test(q)) {
+          setMusic(false);
+          respond(bm ? "Baik, Dr. Muzik latar dimatikan." : "Very good, Dr. Background music off.");
+        } else if (setMusic(true)) {
+          respond(bm ? "Baik, Dr. Muzik latar sci-fi dimainkan — saya perlahankan semasa bercakap atau mendengar." : "Very good, Dr. Sci-fi background music on — I'll duck it while I speak or listen.");
+        } else {
+          respond(bm ? "Maaf, Dr, muzik latar tidak disokong dalam pelayar ini." : "Apologies, Dr — background music is not supported in this browser.");
+        }
+        return;
+      }
       // --- Osman Rendah · gaya Storied Lute preset by voice/text command ---
       if (/\b(storied lute|osman rendah|preset lute)\b/.test(q)) {
         applyStoriedLutePreset({ quiet: true });
@@ -3092,8 +3319,8 @@
       // --- help ---
       if (/\b(help|tolong|what can you do|boleh buat apa|command|arahan)\b/.test(q)) {
         respond(bm
-          ? "Saya boleh: bacakan berita Kastam Malaysia terkini termasuk berita Kastam KLIA (sebut “berita KLIA”), beri taklimat penuh (masa, cuaca dan berita utama), beritahu masa dan tarikh, cuaca semasa, waktu solat JAKIM dan solat berikutnya, status sistem dan bateri, kira matematik, tukar unit (cth. tukar 10 km ke batu), buka laman seperti YouTube atau Gmail, buka RISIKO Terminal Kargo KLIA (sebut “buka risiko”), buka MyPEKEMA GB PEKEMA (sebut “buka mypekema”), tetapkan pemasa dan peringatan, simpan nota sesi, kira hari ke sesuatu tarikh (cth. berapa hari lagi ke Dubai), lambung syiling atau dadu, tukar enjin suara (sebut “suara neural” atau “suara peranti”), tukar tema antara muka (sebut “tema crimson”, “tema emerald” atau “tukar tema”), serta ceritakan lawak. Cuba taip atau sebut salah satu."
-          : "At your disposal, Dr: the latest Kastam Malaysia headlines including Kastam KLIA news (say “KLIA news”), a full briefing — time, weather and the top story — plus the time and date, live weather with UV and sunrise data, JAKIM prayer times with the next prayer, system and battery status, calculations, unit conversions (try: convert 10 km to miles), opening sites such as YouTube or Gmail, opening KLIA RISIKO Terminal Kargo (say “open risiko”), opening MyPEKEMA GB PEKEMA (say “open mypekema”), timers and reminders, session notes, day counts to a date (try: days until Dubai), a coin flip or dice roll, Microsoft Neural voices (say “neural voice” or “device voice” to switch engines), interface themes (say “theme crimson”, “theme emerald” or “change theme” to cycle), and the occasional joke. Type or say a command to begin.");
+          ? "Saya boleh: bacakan berita Kastam Malaysia terkini termasuk berita Kastam KLIA (sebut “berita KLIA”), beri taklimat penuh (masa, cuaca dan berita utama), beritahu masa dan tarikh, cuaca semasa, waktu solat JAKIM dan solat berikutnya, status sistem dan bateri, kira matematik, tukar unit (cth. tukar 10 km ke batu), buka laman seperti YouTube atau Gmail, buka RISIKO Terminal Kargo KLIA (sebut “buka risiko”), buka MyPEKEMA GB PEKEMA (sebut “buka mypekema”), tetapkan pemasa dan peringatan, simpan nota sesi, kira hari ke sesuatu tarikh (cth. berapa hari lagi ke Tahun Baru), lambung syiling atau dadu, tukar enjin suara (sebut “suara neural” atau “suara peranti”), tukar tema antara muka (sebut “tema crimson”, “tema emerald” atau “tukar tema”), muzik latar sci-fi (sebut “main muzik” atau “stop muzik”), serta ceritakan lawak. Cuba taip atau sebut salah satu."
+          : "At your disposal, Dr: the latest Kastam Malaysia headlines including Kastam KLIA news (say “KLIA news”), a full briefing — time, weather and the top story — plus the time and date, live weather with UV and sunrise data, JAKIM prayer times with the next prayer, system and battery status, calculations, unit conversions (try: convert 10 km to miles), opening sites such as YouTube or Gmail, opening KLIA RISIKO Terminal Kargo (say “open risiko”), opening MyPEKEMA GB PEKEMA (say “open mypekema”), timers and reminders, session notes, day counts to a date (try: days until New Year), a coin flip or dice roll, Microsoft Neural voices (say “neural voice” or “device voice” to switch engines), interface themes (say “theme crimson”, “theme emerald” or “change theme” to cycle), sci-fi background music (say “main muzik” or “stop muzik”), and the occasional joke. Type or say a command to begin.");
         return;
       }
       // --- chance: coin, dice, random number ---
@@ -3117,11 +3344,10 @@
       }
       // --- days until / countdown queries ---
       var duMatch = q.match(/(?:days?\s+(?:until|till|before)|countdown\s+to|berapa\s+hari[^?]*?(?:ke|hingga|sebelum|untuk)|hari\s+(?:ke|hingga))\s+(.+)$/);
-      if (!duMatch && /\bdubai\b/.test(q) && /\b(days?|countdown|bila|when|lagi)\b/.test(q)) duMatch = [null, "dubai"];
       if (duMatch) {
         var du = daysUntilPhrase(duMatch[1], bm);
         if (du) { respond(du); return; }
-        respond(bm ? "Maaf, Dr, tarikh itu tidak dapat saya kenal pasti. Cuba: berapa hari lagi ke Dubai?" : "Apologies, Dr — I could not identify that date. Try: how many days until Dubai?");
+        respond(bm ? "Maaf, Dr, tarikh itu tidak dapat saya kenal pasti. Cuba: berapa hari lagi ke Tahun Baru?" : "Apologies, Dr — I could not identify that date. Try: how many days until New Year?");
         return;
       }
       // --- fallback ---
@@ -3163,7 +3389,7 @@
       $("fsBtn").textContent = document.fullscreenElement ? "EXIT FULLSCREEN" : "FULLSCREEN";
     });
 
-    var CHIPS = ["System status", "What's the weather?", "Berita Kastam", "Berita Kastam KLIA", "Buka RISIKO", "Buka MyPEKEMA", "Morning briefing", "Waktu solat hari ini", "Convert 10 km to miles", "Days until Dubai", "Flip a coin", "Roll a dice", "What time is it?", "Kira 128 × 46", "Set a timer for 1 minute", "Open YouTube", "Tell me a joke", "Cuaca hari ini", "Apa khabar JARVIS", "Pukul berapa sekarang", "Cerita lawak", "Tukar 5 kg ke batu", "Ingatkan saya minum air dalam 10 minit", "Tema crimson", "Tukar tema"];
+    var CHIPS = ["System status", "What's the weather?", "Berita Kastam", "Berita Kastam KLIA", "Buka RISIKO", "Buka MyPEKEMA", "Main muzik", "Morning briefing", "Waktu solat hari ini", "Convert 10 km to miles", "Flip a coin", "Roll a dice", "What time is it?", "Kira 128 × 46", "Set a timer for 1 minute", "Open YouTube", "Tell me a joke", "Cuaca hari ini", "Apa khabar JARVIS", "Pukul berapa sekarang", "Cerita lawak", "Tukar 5 kg ke batu", "Ingatkan saya minum air dalam 10 minit", "Tema crimson", "Tukar tema"];
     CHIPS.forEach(function (c) {
       var b = document.createElement("button"); b.className = "chip"; b.textContent = c;
       b.addEventListener("click", function () { handleCommand(c); });
