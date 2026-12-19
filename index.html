@@ -464,7 +464,7 @@
       .vs-note { font-family: var(--mono); font-size: 0.68rem; color: var(--text-dim); margin: 10px 0 0; line-height: 1.6; letter-spacing: 0.04em; }
       .vs-row.music-row { margin-top: 14px; padding-top: 12px; border-top: 1px dashed rgba(var(--accent-rgb),0.18); }
       .vs-row.music-row .vs-k { color: var(--cyan); }
-      /* KLIA RISIKO + MyPEKEMA launch/status panels (top of right column; risiko-* classes shared) */
+      /* KLIA RISIKO + MyPEKEMA + CUBIC + FOREX launch/status panels (top of right column; risiko-* classes shared) */
       .risiko-desc { font-family: var(--mono); font-size: 0.74rem; color: var(--text-dim); line-height: 1.6; letter-spacing: 0.04em; margin: 0 0 12px; }
       .risiko-desc b { color: var(--bright); }
       .risiko-open {
@@ -918,6 +918,22 @@
             <p class="risiko-note">Log masuk Google/email dibuat di laman MyPEKEMA sendiri — dibuka dalam tab baharu, tiada iframe dalam JARVIS. Status di atas ialah semakan capaian laman (reachability) setiap 60 saat, bukan status API MyPEKEMA; jika <b>UNREACHABLE</b>, ia mungkin sekatan WAF terhadap ping capaian — butang <b>BUKA MyPEKEMA</b> tetap berfungsi. Sebut atau taip <b>“buka mypekema”</b> untuk buka dari JARVIS.</p>
           </section>
 
+          <section class="panel" aria-label="CUBIC Sistem Maklumat Kastam">
+            <h2>CUBIC · SISTEM MAKLUMAT KASTAM</h2>
+            <p class="risiko-desc"><b>Sistem Maklumat Kastam</b> — cubic.customs.gov.my</p>
+            <a class="risiko-open" href="https://cubic.customs.gov.my/" target="_blank" rel="noopener noreferrer">BUKA CUBIC ↗</a>
+            <p class="risiko-status" id="cubicStatus" aria-live="polite"><span class="dot"></span>SEMAKAN CAPAIAN… · CHECKING REACHABILITY…</p>
+            <p class="risiko-note">Log masuk dibuat di laman CUBIC sendiri — dibuka dalam tab baharu, tiada iframe dalam JARVIS. Status di atas ialah semakan capaian laman (reachability) setiap 60 saat, bukan status API CUBIC; jika <b>UNREACHABLE</b>, ia mungkin sekatan WAF terhadap ping capaian dan status tidak dapat disahkan dari sini — butang <b>BUKA CUBIC</b> tetap berfungsi. Sebut atau taip <b>“buka cubic”</b> untuk buka dari JARVIS.</p>
+          </section>
+
+          <section class="panel" aria-label="FOREX Kadar Tukaran Wang Asing">
+            <h2>FOREX · KADAR TUKARAN WANG ASING</h2>
+            <p class="risiko-desc"><b>Kadar Tukaran Wang Asing</b> — forex.customs.gov.my</p>
+            <a class="risiko-open" href="https://forex.customs.gov.my/" target="_blank" rel="noopener noreferrer">BUKA FOREX ↗</a>
+            <p class="risiko-status" id="forexStatus" aria-live="polite"><span class="dot"></span>SEMAKAN CAPAIAN… · CHECKING REACHABILITY…</p>
+            <p class="risiko-note">Log masuk dibuat di laman FOREX sendiri — dibuka dalam tab baharu, tiada iframe dalam JARVIS. Status di atas ialah semakan capaian laman (reachability) setiap 60 saat, bukan status API FOREX; jika <b>UNREACHABLE</b>, ia mungkin sekatan WAF terhadap ping capaian dan status tidak dapat disahkan dari sini — butang <b>BUKA FOREX</b> tetap berfungsi. Sebut atau taip <b>“buka forex”</b> untuk buka dari JARVIS.</p>
+          </section>
+
           <section class="panel" aria-label="Weather">
             <h2>ATMOSPHERICS</h2>
             <div class="wx-now">
@@ -979,7 +995,7 @@
               <li><strong>Nothing is sent to a server.</strong> No sign-in data — no token, no email, no profile data — is sent to any server. Your name and profile picture stay in your browser on your device (browser local storage) so JARVIS can greet you on your next visit without asking you to sign in again.</li>
               <li><strong>You stay in control.</strong> You can sign out at any time using the SIGN OUT button in the header. Signing out immediately clears your saved name and picture from this device.</li>
               <li><strong>What else this page stores on-device:</strong> only your own preferences on this device — HUD theme, voice engine / voice choice, pitch &amp; rate, language, and background-music on/off &amp; volume — also in browser local storage, never sent to a server by this page. Session notes and timers exist only while the page is open.</li>
-              <li><strong>Live panels fetch public data only.</strong> The Kastam Malaysia news wire auto-refreshes every 45 seconds from a public Google News RSS feed (via public CORS/RSS proxy services), and weather and prayer times come from Open-Meteo and Aladhan. These requests carry no sign-in data and no personal information — only the public feed or location query itself. The KLIA RISIKO and MyPEKEMA panels likewise send only a reachability ping to kliacustoms.net and mypekema.customs.gov.my every 60 seconds — no credentials and no data; signing in happens on each site itself, in its own tab.</li>
+              <li><strong>Live panels fetch public data only.</strong> The Kastam Malaysia news wire auto-refreshes every 45 seconds from a public Google News RSS feed (via public CORS/RSS proxy services), and weather and prayer times come from Open-Meteo and Aladhan. These requests carry no sign-in data and no personal information — only the public feed or location query itself. The KLIA RISIKO, MyPEKEMA, CUBIC and FOREX panels likewise send only a reachability ping to kliacustoms.net, mypekema.customs.gov.my, cubic.customs.gov.my and forex.customs.gov.my every 60 seconds — no credentials and no data; signing in happens on each site itself, in its own tab.</li>
             </ul>
           </div>
           <div>
@@ -991,7 +1007,7 @@
               <li><strong>Tiada data dihantar ke server.</strong> Tiada data log masuk dihantar ke mana-mana server. Nama dan gambar profil anda kekal dalam pelayar pada peranti anda sahaja (storan setempat pelayar).</li>
               <li><strong>Anda boleh log keluar bila-bila masa</strong> dengan butang SIGN OUT di bahagian atas — nama dan gambar yang disimpan akan dipadam serta-merta daripada peranti ini.</li>
               <li><strong>Apa lagi disimpan pada peranti ini:</strong> hanya pilihan anda sendiri — tema HUD, enjin/pilihan suara, pitch &amp; rate, bahasa, serta muzik latar (hidup/mati dan volume) — dalam storan setempat pelayar, tidak dihantar ke mana-mana server. Nota sesi dan pemasa hanya wujud semasa halaman dibuka.</li>
-              <li><strong>Panel live hanya mengambil data awam.</strong> Berita Kastam Malaysia dikemas kini automatik setiap 45 saat daripada feed RSS awam Google News (melalui perkhidmatan proksi CORS/RSS awam), manakala cuaca dan waktu solat daripada Open-Meteo dan Aladhan. Permintaan ini tidak membawa data log masuk atau maklumat peribadi. Panel KLIA RISIKO dan MyPEKEMA pula hanya menghantar ping capaian ke kliacustoms.net dan mypekema.customs.gov.my setiap 60 saat — tiada kelayakan log masuk dan tiada data; log masuk dibuat di laman masing-masing, dalam tabnya sendiri.</li>
+              <li><strong>Panel live hanya mengambil data awam.</strong> Berita Kastam Malaysia dikemas kini automatik setiap 45 saat daripada feed RSS awam Google News (melalui perkhidmatan proksi CORS/RSS awam), manakala cuaca dan waktu solat daripada Open-Meteo dan Aladhan. Permintaan ini tidak membawa data log masuk atau maklumat peribadi. Panel KLIA RISIKO, MyPEKEMA, CUBIC dan FOREX pula hanya menghantar ping capaian ke kliacustoms.net, mypekema.customs.gov.my, cubic.customs.gov.my dan forex.customs.gov.my setiap 60 saat — tiada kelayakan log masuk dan tiada data; log masuk dibuat di laman masing-masing, dalam tabnya sendiri.</li>
             </ul>
           </div>
         </div>
@@ -3052,7 +3068,7 @@
     }
 
     /* ============================== command brain ============================== */
-    /* ---- KLIA RISIKO · Terminal Kargo + MyPEKEMA · GB PEKEMA (launch/status panels) ----
+    /* ---- KLIA RISIKO + MyPEKEMA + CUBIC + FOREX (launch/status panels) ----
        Login-gated internal apps — never iframed here; each panel launches its
        site in a new tab (sign-in happens there) and only pings reachability
        (no-cors, opaque) on load + every 60s. Reachability is all that is
@@ -3060,8 +3076,12 @@
        itself opens fine from the button. */
     var RISIKO_URL = "https://kliacustoms.net/risiko";
     var MYPEKEMA_URL = "https://mypekema.customs.gov.my";
+    var CUBIC_URL = "https://cubic.customs.gov.my/";
+    var FOREX_URL = "https://forex.customs.gov.my/";
     var risikoReachable = null;
     var mypekemaReachable = null;
+    var cubicReachable = null;
+    var forexReachable = null;
     function pingReachability(url, elId, done) {
       var el = $(elId); if (!el) return;
       var ctrl = ("AbortController" in window) ? new AbortController() : null;
@@ -3082,6 +3102,8 @@
     }
     function checkRisiko() { pingReachability(RISIKO_URL, "risikoStatus", function (ok) { risikoReachable = ok; }); }
     function checkMyPekema() { pingReachability(MYPEKEMA_URL, "mypekemaStatus", function (ok) { mypekemaReachable = ok; }); }
+    function checkCubic() { pingReachability(CUBIC_URL, "cubicStatus", function (ok) { cubicReachable = ok; }); }
+    function checkForex() { pingReachability(FOREX_URL, "forexStatus", function (ok) { forexReachable = ok; }); }
     var SITES = [
       { keys: ["youtube"], name: "YouTube", url: "https://www.youtube.com" },
       { keys: ["google"], name: "Google", url: "https://www.google.com" },
@@ -3344,6 +3366,24 @@
           : (bm ? "Pelayar menyekat tab baharu, Dr. Sila tekan butang BUKA RISIKO pada panel KLIA RISIKO di sebelah kanan." : "The browser blocked the new tab, Dr. Please press the BUKA RISIKO button on the KLIA RISIKO panel on the right."), true);
         return;
       }
+      // --- CUBIC (Sistem Maklumat Kastam): "buka cubic" / "open cubic" ---
+      if (/\b(cubic|kubik)\b/.test(q) && /\b(buka|open|launch|pergi)\b/.test(q)) {
+        var cw = window.open(CUBIC_URL, "_blank", "noopener");
+        sysLog("Membuka CUBIC · Sistem Maklumat Kastam (" + CUBIC_URL + ") dalam tab baharu — log masuk di laman CUBIC.");
+        respond(cw
+          ? (bm ? "Membuka CUBIC, Sistem Maklumat Kastam, untuk Dr. Sila log masuk di tab baharu itu." : "Opening CUBIC, Sistem Maklumat Kastam, for you, Dr. Please sign in in the new tab.")
+          : (bm ? "Pelayar menyekat tab baharu, Dr. Sila tekan butang BUKA CUBIC pada panel CUBIC di sebelah kanan, bawah panel MyPEKEMA." : "The browser blocked the new tab, Dr. Please press the BUKA CUBIC button on the CUBIC panel on the right, below the MyPEKEMA panel."), true);
+        return;
+      }
+      // --- FOREX (Kadar Tukaran Wang Asing): "buka forex" / "open forex" ---
+      if (/\b(forex|foreks)\b/.test(q) && /\b(buka|open|launch|pergi)\b/.test(q)) {
+        var fw = window.open(FOREX_URL, "_blank", "noopener");
+        sysLog("Membuka FOREX · Kadar Tukaran Wang Asing (" + FOREX_URL + ") dalam tab baharu — log masuk di laman FOREX.");
+        respond(fw
+          ? (bm ? "Membuka FOREX, Kadar Tukaran Wang Asing, untuk Dr. Sila log masuk di tab baharu itu." : "Opening FOREX, Kadar Tukaran Wang Asing, for you, Dr. Please sign in in the new tab.")
+          : (bm ? "Pelayar menyekat tab baharu, Dr. Sila tekan butang BUKA FOREX pada panel FOREX di sebelah kanan, bawah panel CUBIC." : "The browser blocked the new tab, Dr. Please press the BUKA FOREX button on the FOREX panel on the right, below the CUBIC panel."), true);
+        return;
+      }
       // --- open a site ---
       if (/^(open|launch|buka|pergi ke)\b/.test(q)) {
         for (var si = 0; si < SITES.length; si++) {
@@ -3355,7 +3395,7 @@
             }
           }
         }
-        respond(bm ? "Maaf, Dr, laman itu tiada dalam senarai saya." : "I don't have that destination in my directory, Dr. Try YouTube, Google, Gmail, Maps, Spotify, News — or say “buka risiko” for KLIA RISIKO, “buka mypekema” for MyPEKEMA.");
+        respond(bm ? "Maaf, Dr, laman itu tiada dalam senarai saya." : "I don't have that destination in my directory, Dr. Try YouTube, Google, Gmail, Maps, Spotify, News — or say “buka risiko” for KLIA RISIKO, “buka mypekema” for MyPEKEMA, “buka cubic” for CUBIC, “buka forex” for FOREX.");
         return;
       }
       // --- timer / reminder ---
@@ -3475,8 +3515,8 @@
       // --- help ---
       if (/\b(help|tolong|what can you do|boleh buat apa|command|arahan)\b/.test(q)) {
         respond(bm
-          ? "Saya boleh: bacakan berita Kastam Malaysia terkini termasuk berita Kastam KLIA (sebut “berita KLIA”), beri taklimat penuh (masa, cuaca dan berita utama), beritahu masa dan tarikh, cuaca semasa, waktu solat JAKIM dan solat berikutnya, status sistem dan bateri, kira matematik, tukar unit (cth. tukar 10 km ke batu), buka laman seperti YouTube atau Gmail, buka RISIKO Terminal Kargo KLIA (sebut “buka risiko”), buka MyPEKEMA GB PEKEMA (sebut “buka mypekema”), tetapkan pemasa dan peringatan, simpan nota sesi, kira hari ke sesuatu tarikh (cth. berapa hari lagi ke Tahun Baru), lambung syiling atau dadu, tukar enjin suara (sebut “suara neural” atau “suara peranti”), tukar tema antara muka (sebut “tema crimson”, “tema emerald” atau “tukar tema”), muzik latar sci-fi (sebut “main muzik” atau “stop muzik”), animasi simulasi laluan kargo ke KLIA pada console bulat (sebut “flight kargo”), serta ceritakan lawak. Cuba taip atau sebut salah satu."
-          : "At your disposal, Dr: the latest Kastam Malaysia headlines including Kastam KLIA news (say “KLIA news”), a full briefing — time, weather and the top story — plus the time and date, live weather with UV and sunrise data, JAKIM prayer times with the next prayer, system and battery status, calculations, unit conversions (try: convert 10 km to miles), opening sites such as YouTube or Gmail, opening KLIA RISIKO Terminal Kargo (say “open risiko”), opening MyPEKEMA GB PEKEMA (say “open mypekema”), timers and reminders, session notes, day counts to a date (try: days until New Year), a coin flip or dice roll, Microsoft Neural voices (say “neural voice” or “device voice” to switch engines), interface themes (say “theme crimson”, “theme emerald” or “change theme” to cycle), sci-fi background music (say “main muzik” or “stop muzik”), the simulated KLIA cargo-route animation on the round console (say “cargo flights”), and the occasional joke. Type or say a command to begin.");
+          ? "Saya boleh: bacakan berita Kastam Malaysia terkini termasuk berita Kastam KLIA (sebut “berita KLIA”), beri taklimat penuh (masa, cuaca dan berita utama), beritahu masa dan tarikh, cuaca semasa, waktu solat JAKIM dan solat berikutnya, status sistem dan bateri, kira matematik, tukar unit (cth. tukar 10 km ke batu), buka laman seperti YouTube atau Gmail, buka RISIKO Terminal Kargo KLIA (sebut “buka risiko”), buka MyPEKEMA GB PEKEMA (sebut “buka mypekema”), buka CUBIC Sistem Maklumat Kastam (sebut “buka cubic”), buka FOREX Kadar Tukaran Wang Asing (sebut “buka forex”), tetapkan pemasa dan peringatan, simpan nota sesi, kira hari ke sesuatu tarikh (cth. berapa hari lagi ke Tahun Baru), lambung syiling atau dadu, tukar enjin suara (sebut “suara neural” atau “suara peranti”), tukar tema antara muka (sebut “tema crimson”, “tema emerald” atau “tukar tema”), muzik latar sci-fi (sebut “main muzik” atau “stop muzik”), animasi simulasi laluan kargo ke KLIA pada console bulat (sebut “flight kargo”), serta ceritakan lawak. Cuba taip atau sebut salah satu."
+          : "At your disposal, Dr: the latest Kastam Malaysia headlines including Kastam KLIA news (say “KLIA news”), a full briefing — time, weather and the top story — plus the time and date, live weather with UV and sunrise data, JAKIM prayer times with the next prayer, system and battery status, calculations, unit conversions (try: convert 10 km to miles), opening sites such as YouTube or Gmail, opening KLIA RISIKO Terminal Kargo (say “open risiko”), opening MyPEKEMA GB PEKEMA (say “open mypekema”), opening CUBIC Sistem Maklumat Kastam (say “open cubic”), opening FOREX Kadar Tukaran Wang Asing (say “open forex”), timers and reminders, session notes, day counts to a date (try: days until New Year), a coin flip or dice roll, Microsoft Neural voices (say “neural voice” or “device voice” to switch engines), interface themes (say “theme crimson”, “theme emerald” or “change theme” to cycle), sci-fi background music (say “main muzik” or “stop muzik”), the simulated KLIA cargo-route animation on the round console (say “cargo flights”), and the occasional joke. Type or say a command to begin.");
         return;
       }
       // --- chance: coin, dice, random number ---
@@ -3545,7 +3585,7 @@
       $("fsBtn").textContent = document.fullscreenElement ? "EXIT FULLSCREEN" : "FULLSCREEN";
     });
 
-    var CHIPS = ["System status", "What's the weather?", "Berita Kastam", "Berita Kastam KLIA", "Buka RISIKO", "Buka MyPEKEMA", "Flight kargo", "Main muzik", "Morning briefing", "Waktu solat hari ini", "Convert 10 km to miles", "Flip a coin", "Roll a dice", "What time is it?", "Kira 128 × 46", "Set a timer for 1 minute", "Open YouTube", "Tell me a joke", "Cuaca hari ini", "Apa khabar JARVIS", "Pukul berapa sekarang", "Cerita lawak", "Tukar 5 kg ke batu", "Ingatkan saya minum air dalam 10 minit", "Tema crimson", "Tukar tema"];
+    var CHIPS = ["System status", "What's the weather?", "Berita Kastam", "Berita Kastam KLIA", "Buka RISIKO", "Buka MyPEKEMA", "Buka CUBIC", "Buka FOREX", "Flight kargo", "Main muzik", "Morning briefing", "Waktu solat hari ini", "Convert 10 km to miles", "Flip a coin", "Roll a dice", "What time is it?", "Kira 128 × 46", "Set a timer for 1 minute", "Open YouTube", "Tell me a joke", "Cuaca hari ini", "Apa khabar JARVIS", "Pukul berapa sekarang", "Cerita lawak", "Tukar 5 kg ke batu", "Ingatkan saya minum air dalam 10 minit", "Tema crimson", "Tukar tema"];
     CHIPS.forEach(function (c) {
       var b = document.createElement("button"); b.className = "chip"; b.textContent = c;
       b.addEventListener("click", function () { handleCommand(c); });
@@ -3602,6 +3642,10 @@
     setInterval(checkRisiko, 60000); /* KLIA RISIKO reachability, every 60s */
     checkMyPekema();
     setInterval(checkMyPekema, 60000); /* MyPEKEMA reachability, every 60s */
+    checkCubic();
+    setInterval(checkCubic, 60000); /* CUBIC reachability, every 60s */
+    checkForex();
+    setInterval(checkForex, 60000); /* FOREX reachability, every 60s */
     if (state.engine === "neural") {
       sysLog("Speech engine restored: Microsoft Neural (" + (state.voicePreset === "storied-lute" ? LUTE_PRESET.label : (NEURAL_VOICES[state.neuralVoice] || {}).label) + "). Probing voice service…");
       checkNeuralHealth(false);
