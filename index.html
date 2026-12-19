@@ -339,6 +339,28 @@
       .news-meta { font-family: var(--mono); font-size: 0.68rem; color: var(--text-dim); letter-spacing: 0.08em; margin-top: 5px; }
       .news-foot { font-family: var(--mono); font-size: 0.68rem; color: var(--text-dim); margin: 10px 0 0; line-height: 1.7; }
       .news-foot a { color: var(--cyan); }
+      .news-status {
+        display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+        border: 1px solid rgba(var(--accent-rgb),0.22); background: rgba(var(--accent-rgb),0.05);
+        padding: 7px 10px; margin-bottom: 10px;
+        font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.08em; color: var(--text-dim); line-height: 1.5;
+      }
+      .news-status .dot { width: 7px; height: 7px; }
+      .news-status .dot.warn { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+      .news-status .dot.busy { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); animation: newsPulse 1s ease-in-out infinite; }
+      @keyframes newsPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+      .news-status-text { flex: 1 1 180px; min-width: 0; }
+      .news-status-text b { color: var(--cyan); font-weight: 400; }
+      .news-refresh-btn {
+        flex: none; border: 1px solid var(--panel-line); background: rgba(var(--accent-rgb),0.08); color: var(--cyan);
+        font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.12em; padding: 5px 10px; min-height: 2.25rem;
+      }
+      .news-refresh-btn:hover { border-color: var(--cyan); background: rgba(var(--accent-rgb),0.18); color: #fff; }
+      .news-refresh-btn:disabled { opacity: 0.45; cursor: wait; }
+      .news-item.new-item { animation: newsIn 0.9s ease-out; }
+      @keyframes newsIn { from { background: rgba(var(--accent-rgb),0.22); } to { background: transparent; } }
+      .news-item.klia-item.new-item { animation-name: newsInKlia; }
+      @keyframes newsInKlia { from { background: rgba(var(--accent-rgb),0.3); } to { background: rgba(var(--accent-rgb),0.05); } }
 
       /* stopwatch */
       .sw { margin-top: 14px; border-top: 1px solid rgba(var(--accent-rgb),0.14); padding-top: 12px; }
@@ -553,6 +575,7 @@
         #micBtn.listening { animation: none; }
         .core-wrap.flash #coreCanvas { animation: none; }
         .ticker-move { animation: none; white-space: normal; }
+        .news-status .dot.busy, .news-item.new-item { animation: none; }
         * { transition-duration: 0.01ms !important; }
       }
     </style>
@@ -672,6 +695,19 @@
               <input id="noteInput" type="text" autocomplete="off" spellcheck="false" placeholder="Type a note…" aria-label="Type a note" />
               <button id="noteAdd">ADD</button>
             </div>
+          </section>
+          <section class="panel" aria-label="Kastam Malaysia news feed">
+            <h2>KASTAM MALAYSIA · NEWS WIRE</h2>
+            <div class="news-status" aria-live="polite">
+              <span class="dot busy" id="newsDot"></span>
+              <span class="news-status-text" id="newsStatus"><b>AUTO-REFRESH 45s</b> · CONNECTING TO LIVE WIRE…</span>
+              <button class="news-refresh-btn" id="newsRefreshBtn" type="button" title="Refresh Kastam headlines now">↻ REFRESH</button>
+            </div>
+            <div class="news-list" id="newsList"></div>
+            <p class="news-foot"><span id="newsAsOf">SNAPSHOT</span> · <span id="newsCount">9 ITEMS · 4 KLIA</span><br />
+              LIVE FEED · GOOGLE NEWS RSS (BAHASA MELAYU · MALAYSIA) · HEADLINES LINK TO THE ORIGINAL STORY<br />
+              <a href="https://news.google.com/search?q=Kastam%20Malaysia%20JKDM&amp;hl=ms&amp;gl=MY&amp;ceid=MY:ms" target="_blank" rel="noopener">Kastam Malaysia — Google News →</a> ·
+              <a href="https://www.sinarharian.com.my/tags?query=Kastam-Diraja-Malaysia-(JKDM)" target="_blank" rel="noopener">Sinar Harian →</a></p>
           </section>
         </div>
 
@@ -848,13 +884,6 @@
             <div id="wcList"></div>
           </section>
 
-          <section class="panel" aria-label="Kastam Malaysia news feed">
-            <h2>KASTAM MALAYSIA · NEWS WIRE</h2>
-            <div class="news-list" id="newsList"></div>
-            <p class="news-foot">SNAPSHOT · <span id="newsAsOf">—</span> · 9 ITEMS · 4 KLIA<br />
-              SOURCES · JKDM · KOSMO · UTUSAN BORNEO / MAHB · HARIAN METRO · BERITA RTM · ASTRO AWANI · BERNAMA<br />
-              <a href="https://www.sinarharian.com.my/tags?query=Kastam-Diraja-Malaysia-(JKDM)" target="_blank" rel="noopener">More Kastam coverage — Sinar Harian →</a></p>
-          </section>
         </div>
 
         <!-- LOG -->
@@ -876,6 +905,7 @@
               <li><strong>Nothing is sent to a server.</strong> No sign-in data — no token, no email, no profile data — is sent to any server. Your name and profile picture stay in your browser on your device (browser local storage) so JARVIS can greet you on your next visit without asking you to sign in again.</li>
               <li><strong>You stay in control.</strong> You can sign out at any time using the SIGN OUT button in the header. Signing out immediately clears your saved name and picture from this device.</li>
               <li><strong>What else this page stores on-device:</strong> only your own preferences on this device — HUD theme, voice engine / voice choice, pitch &amp; rate and language — also in browser local storage, never sent to a server by this page. Session notes and timers exist only while the page is open.</li>
+              <li><strong>Live panels fetch public data only.</strong> The Kastam Malaysia news wire auto-refreshes every 45 seconds from a public Google News RSS feed (via public CORS/RSS proxy services), and weather and prayer times come from Open-Meteo and Aladhan. These requests carry no sign-in data and no personal information — only the public feed or location query itself.</li>
             </ul>
           </div>
           <div>
@@ -886,10 +916,11 @@
               <li><strong>Tiada akses email.</strong> JARVIS <strong>tidak</strong> mengakses, membaca atau menyimpan email, Gmail, Drive, kenalan atau sebarang data akaun Google anda.</li>
               <li><strong>Tiada data dihantar ke server.</strong> Tiada data log masuk dihantar ke mana-mana server. Nama dan gambar profil anda kekal dalam pelayar pada peranti anda sahaja (storan setempat pelayar).</li>
               <li><strong>Anda boleh log keluar bila-bila masa</strong> dengan butang SIGN OUT di bahagian atas — nama dan gambar yang disimpan akan dipadam serta-merta daripada peranti ini.</li>
+              <li><strong>Panel live hanya mengambil data awam.</strong> Berita Kastam Malaysia dikemas kini automatik setiap 45 saat daripada feed RSS awam Google News (melalui perkhidmatan proksi CORS/RSS awam), manakala cuaca dan waktu solat daripada Open-Meteo dan Aladhan. Permintaan ini tidak membawa data log masuk atau maklumat peribadi.</li>
             </ul>
           </div>
         </div>
-        <p class="privacy-note">This page is the privacy policy for the JARVIS public interface at jarvis-l502.onrender.com. Last updated: 7 December 2026. Operator: drfendi studio. Questions about this policy: use the SIGN OUT control above to clear on-device data instantly — no account or server record exists to delete.</p>
+        <p class="privacy-note">This page is the privacy policy for the JARVIS public interface at jarvis-l502.onrender.com. Last updated: 19 December 2026. Operator: drfendi studio. Questions about this policy: use the SIGN OUT control above to clear on-device data instantly — no account or server record exists to delete.</p>
       </section>
 
       <footer>DRFENDI STUDIO · MARK VII INTERFACE · <span id="footStatus">ALL SYSTEMS NOMINAL</span> · <a href="#privacy-policy" style="color:inherit">PRIVACY POLICY</a></footer>
@@ -1045,14 +1076,19 @@
     /* ============================== log ============================== */
     var logEl = $("log");
     function log(who, msg, cls) {
+      /* msg is always plain text (incl. live feed headlines) — inserted via
+         textContent so external markup can never execute in the log. */
       var ln = document.createElement("div"); ln.className = "ln";
       var w = who === "JARVIS" ? "j" : (who === "YOU" ? "u" : "s");
-      ln.innerHTML = '<span class="ts">' + nowTime() + '</span><span class="who ' + w + '">' + esc(who) + '</span><span class="msg">' + msg + "</span>";
+      var ts = document.createElement("span"); ts.className = "ts"; ts.textContent = nowTime();
+      var whoEl = document.createElement("span"); whoEl.className = "who " + w; whoEl.textContent = who;
+      var msgEl = document.createElement("span"); msgEl.className = "msg"; msgEl.textContent = msg;
+      ln.appendChild(ts); ln.appendChild(whoEl); ln.appendChild(msgEl);
       logEl.appendChild(ln);
       while (logEl.children.length > 120) logEl.removeChild(logEl.firstChild);
       logEl.scrollTop = logEl.scrollHeight;
     }
-    function sysLog(msg) { log("SYS", esc(msg)); }
+    function sysLog(msg) { log("SYS", msg); }
 
     /* ============================== clock ============================== */
     var DAYS_EN = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
@@ -1396,8 +1432,12 @@
     setInterval(tickWorldClock, 1000); tickWorldClock();
 
     /* ============================== Kastam Malaysia news wire ==============================
-       Dated snapshot baked in at build time (this page is static — it does not fetch news
-       at open). Headlines, dates and links are real, from the sources named on each item. */
+       LIVE wire, auto-refreshing every 45 seconds at runtime (see refreshNews below):
+       Google News RSS (Bahasa Melayu · Malaysia, "Kastam Malaysia JKDM") fetched client-side
+       through a CORS proxy, with rss2json and allorigins as fallbacks — no API key, no server,
+       so it works standalone on GitHub/Render. The dated NEWS snapshot below is only the
+       fallback shown before the first successful fetch (or if the wire is unreachable);
+       a failed refresh keeps the last good headlines and never blanks the panel. */
     var NEWS_AS_OF = "6 DEC 2026 · ITEMS OCT–DEC 2026";
     var NEWS = [
       {
@@ -1465,25 +1505,187 @@
       var days = Math.round((new Date(today.getFullYear(), today.getMonth(), today.getDate()) - new Date(then.getFullYear(), then.getMonth(), then.getDate())) / 86400000);
       return days <= 0 ? "TODAY" : days === 1 ? "YESTERDAY" : days + " DAYS AGO";
     }
-    (function renderNews() {
-      var html = "";
-      NEWS.forEach(function (n) {
-        var tags = n.klia
-          ? '<span class="news-tag klia">✈ KLIA</span><span class="news-tag klia-sub">PENGUATKUASAAN</span>'
-          : '<span class="news-tag' + (n.official ? " off" : "") + '">' + esc(n.tag) + "</span>";
-        html += '<article class="news-item' + (n.klia ? " klia-item" : "") + '">' +
-          tags +
-          '<a href="' + n.url + '" target="_blank" rel="noopener">' + esc(n.title) + "</a>" +
-          '<div class="news-sum">' + esc(n.sum) + "</div>" +
-          '<div class="news-meta">' + esc(n.source) + " · " + newsDateLabel(n.date) + " · " + newsRelLabel(n.date) + "</div>" +
-          "</article>";
+    /* ----- live wire: fetch on load, then auto-refresh every 45s ----- */
+    var NEWS_REFRESH_MS = 45000;
+    var NEWS_FEED = "https://news.google.com/rss/search?q=" + encodeURIComponent("Kastam Malaysia JKDM") + "&hl=ms&gl=MY&ceid=MY:ms";
+    var newsInFlight = false, newsLive = false, newsFailed = false, newsFailStreak = 0;
+    var newsLastOkAt = 0, newsNextAt = Date.now() + NEWS_REFRESH_MS;
+    var newsSignature = "", newsSeenKeys = {};
+
+    function klClock(ts, withSec) {
+      try {
+        return new Intl.DateTimeFormat("en-US", {
+          timeZone: "Asia/Kuala_Lumpur", hour: "numeric", minute: "2-digit",
+          second: withSec ? "2-digit" : undefined, hour12: true
+        }).format(new Date(ts)).toUpperCase() + " MYT";
+      } catch (e) { var d = new Date(ts); return pad(d.getHours()) + ":" + pad(d.getMinutes()) + (withSec ? ":" + pad(d.getSeconds()) : ""); }
+    }
+    function klDateIso(ts) {
+      try {
+        var s = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kuala_Lumpur", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ts));
+        if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      } catch (e) {}
+      var d = new Date(ts);
+      return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+    }
+    function newsRelTs(ts) {
+      var mins = Math.floor((Date.now() - ts) / 60000);
+      if (mins < 2) return "JUST NOW";
+      if (mins < 60) return mins + " MIN AGO";
+      if (mins < 1440) return Math.floor(mins / 60) + "H AGO";
+      return newsRelLabel(klDateIso(ts));
+    }
+    function newsWhenLabel(n) {
+      return n.ts
+        ? newsDateLabel(n.date) + " · " + klClock(n.ts, false) + " · " + newsRelTs(n.ts)
+        : newsDateLabel(n.date) + " · " + newsRelLabel(n.date);
+    }
+    function newsKey(title) { return String(title).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().slice(0, 90); }
+    function cleanNewsTitle(raw, source) {
+      var t = String(raw || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+      if (source && t.toLowerCase().slice(-(source.length + 3)) === (" - " + source).toLowerCase()) t = t.slice(0, -(source.length + 3)).trim();
+      if (t.length > 190) t = t.slice(0, 187).trim() + "…";
+      return t;
+    }
+    function normalizeNews(rawItems) {
+      var seen = {}, out = [];
+      rawItems.forEach(function (r) {
+        var source = String(r.source || "Google News").replace(/\s+/g, " ").trim();
+        var title = cleanNewsTitle(r.title, source);
+        var link = String(r.link || "").trim();
+        var ts = Number(r.ts) || 0;
+        if (title.length < 12 || !/^https:\/\//i.test(link) || !ts) return;
+        if (!/kastam|jkdm/i.test(title)) return;               /* keep the wire on-topic */
+        if (ts > Date.now() + 86400000) return;                /* drop implausible future dates */
+        var key = newsKey(title);
+        if (seen[key]) return;                                 /* dedupe */
+        seen[key] = true;
+        var klia = /\bKLIA\b/i.test(title);
+        var official = /^(jkdm|jabatan kastam)/i.test(source) || /custom\.gov\.my/i.test(source);
+        out.push({
+          tag: official ? "RASMI" : "BERITA", klia: klia, official: official,
+          date: klDateIso(ts), ts: ts, source: source.toUpperCase().slice(0, 36),
+          title: title, sum: "", url: link
+        });
       });
-      $("newsList").innerHTML = html;
-      $("newsAsOf").textContent = NEWS_AS_OF;
-      var wire = NEWS.map(function (n) { return n.title; }).join("   ///   ");
-      $("tickerMove").textContent = wire + "   ///   " + wire + "   ///   ";
-      sysLog("Kastam Malaysia news wire loaded — " + NEWS.length + " headlines (snapshot " + NEWS_AS_OF + ").");
-    })();
+      out.sort(function (a, b) { return b.ts - a.ts; });       /* newest first */
+      return out.slice(0, 10);
+    }
+    function parseNewsXml(text) {
+      var doc = new DOMParser().parseFromString(text, "text/xml");
+      if (!doc || doc.getElementsByTagName("parsererror").length) throw new Error("feed parse failed");
+      var nodes = doc.getElementsByTagName("item"), raw = [];
+      for (var i = 0; i < nodes.length; i++) {
+        var pick = function (tag) { var el = nodes[i].getElementsByTagName(tag)[0]; return el ? el.textContent : ""; };
+        raw.push({ title: pick("title"), link: pick("link"), source: pick("source"), ts: Date.parse(pick("pubDate")) });
+      }
+      return normalizeNews(raw);
+    }
+    function fetchNewsText(url) {
+      var ctrl = ("AbortController" in window) ? new AbortController() : null;
+      var to = ctrl ? setTimeout(function () { ctrl.abort(); }, 12000) : null;
+      return fetch(url, ctrl ? { signal: ctrl.signal, cache: "no-store" } : { cache: "no-store" })
+        .then(function (r) { if (to) clearTimeout(to); if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+        .catch(function (e) { if (to) clearTimeout(to); throw e; });
+    }
+    /* Route 1: Google News RSS via CORS proxy · Route 2: rss2json · Route 3: allorigins */
+    function newsRoutes() {
+      var feed = NEWS_FEED + "&cb=" + Date.now(); /* cache-bust so each cycle is truly fresh */
+      var enc = encodeURIComponent(feed);
+      return [
+        function () { return fetchNewsText("https://corsproxy.site/?url=" + enc).then(parseNewsXml); },
+        function () {
+          return fetchNewsText("https://api.rss2json.com/v1/api.json?rss_url=" + enc).then(function (text) {
+            var j = JSON.parse(text);
+            if (!j || j.status !== "ok" || !j.items) throw new Error("rss2json not ok");
+            return normalizeNews(j.items.map(function (it) {
+              var m = / - ([^-]{2,40})$/.exec(String(it.title || ""));
+              return {
+                title: it.title, link: it.link, source: m ? m[1].trim() : "Google News",
+                ts: Date.parse(String(it.pubDate || "").replace(" ", "T") + "Z") /* rss2json pubDate is UTC */
+              };
+            }));
+          });
+        },
+        function () { return fetchNewsText("https://api.allorigins.win/raw?url=" + enc).then(parseNewsXml); }
+      ];
+    }
+    function renderNews() {
+      var sig = NEWS.map(function (n) { return n.title; }).join("|");
+      var changed = sig !== newsSignature;
+      if (changed) {
+        newsSignature = sig;
+        var html = "";
+        NEWS.forEach(function (n) {
+          var tags = n.klia
+            ? '<span class="news-tag klia">✈ KLIA</span><span class="news-tag klia-sub">PENGUATKUASAAN</span>'
+            : '<span class="news-tag' + (n.official ? " off" : "") + '">' + esc(n.tag) + "</span>";
+          var isNew = newsLive && !newsSeenKeys[newsKey(n.title)];
+          html += '<article class="news-item' + (n.klia ? " klia-item" : "") + (isNew ? " new-item" : "") + '">' +
+            tags +
+            '<a href="' + esc(n.url) + '" target="_blank" rel="noopener">' + esc(n.title) + "</a>" +
+            (n.sum ? '<div class="news-sum">' + esc(n.sum) + "</div>" : "") +
+            '<div class="news-meta">' + esc(n.source) + " · " + newsWhenLabel(n) + "</div>" +
+            "</article>";
+        });
+        $("newsList").innerHTML = html;
+        var wire = NEWS.map(function (n) { return n.title; }).join("   ///   ");
+        $("tickerMove").textContent = wire + "   ///   " + wire + "   ///   ";
+        NEWS.forEach(function (n) { newsSeenKeys[newsKey(n.title)] = true; });
+      }
+      var kliaCount = NEWS.filter(function (n) { return n.klia; }).length;
+      $("newsCount").textContent = NEWS.length + " ITEMS · " + kliaCount + " KLIA";
+      $("newsAsOf").textContent = newsLive
+        ? "LIVE · UPDATED " + klClock(newsLastOkAt, true) + " · AUTO-REFRESH 45s" + (newsFailed ? " · LAST REFRESH FAILED — RETRYING" : "")
+        : "SNAPSHOT · " + NEWS_AS_OF + (newsFailed ? " · LIVE WIRE UNREACHABLE — RETRYING EVERY 45s" : " · CONNECTING TO LIVE WIRE…");
+      return changed;
+    }
+    function renderNewsStatus() {
+      var dot = $("newsDot"), btn = $("newsRefreshBtn"), secs = Math.max(0, Math.ceil((newsNextAt - Date.now()) / 1000));
+      dot.className = "dot" + (newsInFlight ? " busy" : newsFailed ? " warn" : "");
+      btn.disabled = newsInFlight;
+      var main = newsInFlight ? "REFRESHING LIVE WIRE…"
+        : newsFailed ? "REFRESH FAILED — RETRYING · SHOWING LAST GOOD HEADLINES"
+        : newsLive ? "LIVE · UPDATED " + klClock(newsLastOkAt, true)
+        : "CONNECTING TO LIVE WIRE…";
+      $("newsStatus").innerHTML = "<b>AUTO-REFRESH 45s</b> · " + esc(main) + " · NEXT IN " + secs + "s";
+    }
+    function refreshNews() {
+      if (newsInFlight) return; /* skip this cycle — a fetch is still in flight */
+      newsInFlight = true; renderNewsStatus();
+      var routes = newsRoutes(), attempt = 0;
+      (function tryRoute() {
+        routes[attempt]().then(function (items) {
+          if (!items || items.length < 3) throw new Error("too few headlines");
+          var firstLive = !newsLive, prevTop = NEWS[0] && NEWS[0].title;
+          if (firstLive) items.forEach(function (n) { newsSeenKeys[newsKey(n.title)] = true; }); /* no flash on first live load */
+          NEWS = items; newsLive = true; newsFailed = false; newsFailStreak = 0;
+          newsLastOkAt = Date.now(); newsInFlight = false;
+          var changed = renderNews(); renderNewsStatus();
+          if (firstLive) sysLog("Kastam Malaysia news wire is LIVE — " + NEWS.length + " headlines, auto-refresh every 45s. Latest: " + NEWS[0].title);
+          else if (changed && NEWS[0].title !== prevTop) sysLog("Kastam wire updated — new top headline: " + NEWS[0].title);
+        }).catch(function () {
+          attempt++;
+          if (attempt < routes.length) { tryRoute(); return; }
+          newsInFlight = false; newsFailed = true; newsFailStreak++;
+          renderNews(); renderNewsStatus(); /* keep last good headlines — never blank */
+          if (newsFailStreak === 1) sysLog("Kastam wire refresh failed — keeping the last good headlines and retrying in 45s, Dr.");
+        });
+      })();
+    }
+    renderNews();
+    sysLog("Kastam Malaysia news wire loaded — " + NEWS.length + " headlines (snapshot " + NEWS_AS_OF + "); connecting to the live wire, auto-refresh 45s.");
+    refreshNews(); /* fetch live headlines on load */
+    setInterval(function () { newsNextAt = Date.now() + NEWS_REFRESH_MS; refreshNews(); }, NEWS_REFRESH_MS); /* auto-refresh every 45s */
+    setInterval(renderNewsStatus, 1000); /* countdown / last-updated indicator */
+    renderNewsStatus();
+    $("newsRefreshBtn").addEventListener("click", function () { refreshNews(); });
+    document.addEventListener("visibilitychange", function () {
+      /* catch up after background throttling, without double-fetching */
+      if (!document.hidden && !newsInFlight && Date.now() > newsNextAt + 10000) {
+        newsNextAt = Date.now() + NEWS_REFRESH_MS; refreshNews();
+      }
+    });
 
     /* ============================== stopwatch ============================== */
     var sw = { startAt: 0, elapsed: 0, running: false, raf: 0, lapCount: 0 };
@@ -1979,7 +2181,7 @@
     }
     function say(text, force) {
       var spoken = personalizeText(text);
-      log("JARVIS", esc(spoken));
+      log("JARVIS", spoken);
       if (!state.voiceOn && !force) return;
       if (state.engine === "neural") {
         if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
@@ -2347,7 +2549,7 @@
     function handleCommand(raw) {
       var text = (raw || "").trim();
       if (!text) return;
-      log("YOU", esc(text));
+      log("YOU", text);
       $("cmdInput").value = "";
       setMode("thinking");
       var q = text.toLowerCase();
@@ -2464,21 +2666,27 @@
       // --- Kastam KLIA news (dedicated) ---
       if (/\bklia\b/.test(q)) {
         var kliaNews = NEWS.filter(function (n) { return n.klia; });
-        var kliaHeads = kliaNews.map(function (n, i) { return (i + 1) + ". " + n.title + " (" + n.source + ", " + newsDateLabel(n.date) + ")."; }).join(" ");
+        if (!kliaNews.length) {
+          respond(bm
+            ? ("Tiada berita Kastam KLIA dalam wire semasa, Dr. Berita utama sekarang: " + NEWS[0].title + ". Wire dikemas kini automatik setiap 45 saat — saya maklumkan dalam panel News Wire sebaik sahaja berita KLIA masuk.")
+            : ("No Kastam KLIA story in the current wire, Dr. The top headline right now: " + NEWS[0].title + ". The wire auto-refreshes every 45 seconds, so a KLIA story will appear in the News Wire panel as soon as one breaks."));
+          return;
+        }
+        var kliaHeads = kliaNews.slice(0, 4).map(function (n, i) { return (i + 1) + ". " + n.title + " (" + n.source + ", " + newsDateLabel(n.date) + ")."; }).join(" ");
         respond(bm
-          ? ("Berita Kastam KLIA, Dr — " + kliaNews.length + " item dalam wire: " + kliaHeads + " Butiran penuh, ringkasan dan pautan sumber ada dalam panel News Wire bertanda KLIA.")
-          : ("Kastam KLIA headlines, Dr — " + kliaNews.length + " items in the wire: " + kliaHeads + " Full summaries and source links are in the News Wire panel, tagged KLIA."));
+          ? ("Berita Kastam KLIA, Dr — " + kliaNews.length + " item dalam wire" + (newsLive ? " live, dikemas kini " + klClock(newsLastOkAt, false) : "") + ": " + kliaHeads + " Pautan sumber penuh ada dalam panel News Wire bertanda KLIA.")
+          : ("Kastam KLIA headlines, Dr — " + kliaNews.length + " items in the" + (newsLive ? " live" : "") + " wire" + (newsLive ? ", updated " + klClock(newsLastOkAt, false) : "") + ": " + kliaHeads + " Full source links are in the News Wire panel, tagged KLIA."));
         return;
       }
       // --- Kastam Malaysia news wire ---
       if (/\b(kastam|customs|berita|headlines?|news)\b/.test(q)) {
         var kliaAll = NEWS.filter(function (n) { return n.klia; });
-        // Rotation: top 2 overall + top KLIA item, so KLIA is always in the spoken summary
-        var rot = [NEWS[0], NEWS[1], kliaAll[0]].filter(Boolean);
+        // Rotation: top 2 overall + top KLIA item (deduped), so KLIA is in the spoken summary
+        var rot = [NEWS[0], NEWS[1], kliaAll[0]].filter(function (n, i, arr) { return n && arr.indexOf(n) === i; });
         var topHeads = rot.map(function (n, i) { return (i + 1) + ". " + n.title + "."; }).join(" ");
         respond(bm
-          ? ("Berita Kastam terkini, Dr — " + NEWS.length + " item termasuk " + kliaAll.length + " berita KLIA. " + topHeads + " Sebut “berita KLIA” untuk fokus KLIA sahaja. Senarai penuh ada dalam panel News Wire.")
-          : ("The latest from the Kastam Malaysia wire, Dr — " + NEWS.length + " items including " + kliaAll.length + " KLIA stories. " + topHeads + " Say “KLIA news” for KLIA only. The full feed is in the News Wire panel."));
+          ? ("Berita Kastam terkini, Dr — " + NEWS.length + " item termasuk " + kliaAll.length + " berita KLIA" + (newsLive ? ", wire live dikemas kini " + klClock(newsLastOkAt, false) + " dan auto-refresh setiap 45 saat" : "") + ". " + topHeads + " Sebut “berita KLIA” untuk fokus KLIA sahaja. Senarai penuh ada dalam panel News Wire.")
+          : ("The latest from the Kastam Malaysia wire, Dr — " + NEWS.length + " items including " + kliaAll.length + " KLIA stories" + (newsLive ? ", live wire updated " + klClock(newsLastOkAt, false) + " and auto-refreshing every 45 seconds" : "") + ". " + topHeads + " Say “KLIA news” for KLIA only. The full feed is in the News Wire panel."));
         return;
       }
       // --- briefing: time + weather + top headline + timers ---
