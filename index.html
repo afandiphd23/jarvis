@@ -4,7 +4,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
-    <link rel="icon" href="data:," />
+    <meta name="theme-color" content="#030608" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="JARVIS" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23030608'/%3E%3Ccircle cx='50' cy='50' r='34' fill='none' stroke='%2340e0ff' stroke-width='6'/%3E%3Ccircle cx='50' cy='50' r='16' fill='%2340e0ff'/%3E%3C/svg%3E" />
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%23030608'/%3E%3Ccircle cx='90' cy='90' r='62' fill='none' stroke='%2340e0ff' stroke-width='10'/%3E%3Ccircle cx='90' cy='90' r='30' fill='%2340e0ff'/%3E%3C/svg%3E" />
     <title>JARVIS</title>
     <script>
       /* Apply the saved HUD theme before first paint (device-local preference). */
@@ -159,6 +166,9 @@
       .hero-music { flex: none; color: var(--cyan); border-color: rgba(var(--accent-rgb),0.5); background: rgba(var(--accent-rgb),0.08); cursor: pointer; }
       .hero-music:hover { background: rgba(var(--accent-rgb),0.22); color: #fff; }
       .hero-music[aria-pressed="true"] { background: var(--cyan); color: var(--on-accent); border-color: var(--cyan); font-weight: 700; box-shadow: 0 0 16px rgba(var(--accent-rgb),0.35); }
+      .hero-install { flex: none; color: var(--amber); border-color: rgba(255,179,64,0.55); background: rgba(255,179,64,0.10); cursor: pointer; }
+      .hero-install:hover { background: rgba(255,179,64,0.24); color: #fff; }
+      .pill[hidden] { display: none !important; }
       @media (max-width: 640px) {
         .hero-voice { flex: 1 1 100%; justify-content: center; }
         #heroVoiceSel { width: min(260px, 64vw); }
@@ -214,6 +224,16 @@
         letter-spacing: 0.18em; color: var(--cyan); text-transform: uppercase; line-height: 1.7;
       }
       .core-caption span { color: var(--text-dim); letter-spacing: 0.12em; }
+      .radar-mode { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 9px; }
+      .radar-mode .rm-k { font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.22em; color: var(--text-dim); }
+      .radar-mode-btn {
+        border: 1px solid var(--panel-line); background: rgba(var(--accent-rgb),0.05); color: var(--text-dim);
+        font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.14em; padding: 6px 14px; min-height: 2.25rem;
+        clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+      }
+      .radar-mode-btn:hover { border-color: var(--cyan); color: #fff; }
+      .radar-mode-btn[aria-pressed="true"] { background: var(--cyan); border-color: var(--cyan); color: var(--on-accent); font-weight: 700; box-shadow: 0 0 14px rgba(var(--accent-rgb),0.35); }
+      .radar-mode-btn.live[aria-pressed="true"] { background: var(--green); border-color: var(--green); box-shadow: 0 0 14px rgba(61,255,158,0.35); }
 
       /* command deck */
       .cmd-row { display: flex; gap: 10px; align-items: stretch; }
@@ -388,6 +408,24 @@
       @keyframes newsIn { from { background: rgba(var(--accent-rgb),0.22); } to { background: transparent; } }
       .news-item.klia-item.new-item { animation-name: newsInKlia; }
       @keyframes newsInKlia { from { background: rgba(var(--accent-rgb),0.3); } to { background: rgba(var(--accent-rgb),0.05); } }
+
+      /* sawit (MPOB BTS) + currency panel */
+      .sawit-big { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+      .sawit-big .amt { font-family: var(--disp); font-size: 1.9rem; font-weight: 700; color: var(--amber); line-height: 1; text-shadow: 0 0 14px rgba(255,179,64,0.35); }
+      .sawit-big .per { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.12em; color: var(--text-dim); }
+      .sawit-meta { font-size: 0.9rem; line-height: 1.5; color: var(--pale); margin: 7px 0 0; }
+      .sawit-meta b { color: var(--bright); }
+      .sawit-rows { margin-top: 10px; border-top: 1px dashed rgba(var(--accent-rgb),0.16); padding-top: 6px; }
+      .fx-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; border-top: 1px solid rgba(var(--accent-rgb),0.14); padding-top: 12px; }
+      .fx-head .fx-title { font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.22em; color: var(--cyan); }
+      .fx-refresh {
+        flex: none; border: 1px solid var(--panel-line); background: rgba(var(--accent-rgb),0.08); color: var(--cyan);
+        font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.12em; padding: 5px 10px; min-height: 2.25rem;
+      }
+      .fx-refresh:hover { border-color: var(--cyan); background: rgba(var(--accent-rgb),0.18); color: #fff; }
+      .fx-refresh:disabled { opacity: 0.45; cursor: wait; }
+      .fx-status { font-family: var(--mono); font-size: 0.66rem; color: var(--text-dim); letter-spacing: 0.05em; line-height: 1.65; margin: 9px 0 0; }
+      .fx-status b { color: var(--cyan); font-weight: 400; }
 
       /* stopwatch */
       .sw { margin-top: 14px; border-top: 1px solid rgba(var(--accent-rgb),0.14); padding-top: 12px; }
@@ -663,6 +701,7 @@
             <button class="pill hero-voice-test" id="heroVoiceTest" type="button" title="Uji suara pilihan · Test selected voice" aria-label="Uji suara pilihan · Test selected voice">▶ UJI</button>
           </div>
           <button class="pill hero-music" id="musicToggle" type="button" aria-pressed="false" title="Muzik latar sci-fi · Sci-fi background music" aria-label="Muzik latar sci-fi · Sci-fi background music">♪ MUZIK · OFF</button>
+          <button class="pill hero-install" id="installBtn" type="button" hidden title="Install JARVIS as an app · Pasang JARVIS sebagai aplikasi" aria-label="Install JARVIS as an app · Pasang JARVIS sebagai aplikasi">⬇ INSTALL APP</button>
           <button class="pill" id="fsBtn" title="Toggle fullscreen">FULLSCREEN</button>
           <div class="clockbox">
             <div class="time" id="clockTime">--:--:--</div>
@@ -759,6 +798,27 @@
               <a href="https://news.google.com/search?q=Kastam%20Malaysia%20JKDM&amp;hl=ms&amp;gl=MY&amp;ceid=MY:ms" target="_blank" rel="noopener">Kastam Malaysia — Google News →</a> ·
               <a href="https://www.sinarharian.com.my/tags?query=Kastam-Diraja-Malaysia-(JKDM)" target="_blank" rel="noopener">Sinar Harian →</a></p>
           </section>
+          <section class="panel" aria-label="Harga sawit MPOB dan kadar mata wang">
+            <h2>SAWIT &amp; MATA WANG</h2>
+            <div class="sawit-big"><span class="amt">RM44.10</span><span class="per">HARGA RUJUKAN BTS MPOB<br />PER 1% OER</span></div>
+            <p class="sawit-meta">Data <b>November 2026</b>, diterbitkan <b>10 Disember 2026</b> — turun daripada <b>RM47.11</b> (Oktober 2026).</p>
+            <div class="sawit-rows">
+              <div class="wc-row"><span class="wc-city">ANGGARAN · OER 19%</span><span class="wc-time">RM837.90<small> /TAN</small></span></div>
+              <div class="wc-row"><span class="wc-city">ANGGARAN · OER 20%</span><span class="wc-time">RM882.00<small> /TAN</small></span></div>
+              <div class="wc-row"><span class="wc-city">ANGGARAN · OER 21%</span><span class="wc-time">RM926.10<small> /TAN</small></span></div>
+            </div>
+            <p class="fx-status">RUJUKAN BULANAN MPOB — <b>BUKAN HARGA HARIAN</b> · SEMAKAN SETERUSNYA SEKITAR <b>11 JANUARI 2027</b><br />Sebut <b>“harga sawit”</b> untuk dengar ringkasan.</p>
+            <div class="fx-head">
+              <span class="fx-title">KADAR MATA WANG · LIVE</span>
+              <button class="fx-refresh" id="fxRefreshBtn" type="button" title="Refresh currency rates now · Kemas kini kadar sekarang">↻ REFRESH</button>
+            </div>
+            <div>
+              <div class="wc-row"><span class="wc-city">USD / MYR</span><span class="wc-time" id="fxUsd">—</span></div>
+              <div class="wc-row"><span class="wc-city">SGD / MYR</span><span class="wc-time" id="fxSgd">—</span></div>
+              <div class="wc-row"><span class="wc-city">CNY / MYR</span><span class="wc-time" id="fxCny">—</span></div>
+            </div>
+            <p class="fx-status" id="fxStatus" aria-live="polite">MEMUATKAN KADAR LANGSUNG… · FRANKFURTER (RUJUKAN ECB) · AUTO-REFRESH 30 MINIT<br />Sebut <b>“kadar mata wang”</b> untuk dengar kadar semasa.</p>
+          </section>
         </div>
 
         <!-- CENTER -->
@@ -768,7 +828,12 @@
               <canvas id="coreCanvas" width="860" height="860" role="img" aria-label="Console radar bulat JARVIS: simulasi pesawat kargo dari 16 destinasi bergerak masuk ke hub KLIA di tengah core"></canvas>
               <div class="core-state" id="coreState">STANDBY</div>
             </div>
-            <div class="core-caption">KARGO → KLIA · SIMULASI LALUAN <span>· 16 DESTINASI · BUKAN DATA LANGSUNG</span></div>
+            <div class="core-caption" id="radarCaption" aria-live="polite">KARGO → KLIA · SIMULASI LALUAN <span>· 16 DESTINASI · BUKAN DATA LANGSUNG</span></div>
+            <div class="radar-mode" role="group" aria-label="Mod radar penerbangan · Flight radar mode">
+              <span class="rm-k">RADAR</span>
+              <button class="radar-mode-btn" id="radarSimBtn" type="button" aria-pressed="true" title="Simulasi laluan kargo · Simulated cargo routes">SIMULASI</button>
+              <button class="radar-mode-btn live" id="radarLiveBtn" type="button" aria-pressed="false" title="Data langsung ADS-B sekitar KLIA · Live ADS-B data around KLIA">● LIVE</button>
+            </div>
             <div class="core-readout">
               <span>CORE TEMP<b id="rTemp">36.5°C</b></span>
               <span>OUTPUT<b id="rOut">2.4 GJ/s</b></span>
@@ -805,6 +870,14 @@
               </div>
               <div class="clap-meter" aria-hidden="true"><i id="clapMeterBar"></i></div>
               <p class="clap-note">Microphone is requested <b>only</b> when you turn this ON. Audio is analysed locally on this device to detect claps — it is <b>never recorded and never sent anywhere</b>. · Mikrofon hanya diminta bila anda ON — audio dianalisis setempat pada peranti ini sahaja, <b>tidak dirakam dan tidak dihantar ke mana-mana</b>.</p>
+            </div>
+            <div class="clap-box" aria-label="Wake word activation">
+              <div class="clap-head">
+                <button class="toggle" id="wakeToggle" aria-pressed="false"><span class="sw"></span>WAKE WORD · SEBUT “JARVIS”</button>
+                <span class="clap-badge" id="wakeBadge">OFF</span>
+              </div>
+              <p class="clap-status" id="wakeStatus">Off — turn ON, then just say “JARVIS” to wake me hands-free. · Hidupkan, kemudian sebut “JARVIS” sahaja untuk aktifkan saya tanpa sentuh skrin.</p>
+              <p class="clap-note">Wake word uses your browser’s speech recognition (Chrome/Edge) listening continuously for “JARVIS” — unlike clap detection, <b>Chrome speech recognition may send audio to the browser vendor’s service</b> to recognise speech. It pauses while JARVIS is speaking or taking a command, and the setting is remembered on this device. · Wake word guna pengecaman suara pelayar (Chrome/Edge) yang mendengar berterusan untuk perkataan “JARVIS” — <b>pengecaman suara Chrome mungkin menghantar audio ke servis vendor pelayar</b>. Ia berhenti seketika semasa JARVIS bercakap atau menerima arahan.</p>
             </div>
           </section>
 
@@ -994,8 +1067,9 @@
               <li><strong>No email access.</strong> JARVIS does <strong>not</strong> access, read, open or store your email, Gmail, Drive, contacts or any other Google account data. It does not request Gmail or any sensitive Google scope.</li>
               <li><strong>Nothing is sent to a server.</strong> No sign-in data — no token, no email, no profile data — is sent to any server. Your name and profile picture stay in your browser on your device (browser local storage) so JARVIS can greet you on your next visit without asking you to sign in again.</li>
               <li><strong>You stay in control.</strong> You can sign out at any time using the SIGN OUT button in the header. Signing out immediately clears your saved name and picture from this device.</li>
-              <li><strong>What else this page stores on-device:</strong> only your own preferences on this device — HUD theme, voice engine / voice choice, pitch &amp; rate, language, and background-music on/off &amp; volume — also in browser local storage, never sent to a server by this page. Session notes and timers exist only while the page is open.</li>
-              <li><strong>Live panels fetch public data only.</strong> The Kastam Malaysia news wire auto-refreshes every 45 seconds from a public Google News RSS feed (via public CORS/RSS proxy services), and weather and prayer times come from Open-Meteo and Aladhan. These requests carry no sign-in data and no personal information — only the public feed or location query itself. The KLIA RISIKO, MyPEKEMA, CUBIC and FOREX panels likewise send only a reachability ping to kliacustoms.net, mypekema.customs.gov.my, cubic.customs.gov.my and forex.customs.gov.my every 60 seconds — no credentials and no data; signing in happens on each site itself, in its own tab.</li>
+              <li><strong>What else this page stores on-device:</strong> only your own preferences on this device — HUD theme, voice engine / voice choice, pitch &amp; rate, language, background-music on/off &amp; volume, clap-activation and wake-word on/off — also in browser local storage, never sent to a server by this page. Session notes and timers exist only while the page is open.</li>
+              <li><strong>Microphone features are opt-in and off by default.</strong> Clap activation analyses audio locally on your device only — never recorded, never sent. The wake word (“JARVIS”) uses your browser’s speech recognition listening continuously; in Chrome, speech recognition may send audio to the browser vendor’s service to recognise speech. Both stop the moment you toggle them off.</li>
+              <li><strong>Live panels fetch public data only.</strong> The Kastam Malaysia news wire auto-refreshes every 45 seconds from a public Google News RSS feed (via public CORS/RSS proxy services), and weather and prayer times come from Open-Meteo and Aladhan. These requests carry no sign-in data and no personal information — only the public feed or location query itself. The KLIA RISIKO, MyPEKEMA, CUBIC and FOREX panels likewise send only a reachability ping to kliacustoms.net, mypekema.customs.gov.my, cubic.customs.gov.my and forex.customs.gov.my every 60 seconds — no credentials and no data; signing in happens on each site itself, in its own tab. Currency rates come from the public Frankfurter API (ECB reference rates, refreshed every 30 minutes), and the LIVE flight radar — only when you switch it on — fetches public ADS-B aircraft data around KLIA from kliacustoms.net every 60 seconds.</li>
             </ul>
           </div>
           <div>
@@ -1006,8 +1080,9 @@
               <li><strong>Tiada akses email.</strong> JARVIS <strong>tidak</strong> mengakses, membaca atau menyimpan email, Gmail, Drive, kenalan atau sebarang data akaun Google anda.</li>
               <li><strong>Tiada data dihantar ke server.</strong> Tiada data log masuk dihantar ke mana-mana server. Nama dan gambar profil anda kekal dalam pelayar pada peranti anda sahaja (storan setempat pelayar).</li>
               <li><strong>Anda boleh log keluar bila-bila masa</strong> dengan butang SIGN OUT di bahagian atas — nama dan gambar yang disimpan akan dipadam serta-merta daripada peranti ini.</li>
-              <li><strong>Apa lagi disimpan pada peranti ini:</strong> hanya pilihan anda sendiri — tema HUD, enjin/pilihan suara, pitch &amp; rate, bahasa, serta muzik latar (hidup/mati dan volume) — dalam storan setempat pelayar, tidak dihantar ke mana-mana server. Nota sesi dan pemasa hanya wujud semasa halaman dibuka.</li>
-              <li><strong>Panel live hanya mengambil data awam.</strong> Berita Kastam Malaysia dikemas kini automatik setiap 45 saat daripada feed RSS awam Google News (melalui perkhidmatan proksi CORS/RSS awam), manakala cuaca dan waktu solat daripada Open-Meteo dan Aladhan. Permintaan ini tidak membawa data log masuk atau maklumat peribadi. Panel KLIA RISIKO, MyPEKEMA, CUBIC dan FOREX pula hanya menghantar ping capaian ke kliacustoms.net, mypekema.customs.gov.my, cubic.customs.gov.my dan forex.customs.gov.my setiap 60 saat — tiada kelayakan log masuk dan tiada data; log masuk dibuat di laman masing-masing, dalam tabnya sendiri.</li>
+              <li><strong>Apa lagi disimpan pada peranti ini:</strong> hanya pilihan anda sendiri — tema HUD, enjin/pilihan suara, pitch &amp; rate, bahasa, muzik latar (hidup/mati dan volume), serta aktivasi tepuk dan wake word (hidup/mati) — dalam storan setempat pelayar, tidak dihantar ke mana-mana server. Nota sesi dan pemasa hanya wujud semasa halaman dibuka.</li>
+              <li><strong>Ciri mikrofon adalah pilihan dan mati secara lalai.</strong> Aktivasi tepuk menganalisis audio setempat pada peranti anda sahaja — tidak dirakam, tidak dihantar. Wake word (“JARVIS”) menggunakan pengecaman suara pelayar yang mendengar berterusan; dalam Chrome, pengecaman suara mungkin menghantar audio ke servis vendor pelayar. Kedua-duanya berhenti sebaik sahaja anda matikan.</li>
+              <li><strong>Panel live hanya mengambil data awam.</strong> Berita Kastam Malaysia dikemas kini automatik setiap 45 saat daripada feed RSS awam Google News (melalui perkhidmatan proksi CORS/RSS awam), manakala cuaca dan waktu solat daripada Open-Meteo dan Aladhan. Permintaan ini tidak membawa data log masuk atau maklumat peribadi. Panel KLIA RISIKO, MyPEKEMA, CUBIC dan FOREX pula hanya menghantar ping capaian ke kliacustoms.net, mypekema.customs.gov.my, cubic.customs.gov.my dan forex.customs.gov.my setiap 60 saat — tiada kelayakan log masuk dan tiada data; log masuk dibuat di laman masing-masing, dalam tabnya sendiri. Kadar mata wang daripada API awam Frankfurter (kadar rujukan ECB, dikemas kini setiap 30 minit), dan radar penerbangan LIVE — hanya bila anda hidupkan — mengambil data awam pesawat ADS-B sekitar KLIA daripada kliacustoms.net setiap 60 saat.</li>
             </ul>
           </div>
         </div>
@@ -1039,6 +1114,8 @@
       rate: 1.02,
       party: false,
       clapOn: false,           // clap activation (double-clap hands-free wake)
+      wakeOn: false,           // wake word ("JARVIS") continuous recognition
+      radarMode: "sim",        // sim | live (live ADS-B around KLIA)
       clapSens: 2,             // 1 = LOW, 2 = MED, 3 = HIGH sensitivity
       hue: 192,
       theme: "mark7",          // mark7 | crimson | emerald | violet | stealth
@@ -1293,6 +1370,69 @@
       { code: "DEL", city: "Delhi",     bearing: 306, r: 0.86, dur: 12000, phase: 0.92 }
     ];
     var cargoTime = 0, cargoLastT = null, cargoPulses = [];
+    /* Live ADS-B mode: real aircraft within ~60nm of KLIA, fetched by the
+       second script from the kliacustoms.net flights proxy (adsb.lol data).
+       liveFlights entries: { callsign, bearing, distNm, track, ground }.
+       liveHasData=false means no successful live fetch yet / fetch failed —
+       the simulation keeps drawing and the caption says so honestly. */
+    var liveFlights = [], liveHasData = false, liveFlightsAt = 0;
+    function drawPlaneMarker(x, y, angle, alpha, scale) {
+      cx.save(); cx.translate(x, y); cx.rotate(angle); cx.scale(scale || 1, scale || 1);
+      cx.globalAlpha = alpha;
+      cx.shadowColor = accentColor(0.95); cx.shadowBlur = 12;
+      cx.fillStyle = "#eafcff"; cx.strokeStyle = accentColor(0.95); cx.lineWidth = 1.6; cx.lineJoin = "round";
+      cx.beginPath();
+      cx.moveTo(13, 0); cx.lineTo(2, -3.2); cx.lineTo(-4, -11); cx.lineTo(-7.5, -11);
+      cx.lineTo(-6, -2.6); cx.lineTo(-11, -5.5); cx.lineTo(-12.5, -2); cx.lineTo(-9.5, 0);
+      cx.lineTo(-12.5, 2); cx.lineTo(-11, 5.5); cx.lineTo(-6, 2.6); cx.lineTo(-7.5, 11);
+      cx.lineTo(-4, 11); cx.lineTo(2, 3.2); cx.closePath();
+      cx.fill(); cx.stroke();
+      cx.restore();
+    }
+    function drawLiveRadarBase(C) {
+      var sweep = reducedMotion ? -0.7 : (cargoTime / 11000) * Math.PI * 2 - Math.PI / 2;
+      cx.fillStyle = accentColor(0.045);
+      cx.beginPath(); cx.moveTo(0, 0); cx.arc(0, 0, C * 0.93, sweep - 0.55, sweep); cx.closePath(); cx.fill();
+      cx.strokeStyle = accentColor(0.16); cx.lineWidth = 2;
+      cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(Math.cos(sweep) * C * 0.93, Math.sin(sweep) * C * 0.93); cx.stroke();
+      // range rings: 20 / 40 / 60 nm (60nm = outer edge of the plot)
+      [20, 40, 60].forEach(function (nm) {
+        cx.strokeStyle = accentColor(0.22); cx.lineWidth = 1.6; cx.setLineDash([5, 8]);
+        cx.beginPath(); cx.arc(0, 0, C * 0.93 * nm / 60, 0, Math.PI * 2); cx.stroke(); cx.setLineDash([]);
+        cx.save();
+        cx.font = "600 15px 'Share Tech Mono', monospace"; cx.textAlign = "center"; cx.textBaseline = "middle";
+        cx.shadowColor = "rgba(0,0,0,0.85)"; cx.shadowBlur = 5;
+        cx.fillStyle = accentColor(0.8);
+        cx.fillText(nm + "NM", 0, -C * 0.93 * nm / 60);
+        cx.restore();
+      });
+    }
+    function drawLiveOverlay(C, coreR) {
+      var sorted = liveFlights.slice().sort(function (a, b) { return a.distNm - b.distNm; });
+      sorted.forEach(function (f, idx) {
+        var a = (f.bearing - 90) * Math.PI / 180;
+        var r = Math.min(1, f.distNm / 60) * C * 0.93;
+        var x = Math.cos(a) * r, y = Math.sin(a) * r;
+        var heading = ((typeof f.track === "number" ? f.track : f.bearing) - 90) * Math.PI / 180;
+        drawPlaneMarker(x, y, heading, f.ground ? 0.55 : 0.95, 0.82);
+        if (idx < 36 && f.callsign) {
+          cx.save();
+          cx.font = "600 15px 'Share Tech Mono', monospace"; cx.textAlign = "left"; cx.textBaseline = "middle";
+          cx.shadowColor = "rgba(0,0,0,0.9)"; cx.shadowBlur = 5;
+          cx.fillStyle = f.ground ? "rgba(255,179,64,0.9)" : accentColor(0.95);
+          var lx = Math.max(-C + 6, Math.min(C - 92, x + 14));
+          var ly = Math.max(-C + 14, Math.min(C - 14, y - 10));
+          cx.fillText(f.callsign, lx, ly);
+          cx.restore();
+        }
+      });
+      cx.save();
+      cx.font = "700 21px Orbitron, sans-serif"; cx.textAlign = "center"; cx.textBaseline = "middle";
+      cx.shadowColor = accentColor(0.95); cx.shadowBlur = 10;
+      cx.fillStyle = "#ffffff";
+      cx.fillText("KLIA · KUL", 0, coreR * 0.78);
+      cx.restore();
+    }
     function cargoGeom(d, C) {
       var a = (d.bearing - 90) * Math.PI / 180;
       var nx = Math.cos(a) * C * d.r, ny = Math.sin(a) * C * d.r;          // destination node
@@ -1354,17 +1494,7 @@
         cx.stroke(); cx.restore();
         // plane marker rotated along the path
         var pt = cargoPoint(g, pe);
-        cx.save(); cx.translate(pt.x, pt.y); cx.rotate(Math.atan2(pt.dy, pt.dx));
-        cx.globalAlpha = fade;
-        cx.shadowColor = accentColor(0.95); cx.shadowBlur = 12;
-        cx.fillStyle = "#eafcff"; cx.strokeStyle = accentColor(0.95); cx.lineWidth = 1.6; cx.lineJoin = "round";
-        cx.beginPath();
-        cx.moveTo(13, 0); cx.lineTo(2, -3.2); cx.lineTo(-4, -11); cx.lineTo(-7.5, -11);
-        cx.lineTo(-6, -2.6); cx.lineTo(-11, -5.5); cx.lineTo(-12.5, -2); cx.lineTo(-9.5, 0);
-        cx.lineTo(-12.5, 2); cx.lineTo(-11, 5.5); cx.lineTo(-6, 2.6); cx.lineTo(-7.5, 11);
-        cx.lineTo(-4, 11); cx.lineTo(2, 3.2); cx.closePath();
-        cx.fill(); cx.stroke();
-        cx.restore();
+        drawPlaneMarker(pt.x, pt.y, Math.atan2(pt.dy, pt.dx), fade, 1);
       });
     }
     function drawCargoOverlay(C, coreR) {
@@ -1453,8 +1583,9 @@
         cx.fillStyle = accentColor(0.75);
         cx.beginPath(); cx.arc(px, py, p.sz, 0, Math.PI * 2); cx.fill();
       });
-      // cargo flight routes into KLIA (under the core glow, over the rings)
-      drawCargoRoutes(C);
+      // cargo routes (simulated) or live ADS-B radar base (under the core glow)
+      var liveActive = state.radarMode === "live" && liveHasData;
+      if (liveActive) drawLiveRadarBase(C); else drawCargoRoutes(C);
       // inner glow core
       var coreR = C * (0.30 + amp * 0.045);
       var g = cx.createRadialGradient(0, 0, 0, 0, 0, coreR * 1.9);
@@ -1468,15 +1599,15 @@
       cx.strokeStyle = accentColor(0.9); cx.lineWidth = 4; cx.lineJoin = "round";
       var tr = coreR * 0.34;
       cx.beginPath(); cx.moveTo(0, -tr); cx.lineTo(tr * 0.9, tr * 0.68); cx.lineTo(-tr * 0.9, tr * 0.68); cx.closePath(); cx.stroke();
-      // cargo labels, KLIA hub label + arrival pulses (over the glow)
-      drawCargoOverlay(C, coreR);
+      // labels + KLIA hub (over the glow); live planes sit over the glow too
+      if (liveActive) drawLiveOverlay(C, coreR); else drawCargoOverlay(C, coreR);
       cx.restore();
       requestAnimationFrame(drawCore);
     }
     requestAnimationFrame(drawCore);
 
     var STATE_LABEL = { idle: "STANDBY", listening: "LISTENING", speaking: "RESPONDING", thinking: "PROCESSING" };
-    function setMode(m) { state.mode = m; $("coreState").textContent = STATE_LABEL[m] || "STANDBY"; try { if (window.jarvisMusicDuck) window.jarvisMusicDuck(m); } catch (e) {} }
+    function setMode(m) { state.mode = m; $("coreState").textContent = STATE_LABEL[m] || "STANDBY"; try { if (window.jarvisMusicDuck) window.jarvisMusicDuck(m); } catch (e) {} try { if (window.jarvisWakeMode) window.jarvisWakeMode(m); } catch (e) {} }
 
     // drifting readouts (display flavour)
     setInterval(function () {
@@ -3012,6 +3143,7 @@
     var Recog = window.SpeechRecognition || window.webkitSpeechRecognition;
     var recog = null, listening = false;
     function startListening() {
+      try { if (window.jarvisWakePause) window.jarvisWakePause(); } catch (e) {}
       if (!Recog) { say(state.lang === "ms-MY" ? "Maaf, Dr, input suara tidak disokong dalam pelayar ini. Sila taip arahan." : "Apologies, Dr. Voice input is not supported in this browser — please type your command.", true); return; }
       if (listening) { try { recog.stop(); } catch (e) {} return; }
       try {
@@ -3130,7 +3262,7 @@
       "Kenapa telefon bimbit pakai cermin mata? Sebab dia dah hilang contact, Dr.",
       "Ikan apa yang pandai guna komputer? Ikan yang ada… mouse, Dr."
     ];
-    function isBM(q) { return /\b(cuaca|pukul|masa|tarikh|bateri|buka|kira|lawak|siapa|tolong|ingatkan|pemasa|minit|saat|jam|hari ini|terima kasih|sistem|apa khabar|nama|selamat|berapa|boleh|cerita|tukar|berita|solat|khabar|suara|melayu|bahasa|muzik)\b/.test(q); }
+    function isBM(q) { return /\b(cuaca|pukul|masa|tarikh|bateri|buka|kira|lawak|siapa|tolong|ingatkan|pemasa|minit|saat|jam|hari ini|terima kasih|sistem|apa khabar|nama|selamat|berapa|boleh|cerita|tukar|berita|solat|khabar|suara|melayu|bahasa|muzik|sawit|harga|kadar|mata wang)\b/.test(q); }
 
     function statusReport(bm) {
       var parts = [];
@@ -3340,12 +3472,45 @@
         catch (e) { respond(bm ? "Maaf, Dr, ungkapan itu tidak dapat saya kira." : "Apologies, Dr — I could not parse that expression."); }
         return;
       }
-      // --- cargo flights into KLIA: "flight kargo" / "cargo flights" (simulated routes on the core) ---
+      // --- cargo flights / radar mode: "flight kargo", "radar live", "radar simulasi" ---
+      if (/\b(radar live|flight langsung|penerbangan langsung|live flights?|ads-?b)\b/.test(q)) {
+        setRadarMode("live");
+        respond(bm
+          ? "Mod radar LIVE diaktifkan, Dr — data langsung ADS-B pesawat sebenar dalam lingkungan 60 batu nautika dari KLIA, dikemas kini setiap 60 saat. Jika data tidak dapat dicapai, simulasi laluan kekal dipaparkan dan kapsyen akan maklumkan."
+          : "LIVE radar mode engaged, Dr — real ADS-B aircraft within 60 nautical miles of KLIA, refreshed every 60 seconds. If the live feed cannot be reached, the simulated routes stay on screen and the caption will say so.");
+        return;
+      }
+      if (/\b(radar simulasi|simulasi laluan|simulation mode)\b/.test(q)) {
+        setRadarMode("sim");
+        respond(bm ? "Mod SIMULASI, Dr — animasi laluan kargo ke KLIA dipaparkan semula." : "SIMULATION mode, Dr — the simulated cargo routes into KLIA are back on the console.");
+        return;
+      }
       if (/\b(flight kargo|cargo flights?|penerbangan kargo|laluan kargo|kargo klia|klia cargo)\b/.test(q)) {
         var cargoList = CARGO_DESTS.map(function (d) { return d.city + " (" + d.code + ")"; }).join(", ");
-        respond(bm
-          ? "Animasi laluan kargo ke KLIA pada console bulat, Dr — simulasi laluan, bukan data penerbangan langsung. Destinasi masuk ke hub KLIA KUL di tengah core: " + cargoList + "."
-          : "The cargo-route animation into KLIA on the round console, Dr — simulated routes, not live flight data. Inbound destinations to the KLIA KUL hub at the centre of the core: " + cargoList + ".");
+        if (state.radarMode === "live" && liveHasData) {
+          respond(bm
+            ? "Radar LIVE, Dr — " + liveFlights.length + " pesawat sebenar dikesan dalam lingkungan 60 batu nautika dari KLIA, data langsung ADS-B. Sebut “radar simulasi” untuk kembali ke animasi laluan kargo."
+            : "LIVE radar, Dr — " + liveFlights.length + " real aircraft detected within 60 nautical miles of KLIA on live ADS-B data. Say “simulation mode” to return to the cargo-route animation.");
+        } else {
+          respond(bm
+            ? "Animasi laluan kargo ke KLIA pada console bulat, Dr — simulasi laluan, bukan data penerbangan langsung. Destinasi masuk ke hub KLIA KUL di tengah core: " + cargoList + ". Sebut “radar live” untuk data pesawat sebenar sekitar KLIA."
+            : "The cargo-route animation into KLIA on the round console, Dr — simulated routes, not live flight data. Inbound destinations to the KLIA KUL hub at the centre of the core: " + cargoList + ". Say “live flights” for real aircraft around KLIA.");
+        }
+        return;
+      }
+      // --- sawit: "harga sawit" (MPOB BTS monthly reference) ---
+      if (/\b(sawit|palm oil|bts mpob|mpob)\b/.test(q)) {
+        respond(sawitReport(bm));
+        return;
+      }
+      // --- currency: "kadar mata wang" (live Frankfurter rates) ---
+      if (/\b(kadar mata wang|mata wang|tukaran wang|exchange rate|currency|usd|dolar|ringgit)\b/.test(q) && !/\b(buka|open|launch|pergi)\b/.test(q)) {
+        var fxMsg = fxReport(bm);
+        if (fxMsg) respond(fxMsg);
+        else {
+          loadFxRates(false);
+          respond(bm ? "Sebentar, Dr — kadar mata wang langsung sedang dimuatkan. Panel Sawit dan Mata Wang di sebelah kiri akan paparkan USD, SGD dan CNY berbanding ringgit sebaik sahaja data tiba." : "One moment, Dr — live currency rates are loading. The Sawit and Currency panel on the left will show USD, SGD and CNY against the ringgit as soon as the data arrives.");
+        }
         return;
       }
       // --- MyPEKEMA (GB PEKEMA): "buka mypekema" / "open mypekema" ---
@@ -3515,8 +3680,8 @@
       // --- help ---
       if (/\b(help|tolong|what can you do|boleh buat apa|command|arahan)\b/.test(q)) {
         respond(bm
-          ? "Saya boleh: bacakan berita Kastam Malaysia terkini termasuk berita Kastam KLIA (sebut “berita KLIA”), beri taklimat penuh (masa, cuaca dan berita utama), beritahu masa dan tarikh, cuaca semasa, waktu solat JAKIM dan solat berikutnya, status sistem dan bateri, kira matematik, tukar unit (cth. tukar 10 km ke batu), buka laman seperti YouTube atau Gmail, buka RISIKO Terminal Kargo KLIA (sebut “buka risiko”), buka MyPEKEMA GB PEKEMA (sebut “buka mypekema”), buka CUBIC Sistem Maklumat Kastam (sebut “buka cubic”), buka FOREX Kadar Tukaran Wang Asing (sebut “buka forex”), tetapkan pemasa dan peringatan, simpan nota sesi, kira hari ke sesuatu tarikh (cth. berapa hari lagi ke Tahun Baru), lambung syiling atau dadu, tukar enjin suara (sebut “suara neural” atau “suara peranti”), tukar tema antara muka (sebut “tema crimson”, “tema emerald” atau “tukar tema”), muzik latar sci-fi (sebut “main muzik” atau “stop muzik”), animasi simulasi laluan kargo ke KLIA pada console bulat (sebut “flight kargo”), serta ceritakan lawak. Cuba taip atau sebut salah satu."
-          : "At your disposal, Dr: the latest Kastam Malaysia headlines including Kastam KLIA news (say “KLIA news”), a full briefing — time, weather and the top story — plus the time and date, live weather with UV and sunrise data, JAKIM prayer times with the next prayer, system and battery status, calculations, unit conversions (try: convert 10 km to miles), opening sites such as YouTube or Gmail, opening KLIA RISIKO Terminal Kargo (say “open risiko”), opening MyPEKEMA GB PEKEMA (say “open mypekema”), opening CUBIC Sistem Maklumat Kastam (say “open cubic”), opening FOREX Kadar Tukaran Wang Asing (say “open forex”), timers and reminders, session notes, day counts to a date (try: days until New Year), a coin flip or dice roll, Microsoft Neural voices (say “neural voice” or “device voice” to switch engines), interface themes (say “theme crimson”, “theme emerald” or “change theme” to cycle), sci-fi background music (say “main muzik” or “stop muzik”), the simulated KLIA cargo-route animation on the round console (say “cargo flights”), and the occasional joke. Type or say a command to begin.");
+          ? "Saya boleh: bacakan berita Kastam Malaysia terkini termasuk berita Kastam KLIA (sebut “berita KLIA”), beri taklimat penuh (masa, cuaca dan berita utama), beritahu masa dan tarikh, cuaca semasa, waktu solat JAKIM dan solat berikutnya, status sistem dan bateri, kira matematik, tukar unit (cth. tukar 10 km ke batu), buka laman seperti YouTube atau Gmail, buka RISIKO Terminal Kargo KLIA (sebut “buka risiko”), buka MyPEKEMA GB PEKEMA (sebut “buka mypekema”), buka CUBIC Sistem Maklumat Kastam (sebut “buka cubic”), buka FOREX Kadar Tukaran Wang Asing (sebut “buka forex”), tetapkan pemasa dan peringatan, simpan nota sesi, kira hari ke sesuatu tarikh (cth. berapa hari lagi ke Tahun Baru), lambung syiling atau dadu, tukar enjin suara (sebut “suara neural” atau “suara peranti”), tukar tema antara muka (sebut “tema crimson”, “tema emerald” atau “tukar tema”), muzik latar sci-fi (sebut “main muzik” atau “stop muzik”), animasi simulasi laluan kargo ke KLIA pada console bulat (sebut “flight kargo”, atau “radar live” untuk data pesawat sebenar ADS-B sekitar KLIA), harga rujukan sawit BTS MPOB (sebut “harga sawit”), kadar mata wang langsung USD/SGD/CNY berbanding ringgit (sebut “kadar mata wang”), serta ceritakan lawak. Cuba taip atau sebut salah satu."
+          : "At your disposal, Dr: the latest Kastam Malaysia headlines including Kastam KLIA news (say “KLIA news”), a full briefing — time, weather and the top story — plus the time and date, live weather with UV and sunrise data, JAKIM prayer times with the next prayer, system and battery status, calculations, unit conversions (try: convert 10 km to miles), opening sites such as YouTube or Gmail, opening KLIA RISIKO Terminal Kargo (say “open risiko”), opening MyPEKEMA GB PEKEMA (say “open mypekema”), opening CUBIC Sistem Maklumat Kastam (say “open cubic”), opening FOREX Kadar Tukaran Wang Asing (say “open forex”), timers and reminders, session notes, day counts to a date (try: days until New Year), a coin flip or dice roll, Microsoft Neural voices (say “neural voice” or “device voice” to switch engines), interface themes (say “theme crimson”, “theme emerald” or “change theme” to cycle), sci-fi background music (say “main muzik” or “stop muzik”), the simulated KLIA cargo-route animation on the round console (say “cargo flights”, or “live flights” for real ADS-B aircraft around KLIA), the MPOB palm-oil BTS reference price (say “harga sawit”), live USD/SGD/CNY currency rates against the ringgit (say “kadar mata wang”), and the occasional joke. Type or say a command to begin.");
         return;
       }
       // --- chance: coin, dice, random number ---
@@ -3585,7 +3750,7 @@
       $("fsBtn").textContent = document.fullscreenElement ? "EXIT FULLSCREEN" : "FULLSCREEN";
     });
 
-    var CHIPS = ["System status", "What's the weather?", "Berita Kastam", "Berita Kastam KLIA", "Buka RISIKO", "Buka MyPEKEMA", "Buka CUBIC", "Buka FOREX", "Flight kargo", "Main muzik", "Morning briefing", "Waktu solat hari ini", "Convert 10 km to miles", "Flip a coin", "Roll a dice", "What time is it?", "Kira 128 × 46", "Set a timer for 1 minute", "Open YouTube", "Tell me a joke", "Cuaca hari ini", "Apa khabar JARVIS", "Pukul berapa sekarang", "Cerita lawak", "Tukar 5 kg ke batu", "Ingatkan saya minum air dalam 10 minit", "Tema crimson", "Tukar tema"];
+    var CHIPS = ["System status", "What's the weather?", "Berita Kastam", "Berita Kastam KLIA", "Buka RISIKO", "Buka MyPEKEMA", "Buka CUBIC", "Buka FOREX", "Flight kargo", "Radar live", "Harga sawit", "Kadar mata wang", "Main muzik", "Morning briefing", "Waktu solat hari ini", "Convert 10 km to miles", "Flip a coin", "Roll a dice", "What time is it?", "Kira 128 × 46", "Set a timer for 1 minute", "Open YouTube", "Tell me a joke", "Cuaca hari ini", "Apa khabar JARVIS", "Pukul berapa sekarang", "Cerita lawak", "Tukar 5 kg ke batu", "Ingatkan saya minum air dalam 10 minit", "Tema crimson", "Tukar tema"];
     CHIPS.forEach(function (c) {
       var b = document.createElement("button"); b.className = "chip"; b.textContent = c;
       b.addEventListener("click", function () { handleCommand(c); });
@@ -3830,6 +3995,437 @@
         startClapListening();
       }
     } catch (e) { /* storage unavailable — clap activation stays off until toggled */ }
+
+
+    /* ============================== PWA install + service worker ==============================
+       Install button appears only when the browser offers installation
+       (beforeinstallprompt). The service worker (sw.js) and manifest live
+       beside this page on the hosting deployment; where they are absent
+       (e.g. the Muse space) registration is skipped silently after a HEAD
+       check, so the page never breaks. HTTPS only, relative paths. */
+    var deferredInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      var b = $("installBtn"); if (b) b.hidden = false;
+    });
+    window.addEventListener("appinstalled", function () {
+      deferredInstallPrompt = null;
+      var b = $("installBtn"); if (b) b.hidden = true;
+      sysLog("JARVIS installed as an app on this device.");
+    });
+    (function wireInstall() {
+      var b = $("installBtn"); if (!b) return;
+      b.addEventListener("click", function () {
+        if (!deferredInstallPrompt) { b.hidden = true; return; }
+        var p = deferredInstallPrompt; deferredInstallPrompt = null;
+        try {
+          var showInstallPrompt = p.prompt.bind(p); /* BeforeInstallPromptEvent, not a dialog */
+          showInstallPrompt();
+          if (p.userChoice && p.userChoice.then) p.userChoice.then(function (choice) {
+            sysLog("Install prompt " + (choice && choice.outcome === "accepted" ? "accepted — JARVIS is being installed." : "dismissed."));
+            b.hidden = true;
+          }).catch(function () { b.hidden = true; });
+          else b.hidden = true;
+        } catch (e) { b.hidden = true; }
+      });
+    })();
+    (function registerServiceWorker() {
+      try {
+        if (window.location.protocol !== "https:" && window.location.hostname !== "localhost") return;
+        if (!("serviceWorker" in navigator)) return;
+        /* Only the deployments that ship sw.js beside this page attempt
+           registration — elsewhere (e.g. the Muse space, where the file is
+           absent) this stays silent instead of logging a failed fetch. */
+        var swHosts = ["kliacustoms.net", "www.kliacustoms.net", "jarvis-l502.onrender.com", "localhost", "127.0.0.1"];
+        if (swHosts.indexOf(window.location.hostname) < 0) return;
+        fetch("sw.js", { method: "HEAD", cache: "no-store" }).then(function (r) {
+          if (!r.ok) return null; /* no sw.js beside this page — skip quietly */
+          return navigator.serviceWorker.register("sw.js");
+        }).then(function (reg) {
+          if (reg) sysLog("Service worker registered — JARVIS can be installed and opens fullscreen as an app.");
+        }).catch(function () { /* absent or blocked — page works normally without it */ });
+      } catch (e) { /* never break the page for PWA hooks */ }
+    })();
+
+    /* ============================== sawit (MPOB BTS) + currency ==============================
+       Sawit: MPOB monthly BTS reference price (static, dated, labelled as a
+       monthly reference — not a daily price). Currency: live rates from the
+       Frankfurter API (ECB reference, CORS-enabled), refreshed every 30
+       minutes + manual refresh; on failure the last good rates stay shown. */
+    function sawitReport(bm) {
+      return bm
+        ? "Harga rujukan BTS MPOB, Dr: RM44.10 bagi setiap 1 peratus OER — data November 2026, diterbitkan 10 Disember 2026, turun daripada RM47.11 pada Oktober. Anggaran harga setan: OER 19 peratus RM837.90, OER 20 peratus RM882.00, OER 21 peratus RM926.10. Ini rujukan bulanan MPOB, bukan harga harian. Semakan seterusnya sekitar 11 Januari 2027."
+        : "The MPOB BTS reference price, Dr: RM44.10 per 1 percent OER — November 2026 data, published 10 December 2026, down from RM47.11 in October. Estimated price per tonne: RM837.90 at 19 percent OER, RM882.00 at 20 percent, RM926.10 at 21 percent. This is the monthly MPOB reference, not a daily price. Next check around 11 January 2027.";
+    }
+    var fxRates = null, fxDate = "", fxUpdatedAt = 0, fxInFlight = false, fxFailed = false;
+    function fmtFx(n) { return (Math.round(n * 10000) / 10000).toFixed(4); }
+    function renderFx() {
+      if (!fxRates) return;
+      $("fxUsd").textContent = fmtFx(fxRates.usdMyr);
+      $("fxSgd").textContent = fmtFx(fxRates.sgdMyr);
+      $("fxCny").textContent = fmtFx(fxRates.cnyMyr);
+      $("fxStatus").innerHTML = "KADAR RUJUKAN <b>" + esc(fxDate) + "</b> · DIKEMAS KINI <b>" + esc(klClock(fxUpdatedAt, true)) + "</b> · FRANKFURTER (ECB) · AUTO-REFRESH 30 MINIT" +
+        (fxFailed ? "<br />REFRESH TERAKHIR GAGAL — KADAR TERAKHIR DIKEKALKAN, CUBA LAGI AUTOMATIK." : "") +
+        "<br />Sebut <b>“kadar mata wang”</b> untuk dengar kadar semasa.";
+    }
+    function loadFxRates(manual) {
+      if (fxInFlight) return;
+      fxInFlight = true;
+      var btn = $("fxRefreshBtn"); if (btn) btn.disabled = true;
+      var ctrl = ("AbortController" in window) ? new AbortController() : null;
+      var to = ctrl ? setTimeout(function () { ctrl.abort(); }, 12000) : null;
+      fetch("https://api.frankfurter.dev/v1/latest?base=USD&symbols=MYR,SGD,CNY", { cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
+        .then(function (r) { if (!r.ok) throw new Error("fx " + r.status); return r.json(); })
+        .then(function (j) {
+          var rates = j && j.rates;
+          if (!rates || !(rates.MYR > 0) || !(rates.SGD > 0) || !(rates.CNY > 0)) throw new Error("fx shape");
+          fxRates = { usdMyr: rates.MYR, sgdMyr: rates.MYR / rates.SGD, cnyMyr: rates.MYR / rates.CNY };
+          fxDate = String(j.date || "");
+          fxUpdatedAt = Date.now();
+          fxFailed = false;
+          renderFx();
+          if (manual) sysLog("Currency rates refreshed — USD/MYR " + fmtFx(fxRates.usdMyr) + ", SGD/MYR " + fmtFx(fxRates.sgdMyr) + ", CNY/MYR " + fmtFx(fxRates.cnyMyr) + " (Frankfurter, " + fxDate + ").");
+        })
+        .catch(function () {
+          fxFailed = true;
+          if (fxRates) renderFx(); /* keep last good rates */
+          else $("fxStatus").innerHTML = "KADAR LANGSUNG TIDAK DAPAT DICAPAI BUAT MASA INI — CUBA LAGI AUTOMATIK DALAM 30 MINIT, ATAU TEKAN <b>REFRESH</b>.<br />Sebut <b>“kadar mata wang”</b> untuk cuba semula.";
+          if (manual) sysLog("Currency refresh failed — " + (fxRates ? "keeping the last good rates." : "no rates yet, will retry automatically."));
+        })
+        .then(function () {
+          if (to) clearTimeout(to);
+          fxInFlight = false;
+          var b2 = $("fxRefreshBtn"); if (b2) b2.disabled = false;
+        });
+    }
+    function fxReport(bm) {
+      if (!fxRates) return null;
+      return bm
+        ? "Kadar mata wang semasa, Dr: 1 dolar Amerika bersamaan RM" + fmtFx(fxRates.usdMyr) + ", 1 dolar Singapura RM" + fmtFx(fxRates.sgdMyr) + ", dan 1 yuan China RM" + fmtFx(fxRates.cnyMyr) + ". Kadar rujukan " + fxDate + " daripada Frankfurter, dikemas kini setiap 30 minit."
+        : "Current currency rates, Dr: 1 US dollar is RM" + fmtFx(fxRates.usdMyr) + ", 1 Singapore dollar RM" + fmtFx(fxRates.sgdMyr) + ", and 1 Chinese yuan RM" + fmtFx(fxRates.cnyMyr) + ". Reference rates dated " + fxDate + " from Frankfurter, refreshed every 30 minutes.";
+    }
+    (function initFx() {
+      var btn = $("fxRefreshBtn");
+      if (btn) btn.addEventListener("click", function () { loadFxRates(true); });
+      loadFxRates(false);
+      setInterval(function () { if (!document.hidden) loadFxRates(false); }, 30 * 60 * 1000);
+    })();
+
+    /* ============================== live flights (ADS-B around KLIA) ==============================
+       LIVE mode polls https://kliacustoms.net/jarvis/flights.php every 60s —
+       a same-host proxy for adsb.lol point data (adsb.lol itself sends no
+       CORS headers, so it is never fetched directly). Real aircraft within
+       ~60nm of KLIA (2.7456, 101.7099) are plotted by bearing/distance.
+       On any fetch failure the simulation keeps drawing and the caption
+       says so. Polling pauses while the tab is hidden or mode is SIMULASI. */
+    var FLIGHTS_URL = "https://kliacustoms.net/jarvis/flights.php";
+    var KLIA_LAT = 2.7456, KLIA_LON = 101.7099, LIVE_RANGE_NM = 60;
+    var liveInFlight = false, liveFailStreak = 0, liveLastFetchAt = 0;
+    function setRadarCaption(html, isHtml) {
+      var el = $("radarCaption"); if (!el) return;
+      if (isHtml) el.innerHTML = html; else el.textContent = html;
+    }
+    function simCaption() {
+      setRadarCaption("KARGO → KLIA · SIMULASI LALUAN <span>· 16 DESTINASI · BUKAN DATA LANGSUNG</span>", true);
+    }
+    function setRadarMode(mode) {
+      state.radarMode = mode === "live" ? "live" : "sim";
+      var sb = $("radarSimBtn"), lb = $("radarLiveBtn");
+      if (sb) sb.setAttribute("aria-pressed", String(state.radarMode === "sim"));
+      if (lb) lb.setAttribute("aria-pressed", String(state.radarMode === "live"));
+      if (state.radarMode === "sim") {
+        simCaption();
+        sysLog("Radar mode: SIMULASI — simulated cargo routes into KLIA.");
+      } else {
+        if (liveHasData) {
+          setRadarCaption("DATA LANGSUNG ADS-B · adsb.lol · " + liveFlights.length + " pesawat · kemas kini " + nowTime());
+        } else {
+          setRadarCaption("MENGHUBUNGI DATA LANGSUNG ADS-B · SIMULASI DIPAPARKAN SEMENTARA…");
+        }
+        sysLog("Radar mode: LIVE — fetching real ADS-B aircraft within 60nm of KLIA every 60s.");
+        fetchLiveFlights();
+      }
+    }
+    function distBearingNm(lat1, lon1, lat2, lon2) {
+      var R = 3440.065, toRad = Math.PI / 180;
+      var dLat = (lat2 - lat1) * toRad, dLon = (lon2 - lon1) * toRad;
+      var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat1 * toRad) * Math.cos(lat2 * toRad) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      var dist = 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+      var y = Math.sin(dLon) * Math.cos(lat2 * toRad);
+      var x = Math.cos(lat1 * toRad) * Math.sin(lat2 * toRad) -
+        Math.sin(lat1 * toRad) * Math.cos(lat2 * toRad) * Math.cos(dLon);
+      var bearing = (Math.atan2(y, x) / toRad + 360) % 360;
+      return { distNm: dist, bearing: bearing };
+    }
+    function parseLiveFlights(j) {
+      var list = Array.isArray(j) ? j : (j && (j.ac || j.aircraft || j.flights)) || [];
+      var out = [];
+      list.forEach(function (ac) {
+        if (!ac) return;
+        var lat = Number(ac.lat != null ? ac.lat : ac.latitude);
+        var lon = Number(ac.lon != null ? ac.lon : (ac.lng != null ? ac.lng : ac.longitude));
+        if (!isFinite(lat) || !isFinite(lon)) return;
+        var db = distBearingNm(KLIA_LAT, KLIA_LON, lat, lon);
+        if (db.distNm > LIVE_RANGE_NM + 0.5) return;
+        var callsign = String(ac.flight || ac.callsign || ac.call || ac.hex || "").trim().toUpperCase();
+        var track = Number(ac.track != null ? ac.track : (ac.heading != null ? ac.heading : ac.hdg));
+        out.push({
+          callsign: callsign,
+          bearing: db.bearing,
+          distNm: db.distNm,
+          track: isFinite(track) ? track : db.bearing,
+          ground: ac.alt_baro === "ground" || ac.ground === true
+        });
+      });
+      out.sort(function (a, b) { return a.distNm - b.distNm; });
+      return out;
+    }
+    function fetchLiveFlights() {
+      if (state.radarMode !== "live" || liveInFlight || document.hidden) return;
+      liveInFlight = true;
+      liveLastFetchAt = Date.now();
+      var ctrl = ("AbortController" in window) ? new AbortController() : null;
+      var to = ctrl ? setTimeout(function () { ctrl.abort(); }, 15000) : null;
+      fetch(FLIGHTS_URL, { cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
+        .then(function (r) { if (!r.ok) throw new Error("flights " + r.status); return r.json(); })
+        .then(function (j) {
+          liveFlights = parseLiveFlights(j);
+          liveHasData = true;
+          liveFlightsAt = Date.now();
+          if (liveFailStreak > 0) sysLog("Live ADS-B feed recovered — " + liveFlights.length + " aircraft within 60nm of KLIA.");
+          liveFailStreak = 0;
+          if (state.radarMode === "live") {
+            setRadarCaption("DATA LANGSUNG ADS-B · adsb.lol · " + liveFlights.length + " pesawat · kemas kini " + nowTime());
+          }
+        })
+        .catch(function (err) {
+          liveHasData = false; /* honest fallback: simulation keeps drawing */
+          liveFailStreak++;
+          if (state.radarMode === "live") {
+            setRadarCaption("DATA LANGSUNG TIDAK DAPAT DICAPAI · SIMULASI LALUAN DIPAPARKAN · CUBA LAGI 60s");
+          }
+          if (liveFailStreak === 1) sysLog("Live ADS-B feed unreachable (" + (err && err.message ? err.message : "network error") + ") — simulated cargo routes stay on screen; retrying every 60s while LIVE mode is on.");
+        })
+        .then(function () {
+          if (to) clearTimeout(to);
+          liveInFlight = false;
+        });
+    }
+    (function initRadarMode() {
+      var sb = $("radarSimBtn"), lb = $("radarLiveBtn");
+      if (sb) sb.addEventListener("click", function () { if (state.radarMode !== "sim") setRadarMode("sim"); });
+      if (lb) lb.addEventListener("click", function () {
+        if (state.radarMode !== "live") setRadarMode("live");
+        else fetchLiveFlights(); /* pressing LIVE again refreshes now */
+      });
+      setInterval(function () {
+        if (state.radarMode === "live" && !document.hidden) fetchLiveFlights();
+      }, 60000);
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden && state.radarMode === "live" && Date.now() - liveLastFetchAt >= 60000) fetchLiveFlights();
+      });
+    })();
+
+    /* ============================== wake word ("JARVIS") ==============================
+       Continuous browser speech recognition (webkitSpeechRecognition in
+       Chrome/Edge) listening for "JARVIS". On detection: core flash, spoken
+       acknowledgement, then the existing voice-command flow captures the
+       next command (or a command spoken in the same breath after "JARVIS"
+       runs straight away). Recognition pauses while JARVIS speaks or takes
+       a command — so JARVIS never triggers itself — and auto-restarts on
+       end while ON. Default OFF; the preference persists on this device.
+       Note: Chrome speech recognition may send audio to the browser
+       vendor's service (stated in the panel + privacy policy). Clap
+       activation is independent and unaffected. */
+    var wake = {
+      rec: null, running: false, starting: false, hold: false, holdAt: 0,
+      lang: "", restartTimer: null, cooldownUntil: 0, netErrors: 0, idleSince: 0
+    };
+    function saveWakePref() {
+      try { localStorage.setItem("jarvis.wakeOn", state.wakeOn ? "1" : "0"); } catch (e) { /* session-only */ }
+    }
+    function setWakeUI(mode, msg) {
+      var badge = $("wakeBadge"), status = $("wakeStatus"), btn = $("wakeToggle");
+      if (btn) btn.setAttribute("aria-pressed", String(!!state.wakeOn));
+      if (badge) {
+        badge.textContent = mode;
+        badge.className = "clap-badge" + (mode === "LISTENING FOR JARVIS" ? " on" : mode === "JARVIS!" ? " hit" : (mode === "MIC BLOCKED" || mode === "NOT SUPPORTED") ? " bad" : "");
+      }
+      if (status && msg) status.textContent = msg;
+    }
+    function wakeListeningMsg() {
+      return "LISTENING FOR “JARVIS” — say my name, then your command. · Mendengar perkataan “JARVIS” — sebut nama saya, kemudian arahan Dr.";
+    }
+    function scheduleWakeStart(delay) {
+      if (!state.wakeOn) return;
+      if (wake.restartTimer) clearTimeout(wake.restartTimer);
+      wake.restartTimer = setTimeout(function () {
+        wake.restartTimer = null;
+        startWakeRec();
+      }, delay || 600);
+    }
+    function stopWakeRec() {
+      if (wake.rec) { try { wake.rec.stop(); } catch (e) {} }
+    }
+    function startWakeRec() {
+      if (!state.wakeOn || wake.running || wake.starting || wake.hold) return;
+      if (state.mode !== "idle" || listening) return; /* watchdog retries when free */
+      if (!Recog) {
+        state.wakeOn = false; saveWakePref();
+        setWakeUI("NOT SUPPORTED", "Wake word is not supported in this browser — speech recognition is unavailable here (try Chrome or Edge). The voice button and clap activation still work. · Wake word tidak disokong dalam pelayar ini — cuba Chrome atau Edge.");
+        sysLog("Wake word unavailable — speech recognition not supported in this browser. Toggle kept OFF.");
+        return;
+      }
+      try {
+        var rec = new Recog();
+        wake.rec = rec;
+        wake.lang = state.lang;
+        rec.lang = state.lang;
+        rec.continuous = true;
+        rec.interimResults = true;
+        rec.maxAlternatives = 3;
+        wake.starting = true;
+        rec.onstart = function () {
+          wake.starting = false; wake.running = true;
+          if (state.wakeOn && !wake.hold) setWakeUI("LISTENING FOR JARVIS", wakeListeningMsg());
+        };
+        rec.onresult = function (ev) {
+          if (!state.wakeOn || wake.hold) return;
+          if (Date.now() < wake.cooldownUntil) return;
+          if (state.mode !== "idle" || listening) return;
+          for (var ri = ev.resultIndex; ri < ev.results.length; ri++) {
+            var res = ev.results[ri];
+            if (!res.isFinal) continue;
+            for (var ai = 0; ai < res.length; ai++) {
+              var txt = String(res[ai].transcript || "").toLowerCase();
+              var m = txt.match(/\b(jarvis|jarves|jarfis|jar vis)\b[\s,.:;!?-]*(.*)$/);
+              if (m) { onWakeWord((m[2] || "").trim()); return; }
+            }
+          }
+        };
+        rec.onerror = function (ev) {
+          wake.starting = false;
+          if (ev.error === "not-allowed" || ev.error === "service-not-allowed" || ev.error === "audio-capture") {
+            state.wakeOn = false; wake.hold = false; saveWakePref();
+            setWakeUI("MIC BLOCKED", "Microphone permission was denied or no microphone is available — wake word stays OFF. Allow mic access in the browser, then toggle WAKE WORD on again. · Kebenaran mikrofon ditolak — benarkan akses mikrofon, kemudian hidupkan semula.");
+            sysLog("Wake word could not start — microphone blocked (" + ev.error + "). Toggle kept OFF.");
+          } else if (ev.error === "network") {
+            wake.netErrors++;
+            if (state.wakeOn) setWakeUI("RETRYING", "Speech recognition network hiccup — retrying automatically. · Gangguan rangkaian pengecaman suara — mencuba semula automatik.");
+          }
+          /* no-speech / aborted: onend auto-restarts while ON */
+        };
+        rec.onend = function () {
+          wake.running = false; wake.starting = false;
+          if (wake.rec === rec) wake.rec = null;
+          if (state.wakeOn && !wake.hold && state.mode === "idle" && !listening) {
+            scheduleWakeStart(wake.netErrors > 0 ? 4000 : 600);
+            wake.netErrors = 0;
+          }
+        };
+        rec.start();
+      } catch (e) {
+        wake.starting = false;
+        scheduleWakeStart(3000);
+      }
+    }
+    function flashCore() {
+      var wrap = document.querySelector(".core-wrap");
+      if (wrap && !reducedMotion) {
+        wrap.classList.remove("flash");
+        void wrap.offsetWidth;
+        wrap.classList.add("flash");
+        setTimeout(function () { wrap.classList.remove("flash"); }, 750);
+      }
+    }
+    function onWakeWord(remainder) {
+      wake.cooldownUntil = Date.now() + 4000;
+      wake.hold = true; wake.holdAt = Date.now();
+      stopWakeRec();
+      flashCore();
+      setWakeUI("JARVIS!", "WAKE WORD DETECTED — JARVIS activated. · Perkataan “JARVIS” dikesan — saya aktif.");
+      sysLog("Wake word detected — JARVIS activated hands-free.");
+      if (remainder && remainder.length >= 3) {
+        /* command spoken in the same breath: "JARVIS, pukul berapa" */
+        setTimeout(function () { handleCommand(remainder); }, 250);
+        return;
+      }
+      var isBm = state.lang === "ms-MY";
+      var nm = addressName(isBm);
+      say(isBm ? ("Ya, " + nm + "? Saya mendengar.") : ("Yes, " + nm + "? I'm listening."), true);
+      var startedAt = Date.now();
+      var iv = setInterval(function () {
+        var waited = Date.now() - startedAt;
+        if (!state.wakeOn) { clearInterval(iv); return; }
+        if ((state.mode === "idle" && waited > 900) || waited > 25000) {
+          clearInterval(iv);
+          if (!listening) startListening();
+        }
+      }, 300);
+    }
+    function setWakeOn(on, quiet) {
+      if (on) {
+        if (!Recog) {
+          state.wakeOn = false; saveWakePref();
+          setWakeUI("NOT SUPPORTED", "Wake word is not supported in this browser — speech recognition is unavailable here (try Chrome or Edge). The voice button and clap activation still work. · Wake word tidak disokong dalam pelayar ini — cuba Chrome atau Edge.");
+          if (!quiet) sysLog("Wake word unavailable — speech recognition not supported in this browser. Toggle kept OFF.");
+          return;
+        }
+        state.wakeOn = true; wake.hold = false; saveWakePref();
+        setWakeUI("…", "Starting wake-word listening — microphone permission may be requested. · Memulakan pendengaran wake word — kebenaran mikrofon mungkin diminta.");
+        if (!quiet) sysLog("Wake word ON — listening continuously for “JARVIS” (" + state.lang + "). Chrome speech recognition may send audio to the browser vendor's service.");
+        scheduleWakeStart(150);
+      } else {
+        state.wakeOn = false; wake.hold = false; saveWakePref();
+        if (wake.restartTimer) { clearTimeout(wake.restartTimer); wake.restartTimer = null; }
+        stopWakeRec();
+        setWakeUI("OFF", "Off — turn ON, then just say “JARVIS” to wake me hands-free. · Hidupkan, kemudian sebut “JARVIS” sahaja untuk aktifkan saya tanpa sentuh skrin.");
+        if (!quiet) sysLog("Wake word OFF — continuous listening stopped, microphone released.");
+      }
+    }
+    /* Pause while JARVIS speaks / thinks / takes a command; resume when idle.
+       wake.hold covers the ack + command-capture sequence end to end. */
+    window.jarvisWakeMode = function (m) {
+      if (!state.wakeOn) return;
+      if (m !== "idle") { stopWakeRec(); }
+      else if (!wake.hold) scheduleWakeStart(700);
+    };
+    window.jarvisWakePause = function () {
+      if (!state.wakeOn) return;
+      wake.hold = true; wake.holdAt = Date.now();
+      stopWakeRec();
+    };
+    (function initWake() {
+      var btn = $("wakeToggle");
+      if (btn) btn.addEventListener("click", function () { setWakeOn(!state.wakeOn, false); });
+      /* Watchdog: release the hold once the command flow is fully idle,
+         restart recognition if it dropped, follow language changes. */
+      setInterval(function () {
+        if (!state.wakeOn) return;
+        if (wake.hold) {
+          /* require sustained idle so a brief idle gap between "thinking"
+             and JARVIS starting to speak never reopens the wake listener */
+          if (!listening && state.mode === "idle") { if (!wake.idleSince) wake.idleSince = Date.now(); }
+          else wake.idleSince = 0;
+          if (!listening && state.mode === "idle" && Date.now() - wake.holdAt > 1500 && wake.idleSince && Date.now() - wake.idleSince > 1200) {
+            wake.hold = false; wake.idleSince = 0;
+            setWakeUI("LISTENING FOR JARVIS", wakeListeningMsg());
+            scheduleWakeStart(500);
+          }
+          return;
+        }
+        if (wake.running && wake.lang !== state.lang) { stopWakeRec(); return; }
+        if (!wake.running && !wake.starting && state.mode === "idle" && !listening) scheduleWakeStart(400);
+      }, 900);
+      try {
+        if (localStorage.getItem("jarvis.wakeOn") === "1") {
+          sysLog("Wake word was ON — resuming continuous “JARVIS” listening.");
+          setWakeOn(true, true);
+        }
+      } catch (e) { /* storage unavailable — wake word stays off until toggled */ }
+    })();
 
     /* ============================== greeting ============================== */
     (function greet() {
