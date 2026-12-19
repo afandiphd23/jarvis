@@ -209,6 +209,11 @@
         font-family: var(--mono); font-size: 0.74rem; color: var(--text-dim); letter-spacing: 0.08em; text-align: center;
       }
       .core-readout b { display: block; color: var(--bright); font-size: 1rem; letter-spacing: 0.06em; margin-top: 2px; }
+      .core-caption {
+        text-align: center; margin-top: 4px; font-family: var(--mono); font-size: 0.68rem;
+        letter-spacing: 0.18em; color: var(--cyan); text-transform: uppercase; line-height: 1.7;
+      }
+      .core-caption span { color: var(--text-dim); letter-spacing: 0.12em; }
 
       /* command deck */
       .cmd-row { display: flex; gap: 10px; align-items: stretch; }
@@ -758,11 +763,12 @@
 
         <!-- CENTER -->
         <div class="center">
-          <section class="panel core-panel" aria-label="JARVIS core">
+          <section class="panel core-panel" aria-label="JARVIS core — animasi simulasi laluan kargo ke KLIA">
             <div class="core-wrap">
-              <canvas id="coreCanvas" width="860" height="860"></canvas>
+              <canvas id="coreCanvas" width="860" height="860" role="img" aria-label="Console radar bulat JARVIS: simulasi pesawat kargo dari 16 destinasi bergerak masuk ke hub KLIA di tengah core"></canvas>
               <div class="core-state" id="coreState">STANDBY</div>
             </div>
+            <div class="core-caption">KARGO → KLIA · SIMULASI LALUAN <span>· 16 DESTINASI · BUKAN DATA LANGSUNG</span></div>
             <div class="core-readout">
               <span>CORE TEMP<b id="rTemp">36.5°C</b></span>
               <span>OUTPUT<b id="rOut">2.4 GJ/s</b></span>
@@ -1242,9 +1248,147 @@
       if (state.party) return "hsla(" + ((state.hue + performance.now() / 22) % 360) + ", 100%, 65%, " + a + ")";
       return "rgba(" + state.themeRgb + ", " + a + ")";
     }
+
+    /* ==================== cargo flights into KLIA (simulated routes) ====================
+       Radar-style overlay on the round core console: KLIA hub at the centre,
+       destination nodes around the perimeter at roughly geographic bearings,
+       curved arc routes inbound with animated plane markers, contrail glow and
+       an arrival pulse at KLIA on landing. This is a route SIMULATION only —
+       no live flight data, flight numbers or times. Colours follow the HUD
+       theme via accentColor(); the shared rAF loop pauses when the tab is
+       hidden and cargoTime only advances by capped frame deltas, so planes
+       never jump on return. Reduced motion: static arcs and parked planes. */
+    var CARGO_DESTS = [
+      { code: "SIN", city: "Singapore", bearing: 152, r: 0.80, dur: 9000,  phase: 0.05 },
+      { code: "CGK", city: "Jakarta",   bearing: 132, r: 0.84, dur: 10000, phase: 0.38 },
+      { code: "BKK", city: "Bangkok",   bearing: 342, r: 0.82, dur: 9500,  phase: 0.62 },
+      { code: "HKG", city: "Hong Kong", bearing: 70,  r: 0.84, dur: 11000, phase: 0.18 },
+      { code: "PVG", city: "Shanghai",  bearing: 34,  r: 0.88, dur: 12500, phase: 0.48 },
+      { code: "NRT", city: "Tokyo",     bearing: 22,  r: 0.92, dur: 14000, phase: 0.78 },
+      { code: "CAN", city: "Guangzhou", bearing: 46,  r: 0.84, dur: 10500, phase: 0.88 },
+      { code: "SZX", city: "Shenzhen",  bearing: 58,  r: 0.82, dur: 10000, phase: 0.30 },
+      { code: "TPE", city: "Taipei",    bearing: 82,  r: 0.86, dur: 11500, phase: 0.55 },
+      { code: "DXB", city: "Dubai",     bearing: 282, r: 0.90, dur: 13500, phase: 0.10 },
+      { code: "DOH", city: "Doha",      bearing: 294, r: 0.88, dur: 13000, phase: 0.42 },
+      { code: "AMS", city: "Amsterdam", bearing: 322, r: 0.92, dur: 15000, phase: 0.70 },
+      { code: "ANC", city: "Anchorage", bearing: 8,   r: 0.92, dur: 15500, phase: 0.25 },
+      { code: "SYD", city: "Sydney",    bearing: 114, r: 0.92, dur: 14500, phase: 0.82 },
+      { code: "MAA", city: "Chennai",   bearing: 262, r: 0.86, dur: 10500, phase: 0.66 },
+      { code: "DEL", city: "Delhi",     bearing: 306, r: 0.86, dur: 12000, phase: 0.92 }
+    ];
+    var cargoTime = 0, cargoLastT = null, cargoPulses = [];
+    function cargoGeom(d, C) {
+      var a = (d.bearing - 90) * Math.PI / 180;
+      var nx = Math.cos(a) * C * d.r, ny = Math.sin(a) * C * d.r;          // destination node
+      var ex = Math.cos(a) * C * 0.335, ey = Math.sin(a) * C * 0.335;      // core edge (arrival)
+      var bend = C * (0.10 + d.r * 0.09);                                    // consistent swirl
+      var qx = (nx + ex) / 2 - Math.sin(a) * bend, qy = (ny + ey) / 2 + Math.cos(a) * bend;
+      return { a: a, nx: nx, ny: ny, ex: ex, ey: ey, qx: qx, qy: qy };
+    }
+    function cargoPoint(g, p) {
+      var u = 1 - p;
+      return {
+        x: u * u * g.nx + 2 * u * p * g.qx + p * p * g.ex,
+        y: u * u * g.ny + 2 * u * p * g.qy + p * p * g.ey,
+        dx: 2 * u * (g.qx - g.nx) + 2 * p * (g.ex - g.qx),
+        dy: 2 * u * (g.qy - g.ny) + 2 * p * (g.ey - g.qy)
+      };
+    }
+    function drawCargoRoutes(C) {
+      // faint radar sweep
+      var sweep = reducedMotion ? -0.7 : (cargoTime / 11000) * Math.PI * 2 - Math.PI / 2;
+      cx.fillStyle = accentColor(0.045);
+      cx.beginPath(); cx.moveTo(0, 0); cx.arc(0, 0, C * 0.93, sweep - 0.55, sweep); cx.closePath(); cx.fill();
+      cx.strokeStyle = accentColor(0.16); cx.lineWidth = 2;
+      cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(Math.cos(sweep) * C * 0.93, Math.sin(sweep) * C * 0.93); cx.stroke();
+
+      CARGO_DESTS.forEach(function (d) {
+        var g = cargoGeom(d, C);
+        // curved inbound arc route
+        cx.strokeStyle = accentColor(0.20); cx.lineWidth = 2; cx.setLineDash([7, 9]);
+        cx.beginPath(); cx.moveTo(g.nx, g.ny); cx.quadraticCurveTo(g.qx, g.qy, g.ex, g.ey); cx.stroke();
+        cx.setLineDash([]);
+        // destination node
+        var nodePulse = reducedMotion ? 0 : Math.sin(cargoTime / 620 + d.bearing) * 1.6;
+        cx.strokeStyle = accentColor(0.85); cx.lineWidth = 2.5;
+        cx.beginPath(); cx.arc(g.nx, g.ny, 8 + nodePulse, 0, Math.PI * 2); cx.stroke();
+        cx.fillStyle = "#eafcff";
+        cx.beginPath(); cx.arc(g.nx, g.ny, 3.6, 0, Math.PI * 2); cx.fill();
+
+        // plane travelling inbound (fades in at origin, out on arrival)
+        var p = reducedMotion ? d.phase : ((cargoTime / d.dur) + d.phase) % 1;
+        if (!reducedMotion && d._lastP !== undefined && p < d._lastP) {
+          cargoPulses.push(cargoTime);               // landed at KLIA
+          if (cargoPulses.length > 6) cargoPulses.shift();
+        }
+        d._lastP = p;
+        var pe = p * p * (3 - 2 * p);                // smoothstep: gentle departure + landing
+        var fade = Math.min(1, Math.min(p, 1 - p) * 7);
+        if (fade <= 0.02) return;
+        // contrail glow behind the plane
+        cx.save();
+        cx.strokeStyle = accentColor(0.38 * fade); cx.lineWidth = 3.5; cx.lineCap = "round";
+        cx.shadowColor = accentColor(0.8); cx.shadowBlur = 9;
+        cx.beginPath();
+        for (var sIdx = 0; sIdx <= 8; sIdx++) {
+          var tp = Math.max(0, pe - 0.16 + (0.16 * sIdx / 8));
+          var tpt = cargoPoint(g, tp);
+          if (sIdx === 0) cx.moveTo(tpt.x, tpt.y); else cx.lineTo(tpt.x, tpt.y);
+        }
+        cx.stroke(); cx.restore();
+        // plane marker rotated along the path
+        var pt = cargoPoint(g, pe);
+        cx.save(); cx.translate(pt.x, pt.y); cx.rotate(Math.atan2(pt.dy, pt.dx));
+        cx.globalAlpha = fade;
+        cx.shadowColor = accentColor(0.95); cx.shadowBlur = 12;
+        cx.fillStyle = "#eafcff"; cx.strokeStyle = accentColor(0.95); cx.lineWidth = 1.6; cx.lineJoin = "round";
+        cx.beginPath();
+        cx.moveTo(13, 0); cx.lineTo(2, -3.2); cx.lineTo(-4, -11); cx.lineTo(-7.5, -11);
+        cx.lineTo(-6, -2.6); cx.lineTo(-11, -5.5); cx.lineTo(-12.5, -2); cx.lineTo(-9.5, 0);
+        cx.lineTo(-12.5, 2); cx.lineTo(-11, 5.5); cx.lineTo(-6, 2.6); cx.lineTo(-7.5, 11);
+        cx.lineTo(-4, 11); cx.lineTo(2, 3.2); cx.closePath();
+        cx.fill(); cx.stroke();
+        cx.restore();
+      });
+    }
+    function drawCargoOverlay(C, coreR) {
+      // arrival pulse rings expanding from the KLIA hub
+      if (!reducedMotion) {
+        cargoPulses = cargoPulses.filter(function (start) { return cargoTime - start < 1500; });
+        cargoPulses.forEach(function (start) {
+          var k = (cargoTime - start) / 1500;
+          cx.strokeStyle = accentColor(0.75 * (1 - k)); cx.lineWidth = 3.5 - k * 2;
+          cx.beginPath(); cx.arc(0, 0, coreR * (0.62 + k * 1.15), 0, Math.PI * 2); cx.stroke();
+        });
+      }
+      // destination code labels just outside each node
+      cx.font = "600 18px 'Share Tech Mono', monospace";
+      cx.textAlign = "center"; cx.textBaseline = "middle";
+      CARGO_DESTS.forEach(function (d) {
+        var g = cargoGeom(d, C);
+        var lx = Math.cos(g.a) * C * (d.r + 0.062), ly = Math.sin(g.a) * C * (d.r + 0.062);
+        lx = Math.max(-C + 38, Math.min(C - 38, lx));
+        ly = Math.max(-C + 20, Math.min(C - 20, ly));
+        cx.save();
+        cx.shadowColor = "rgba(0,0,0,0.85)"; cx.shadowBlur = 5;
+        cx.fillStyle = accentColor(0.95);
+        cx.fillText(d.code, lx, ly);
+        cx.restore();
+      });
+      // KLIA hub label at the centre, under the arc-reactor triangle
+      cx.save();
+      cx.font = "700 21px Orbitron, sans-serif";
+      cx.shadowColor = accentColor(0.95); cx.shadowBlur = 10;
+      cx.fillStyle = "#ffffff";
+      cx.fillText("KLIA · KUL", 0, coreR * 0.78);
+      cx.restore();
+    }
     function drawCore(t) {
       var W = cv.width, C = W / 2;
       cx.clearRect(0, 0, W, W);
+      // cargo clock: capped deltas only, so hidden-tab pauses never jump planes
+      if (cargoLastT !== null && !reducedMotion) cargoTime += Math.min(50, Math.max(0, t - cargoLastT));
+      cargoLastT = t;
       rot += reducedMotion ? 0 : 0.0035;
       pulse += 0.045;
       var target = state.mode === "listening" ? 0.85 : state.mode === "speaking" ? state.speakAmp : state.mode === "thinking" ? 0.45 : 0.14 + Math.sin(pulse) * 0.05;
@@ -1293,6 +1437,8 @@
         cx.fillStyle = accentColor(0.75);
         cx.beginPath(); cx.arc(px, py, p.sz, 0, Math.PI * 2); cx.fill();
       });
+      // cargo flight routes into KLIA (under the core glow, over the rings)
+      drawCargoRoutes(C);
       // inner glow core
       var coreR = C * (0.30 + amp * 0.045);
       var g = cx.createRadialGradient(0, 0, 0, 0, 0, coreR * 1.9);
@@ -1306,6 +1452,8 @@
       cx.strokeStyle = accentColor(0.9); cx.lineWidth = 4; cx.lineJoin = "round";
       var tr = coreR * 0.34;
       cx.beginPath(); cx.moveTo(0, -tr); cx.lineTo(tr * 0.9, tr * 0.68); cx.lineTo(-tr * 0.9, tr * 0.68); cx.closePath(); cx.stroke();
+      // cargo labels, KLIA hub label + arrival pulses (over the glow)
+      drawCargoOverlay(C, coreR);
       cx.restore();
       requestAnimationFrame(drawCore);
     }
@@ -3170,6 +3318,14 @@
         catch (e) { respond(bm ? "Maaf, Dr, ungkapan itu tidak dapat saya kira." : "Apologies, Dr — I could not parse that expression."); }
         return;
       }
+      // --- cargo flights into KLIA: "flight kargo" / "cargo flights" (simulated routes on the core) ---
+      if (/\b(flight kargo|cargo flights?|penerbangan kargo|laluan kargo|kargo klia|klia cargo)\b/.test(q)) {
+        var cargoList = CARGO_DESTS.map(function (d) { return d.city + " (" + d.code + ")"; }).join(", ");
+        respond(bm
+          ? "Animasi laluan kargo ke KLIA pada console bulat, Dr — simulasi laluan, bukan data penerbangan langsung. Destinasi masuk ke hub KLIA KUL di tengah core: " + cargoList + "."
+          : "The cargo-route animation into KLIA on the round console, Dr — simulated routes, not live flight data. Inbound destinations to the KLIA KUL hub at the centre of the core: " + cargoList + ".");
+        return;
+      }
       // --- MyPEKEMA (GB PEKEMA): "buka mypekema" / "open mypekema" ---
       if (/\bmy\s?pekema\b/.test(q) && /\b(buka|open|launch|pergi)\b/.test(q)) {
         var mw = window.open(MYPEKEMA_URL, "_blank", "noopener");
@@ -3319,8 +3475,8 @@
       // --- help ---
       if (/\b(help|tolong|what can you do|boleh buat apa|command|arahan)\b/.test(q)) {
         respond(bm
-          ? "Saya boleh: bacakan berita Kastam Malaysia terkini termasuk berita Kastam KLIA (sebut “berita KLIA”), beri taklimat penuh (masa, cuaca dan berita utama), beritahu masa dan tarikh, cuaca semasa, waktu solat JAKIM dan solat berikutnya, status sistem dan bateri, kira matematik, tukar unit (cth. tukar 10 km ke batu), buka laman seperti YouTube atau Gmail, buka RISIKO Terminal Kargo KLIA (sebut “buka risiko”), buka MyPEKEMA GB PEKEMA (sebut “buka mypekema”), tetapkan pemasa dan peringatan, simpan nota sesi, kira hari ke sesuatu tarikh (cth. berapa hari lagi ke Tahun Baru), lambung syiling atau dadu, tukar enjin suara (sebut “suara neural” atau “suara peranti”), tukar tema antara muka (sebut “tema crimson”, “tema emerald” atau “tukar tema”), muzik latar sci-fi (sebut “main muzik” atau “stop muzik”), serta ceritakan lawak. Cuba taip atau sebut salah satu."
-          : "At your disposal, Dr: the latest Kastam Malaysia headlines including Kastam KLIA news (say “KLIA news”), a full briefing — time, weather and the top story — plus the time and date, live weather with UV and sunrise data, JAKIM prayer times with the next prayer, system and battery status, calculations, unit conversions (try: convert 10 km to miles), opening sites such as YouTube or Gmail, opening KLIA RISIKO Terminal Kargo (say “open risiko”), opening MyPEKEMA GB PEKEMA (say “open mypekema”), timers and reminders, session notes, day counts to a date (try: days until New Year), a coin flip or dice roll, Microsoft Neural voices (say “neural voice” or “device voice” to switch engines), interface themes (say “theme crimson”, “theme emerald” or “change theme” to cycle), sci-fi background music (say “main muzik” or “stop muzik”), and the occasional joke. Type or say a command to begin.");
+          ? "Saya boleh: bacakan berita Kastam Malaysia terkini termasuk berita Kastam KLIA (sebut “berita KLIA”), beri taklimat penuh (masa, cuaca dan berita utama), beritahu masa dan tarikh, cuaca semasa, waktu solat JAKIM dan solat berikutnya, status sistem dan bateri, kira matematik, tukar unit (cth. tukar 10 km ke batu), buka laman seperti YouTube atau Gmail, buka RISIKO Terminal Kargo KLIA (sebut “buka risiko”), buka MyPEKEMA GB PEKEMA (sebut “buka mypekema”), tetapkan pemasa dan peringatan, simpan nota sesi, kira hari ke sesuatu tarikh (cth. berapa hari lagi ke Tahun Baru), lambung syiling atau dadu, tukar enjin suara (sebut “suara neural” atau “suara peranti”), tukar tema antara muka (sebut “tema crimson”, “tema emerald” atau “tukar tema”), muzik latar sci-fi (sebut “main muzik” atau “stop muzik”), animasi simulasi laluan kargo ke KLIA pada console bulat (sebut “flight kargo”), serta ceritakan lawak. Cuba taip atau sebut salah satu."
+          : "At your disposal, Dr: the latest Kastam Malaysia headlines including Kastam KLIA news (say “KLIA news”), a full briefing — time, weather and the top story — plus the time and date, live weather with UV and sunrise data, JAKIM prayer times with the next prayer, system and battery status, calculations, unit conversions (try: convert 10 km to miles), opening sites such as YouTube or Gmail, opening KLIA RISIKO Terminal Kargo (say “open risiko”), opening MyPEKEMA GB PEKEMA (say “open mypekema”), timers and reminders, session notes, day counts to a date (try: days until New Year), a coin flip or dice roll, Microsoft Neural voices (say “neural voice” or “device voice” to switch engines), interface themes (say “theme crimson”, “theme emerald” or “change theme” to cycle), sci-fi background music (say “main muzik” or “stop muzik”), the simulated KLIA cargo-route animation on the round console (say “cargo flights”), and the occasional joke. Type or say a command to begin.");
         return;
       }
       // --- chance: coin, dice, random number ---
@@ -3389,7 +3545,7 @@
       $("fsBtn").textContent = document.fullscreenElement ? "EXIT FULLSCREEN" : "FULLSCREEN";
     });
 
-    var CHIPS = ["System status", "What's the weather?", "Berita Kastam", "Berita Kastam KLIA", "Buka RISIKO", "Buka MyPEKEMA", "Main muzik", "Morning briefing", "Waktu solat hari ini", "Convert 10 km to miles", "Flip a coin", "Roll a dice", "What time is it?", "Kira 128 × 46", "Set a timer for 1 minute", "Open YouTube", "Tell me a joke", "Cuaca hari ini", "Apa khabar JARVIS", "Pukul berapa sekarang", "Cerita lawak", "Tukar 5 kg ke batu", "Ingatkan saya minum air dalam 10 minit", "Tema crimson", "Tukar tema"];
+    var CHIPS = ["System status", "What's the weather?", "Berita Kastam", "Berita Kastam KLIA", "Buka RISIKO", "Buka MyPEKEMA", "Flight kargo", "Main muzik", "Morning briefing", "Waktu solat hari ini", "Convert 10 km to miles", "Flip a coin", "Roll a dice", "What time is it?", "Kira 128 × 46", "Set a timer for 1 minute", "Open YouTube", "Tell me a joke", "Cuaca hari ini", "Apa khabar JARVIS", "Pukul berapa sekarang", "Cerita lawak", "Tukar 5 kg ke batu", "Ingatkan saya minum air dalam 10 minit", "Tema crimson", "Tukar tema"];
     CHIPS.forEach(function (c) {
       var b = document.createElement("button"); b.className = "chip"; b.textContent = c;
       b.addEventListener("click", function () { handleCommand(c); });
