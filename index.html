@@ -459,7 +459,7 @@
       }
       .vs-test:hover { background: rgba(var(--accent-rgb),0.26); color: #fff; }
       .vs-note { font-family: var(--mono); font-size: 0.68rem; color: var(--text-dim); margin: 10px 0 0; line-height: 1.6; letter-spacing: 0.04em; }
-      /* KLIA RISIKO launch/status panel (top of right column) */
+      /* KLIA RISIKO + MyPEKEMA launch/status panels (top of right column; risiko-* classes shared) */
       .risiko-desc { font-family: var(--mono); font-size: 0.74rem; color: var(--text-dim); line-height: 1.6; letter-spacing: 0.04em; margin: 0 0 12px; }
       .risiko-desc b { color: var(--bright); }
       .risiko-open {
@@ -908,6 +908,14 @@
             <p class="risiko-note">Log masuk Google <b>@customs.gov.my</b> sahaja — dibuka dalam tab baharu, log masuk dibuat di laman RISIKO sendiri. Status di atas ialah semakan capaian laman (reachability) setiap 60 saat, bukan status API RISIKO. Sebut atau taip <b>“buka risiko”</b> untuk buka dari JARVIS.</p>
           </section>
 
+          <section class="panel" aria-label="MyPEKEMA GB PEKEMA">
+            <h2>MyPEKEMA · GB PEKEMA</h2>
+            <p class="risiko-desc"><b>Sistem Pengurusan Kenderaan Import GB PEKEMA</b> — Intelligence Hub · mypekema.customs.gov.my</p>
+            <a class="risiko-open" href="https://mypekema.customs.gov.my" target="_blank" rel="noopener noreferrer">BUKA MyPEKEMA ↗</a>
+            <p class="risiko-status" id="mypekemaStatus" aria-live="polite"><span class="dot"></span>SEMAKAN CAPAIAN… · CHECKING REACHABILITY…</p>
+            <p class="risiko-note">Log masuk Google/email dibuat di laman MyPEKEMA sendiri — dibuka dalam tab baharu, tiada iframe dalam JARVIS. Status di atas ialah semakan capaian laman (reachability) setiap 60 saat, bukan status API MyPEKEMA; jika <b>UNREACHABLE</b>, ia mungkin sekatan WAF terhadap ping capaian — butang <b>BUKA MyPEKEMA</b> tetap berfungsi. Sebut atau taip <b>“buka mypekema”</b> untuk buka dari JARVIS.</p>
+          </section>
+
           <section class="panel" aria-label="Weather">
             <h2>ATMOSPHERICS</h2>
             <div class="wx-now">
@@ -969,7 +977,7 @@
               <li><strong>Nothing is sent to a server.</strong> No sign-in data — no token, no email, no profile data — is sent to any server. Your name and profile picture stay in your browser on your device (browser local storage) so JARVIS can greet you on your next visit without asking you to sign in again.</li>
               <li><strong>You stay in control.</strong> You can sign out at any time using the SIGN OUT button in the header. Signing out immediately clears your saved name and picture from this device.</li>
               <li><strong>What else this page stores on-device:</strong> only your own preferences on this device — HUD theme, voice engine / voice choice, pitch &amp; rate and language — also in browser local storage, never sent to a server by this page. Session notes and timers exist only while the page is open.</li>
-              <li><strong>Live panels fetch public data only.</strong> The Kastam Malaysia news wire auto-refreshes every 45 seconds from a public Google News RSS feed (via public CORS/RSS proxy services), and weather and prayer times come from Open-Meteo and Aladhan. These requests carry no sign-in data and no personal information — only the public feed or location query itself. The KLIA RISIKO panel likewise sends only a reachability ping to kliacustoms.net every 60 seconds — no credentials and no data; signing in happens on the RISIKO site itself, in its own tab.</li>
+              <li><strong>Live panels fetch public data only.</strong> The Kastam Malaysia news wire auto-refreshes every 45 seconds from a public Google News RSS feed (via public CORS/RSS proxy services), and weather and prayer times come from Open-Meteo and Aladhan. These requests carry no sign-in data and no personal information — only the public feed or location query itself. The KLIA RISIKO and MyPEKEMA panels likewise send only a reachability ping to kliacustoms.net and mypekema.customs.gov.my every 60 seconds — no credentials and no data; signing in happens on each site itself, in its own tab.</li>
             </ul>
           </div>
           <div>
@@ -980,7 +988,7 @@
               <li><strong>Tiada akses email.</strong> JARVIS <strong>tidak</strong> mengakses, membaca atau menyimpan email, Gmail, Drive, kenalan atau sebarang data akaun Google anda.</li>
               <li><strong>Tiada data dihantar ke server.</strong> Tiada data log masuk dihantar ke mana-mana server. Nama dan gambar profil anda kekal dalam pelayar pada peranti anda sahaja (storan setempat pelayar).</li>
               <li><strong>Anda boleh log keluar bila-bila masa</strong> dengan butang SIGN OUT di bahagian atas — nama dan gambar yang disimpan akan dipadam serta-merta daripada peranti ini.</li>
-              <li><strong>Panel live hanya mengambil data awam.</strong> Berita Kastam Malaysia dikemas kini automatik setiap 45 saat daripada feed RSS awam Google News (melalui perkhidmatan proksi CORS/RSS awam), manakala cuaca dan waktu solat daripada Open-Meteo dan Aladhan. Permintaan ini tidak membawa data log masuk atau maklumat peribadi. Panel KLIA RISIKO pula hanya menghantar ping capaian ke kliacustoms.net setiap 60 saat — tiada kelayakan log masuk dan tiada data; log masuk dibuat di laman RISIKO sendiri, dalam tabnya.</li>
+              <li><strong>Panel live hanya mengambil data awam.</strong> Berita Kastam Malaysia dikemas kini automatik setiap 45 saat daripada feed RSS awam Google News (melalui perkhidmatan proksi CORS/RSS awam), manakala cuaca dan waktu solat daripada Open-Meteo dan Aladhan. Permintaan ini tidak membawa data log masuk atau maklumat peribadi. Panel KLIA RISIKO dan MyPEKEMA pula hanya menghantar ping capaian ke kliacustoms.net dan mypekema.customs.gov.my setiap 60 saat — tiada kelayakan log masuk dan tiada data; log masuk dibuat di laman masing-masing, dalam tabnya sendiri.</li>
             </ul>
           </div>
         </div>
@@ -2679,29 +2687,36 @@
     }
 
     /* ============================== command brain ============================== */
-    /* ---- KLIA RISIKO · Terminal Kargo (launch/status panel) ----
-       Login-gated internal app (Google SSO, @customs.gov.my only) — never
-       iframed here; the panel launches it in a new tab and only pings
-       reachability (no-cors, opaque) on load + every 60s. Reachability is
-       all that is claimed, never API health. */
+    /* ---- KLIA RISIKO · Terminal Kargo + MyPEKEMA · GB PEKEMA (launch/status panels) ----
+       Login-gated internal apps — never iframed here; each panel launches its
+       site in a new tab (sign-in happens there) and only pings reachability
+       (no-cors, opaque) on load + every 60s. Reachability is all that is
+       claimed, never API health; a WAF may block the ping even when the site
+       itself opens fine from the button. */
     var RISIKO_URL = "https://kliacustoms.net/risiko";
+    var MYPEKEMA_URL = "https://mypekema.customs.gov.my";
     var risikoReachable = null;
-    function checkRisiko() {
-      var el = $("risikoStatus"); if (!el) return;
+    var mypekemaReachable = null;
+    function pingReachability(url, elId, done) {
+      var el = $(elId); if (!el) return;
       var ctrl = ("AbortController" in window) ? new AbortController() : null;
       var to = ctrl ? setTimeout(function () { ctrl.abort(); }, 8000) : null;
-      fetch(RISIKO_URL, { mode: "no-cors", cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
-        .then(function () { risikoReachable = true; })
-        .catch(function () { risikoReachable = false; })
+      var reachable = null;
+      fetch(url, { mode: "no-cors", cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
+        .then(function () { reachable = true; })
+        .catch(function () { reachable = false; })
         .then(function () {
           if (to) clearTimeout(to);
+          if (done) done(reachable);
           var t = klClock(Date.now(), true);
-          el.className = "risiko-status " + (risikoReachable ? "ok" : "bad");
-          el.innerHTML = '<span class="dot"></span>' + (risikoReachable
+          el.className = "risiko-status " + (reachable ? "ok" : "bad");
+          el.innerHTML = '<span class="dot"></span>' + (reachable
             ? "ONLINE · BOLEH DICAPAI · SEMAKAN TERAKHIR " + t + " · SEMAK SETIAP 60s"
             : "UNREACHABLE · TIDAK DAPAT DICAPAI · SEMAKAN TERAKHIR " + t + " · CUBA LAGI 60s");
         });
     }
+    function checkRisiko() { pingReachability(RISIKO_URL, "risikoStatus", function (ok) { risikoReachable = ok; }); }
+    function checkMyPekema() { pingReachability(MYPEKEMA_URL, "mypekemaStatus", function (ok) { mypekemaReachable = ok; }); }
     var SITES = [
       { keys: ["youtube"], name: "YouTube", url: "https://www.youtube.com" },
       { keys: ["google"], name: "Google", url: "https://www.google.com" },
@@ -2928,6 +2943,15 @@
         catch (e) { respond(bm ? "Maaf, Dr, ungkapan itu tidak dapat saya kira." : "Apologies, Dr — I could not parse that expression."); }
         return;
       }
+      // --- MyPEKEMA (GB PEKEMA): "buka mypekema" / "open mypekema" ---
+      if (/\bmy\s?pekema\b/.test(q) && /\b(buka|open|launch|pergi)\b/.test(q)) {
+        var mw = window.open(MYPEKEMA_URL, "_blank", "noopener");
+        sysLog("Membuka MyPEKEMA · GB PEKEMA (" + MYPEKEMA_URL + ") dalam tab baharu — log masuk Google/email di laman MyPEKEMA.");
+        respond(mw
+          ? (bm ? "Membuka MyPEKEMA, GB PEKEMA, untuk Dr. Sila log masuk dengan akaun Google atau email di tab baharu itu." : "Opening MyPEKEMA, GB PEKEMA, for you, Dr. Please sign in with your Google or email account in the new tab.")
+          : (bm ? "Pelayar menyekat tab baharu, Dr. Sila tekan butang BUKA MyPEKEMA pada panel MyPEKEMA di sebelah kanan, bawah panel KLIA RISIKO." : "The browser blocked the new tab, Dr. Please press the BUKA MyPEKEMA button on the MyPEKEMA panel on the right, below the KLIA RISIKO panel."), true);
+        return;
+      }
       // --- KLIA RISIKO (Terminal Kargo): "buka risiko" / "open risiko" ---
       if (/\brisiko\b/.test(q) && /\b(buka|open|launch|pergi)\b/.test(q)) {
         var rw = window.open(RISIKO_URL, "_blank", "noopener");
@@ -2948,7 +2972,7 @@
             }
           }
         }
-        respond(bm ? "Maaf, Dr, laman itu tiada dalam senarai saya." : "I don't have that destination in my directory, Dr. Try YouTube, Google, Gmail, Maps, Spotify, News — or say “buka risiko” for KLIA RISIKO.");
+        respond(bm ? "Maaf, Dr, laman itu tiada dalam senarai saya." : "I don't have that destination in my directory, Dr. Try YouTube, Google, Gmail, Maps, Spotify, News — or say “buka risiko” for KLIA RISIKO, “buka mypekema” for MyPEKEMA.");
         return;
       }
       // --- timer / reminder ---
@@ -3068,8 +3092,8 @@
       // --- help ---
       if (/\b(help|tolong|what can you do|boleh buat apa|command|arahan)\b/.test(q)) {
         respond(bm
-          ? "Saya boleh: bacakan berita Kastam Malaysia terkini termasuk berita Kastam KLIA (sebut “berita KLIA”), beri taklimat penuh (masa, cuaca dan berita utama), beritahu masa dan tarikh, cuaca semasa, waktu solat JAKIM dan solat berikutnya, status sistem dan bateri, kira matematik, tukar unit (cth. tukar 10 km ke batu), buka laman seperti YouTube atau Gmail, buka RISIKO Terminal Kargo KLIA (sebut “buka risiko”), tetapkan pemasa dan peringatan, simpan nota sesi, kira hari ke sesuatu tarikh (cth. berapa hari lagi ke Dubai), lambung syiling atau dadu, tukar enjin suara (sebut “suara neural” atau “suara peranti”), tukar tema antara muka (sebut “tema crimson”, “tema emerald” atau “tukar tema”), serta ceritakan lawak. Cuba taip atau sebut salah satu."
-          : "At your disposal, Dr: the latest Kastam Malaysia headlines including Kastam KLIA news (say “KLIA news”), a full briefing — time, weather and the top story — plus the time and date, live weather with UV and sunrise data, JAKIM prayer times with the next prayer, system and battery status, calculations, unit conversions (try: convert 10 km to miles), opening sites such as YouTube or Gmail, opening KLIA RISIKO Terminal Kargo (say “open risiko”), timers and reminders, session notes, day counts to a date (try: days until Dubai), a coin flip or dice roll, Microsoft Neural voices (say “neural voice” or “device voice” to switch engines), interface themes (say “theme crimson”, “theme emerald” or “change theme” to cycle), and the occasional joke. Type or say a command to begin.");
+          ? "Saya boleh: bacakan berita Kastam Malaysia terkini termasuk berita Kastam KLIA (sebut “berita KLIA”), beri taklimat penuh (masa, cuaca dan berita utama), beritahu masa dan tarikh, cuaca semasa, waktu solat JAKIM dan solat berikutnya, status sistem dan bateri, kira matematik, tukar unit (cth. tukar 10 km ke batu), buka laman seperti YouTube atau Gmail, buka RISIKO Terminal Kargo KLIA (sebut “buka risiko”), buka MyPEKEMA GB PEKEMA (sebut “buka mypekema”), tetapkan pemasa dan peringatan, simpan nota sesi, kira hari ke sesuatu tarikh (cth. berapa hari lagi ke Dubai), lambung syiling atau dadu, tukar enjin suara (sebut “suara neural” atau “suara peranti”), tukar tema antara muka (sebut “tema crimson”, “tema emerald” atau “tukar tema”), serta ceritakan lawak. Cuba taip atau sebut salah satu."
+          : "At your disposal, Dr: the latest Kastam Malaysia headlines including Kastam KLIA news (say “KLIA news”), a full briefing — time, weather and the top story — plus the time and date, live weather with UV and sunrise data, JAKIM prayer times with the next prayer, system and battery status, calculations, unit conversions (try: convert 10 km to miles), opening sites such as YouTube or Gmail, opening KLIA RISIKO Terminal Kargo (say “open risiko”), opening MyPEKEMA GB PEKEMA (say “open mypekema”), timers and reminders, session notes, day counts to a date (try: days until Dubai), a coin flip or dice roll, Microsoft Neural voices (say “neural voice” or “device voice” to switch engines), interface themes (say “theme crimson”, “theme emerald” or “change theme” to cycle), and the occasional joke. Type or say a command to begin.");
         return;
       }
       // --- chance: coin, dice, random number ---
@@ -3139,7 +3163,7 @@
       $("fsBtn").textContent = document.fullscreenElement ? "EXIT FULLSCREEN" : "FULLSCREEN";
     });
 
-    var CHIPS = ["System status", "What's the weather?", "Berita Kastam", "Berita Kastam KLIA", "Buka RISIKO", "Morning briefing", "Waktu solat hari ini", "Convert 10 km to miles", "Days until Dubai", "Flip a coin", "Roll a dice", "What time is it?", "Kira 128 × 46", "Set a timer for 1 minute", "Open YouTube", "Tell me a joke", "Cuaca hari ini", "Apa khabar JARVIS", "Pukul berapa sekarang", "Cerita lawak", "Tukar 5 kg ke batu", "Ingatkan saya minum air dalam 10 minit", "Tema crimson", "Tukar tema"];
+    var CHIPS = ["System status", "What's the weather?", "Berita Kastam", "Berita Kastam KLIA", "Buka RISIKO", "Buka MyPEKEMA", "Morning briefing", "Waktu solat hari ini", "Convert 10 km to miles", "Days until Dubai", "Flip a coin", "Roll a dice", "What time is it?", "Kira 128 × 46", "Set a timer for 1 minute", "Open YouTube", "Tell me a joke", "Cuaca hari ini", "Apa khabar JARVIS", "Pukul berapa sekarang", "Cerita lawak", "Tukar 5 kg ke batu", "Ingatkan saya minum air dalam 10 minit", "Tema crimson", "Tukar tema"];
     CHIPS.forEach(function (c) {
       var b = document.createElement("button"); b.className = "chip"; b.textContent = c;
       b.addEventListener("click", function () { handleCommand(c); });
@@ -3194,6 +3218,8 @@
     syncLangButtons(); updateBmStatus(); syncEngineUI(); syncHeroVoice();
     checkRisiko();
     setInterval(checkRisiko, 60000); /* KLIA RISIKO reachability, every 60s */
+    checkMyPekema();
+    setInterval(checkMyPekema, 60000); /* MyPEKEMA reachability, every 60s */
     if (state.engine === "neural") {
       sysLog("Speech engine restored: Microsoft Neural (" + (state.voicePreset === "storied-lute" ? LUTE_PRESET.label : (NEURAL_VOICES[state.neuralVoice] || {}).label) + "). Probing voice service…");
       checkNeuralHealth(false);
