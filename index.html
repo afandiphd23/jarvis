@@ -459,6 +459,21 @@
       }
       .vs-test:hover { background: rgba(var(--accent-rgb),0.26); color: #fff; }
       .vs-note { font-family: var(--mono); font-size: 0.68rem; color: var(--text-dim); margin: 10px 0 0; line-height: 1.6; letter-spacing: 0.04em; }
+      /* KLIA RISIKO launch/status panel (right column, below WORLD CLOCK) */
+      .risiko-desc { font-family: var(--mono); font-size: 0.74rem; color: var(--text-dim); line-height: 1.6; letter-spacing: 0.04em; margin: 0 0 12px; }
+      .risiko-desc b { color: var(--bright); }
+      .risiko-open {
+        display: block; text-align: center; text-decoration: none; border: 1px solid var(--amber);
+        background: rgba(255,179,64,0.14); color: var(--amber); font-family: var(--disp); font-size: 0.86rem;
+        font-weight: 700; letter-spacing: 0.22em; padding: 12px 10px;
+        clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+      }
+      .risiko-open:hover { background: rgba(255,179,64,0.28); color: #fff; }
+      .risiko-status { font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.12em; color: var(--text-dim); margin-top: 11px; line-height: 1.7; }
+      .risiko-status .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--text-dim); margin-right: 7px; vertical-align: 1px; }
+      .risiko-status.ok { color: var(--green); } .risiko-status.ok .dot { background: var(--green); box-shadow: 0 0 8px rgba(61,255,158,0.8); }
+      .risiko-status.bad { color: #ff7a7a; } .risiko-status.bad .dot { background: #ff7a7a; box-shadow: 0 0 8px rgba(255,122,122,0.8); }
+      .risiko-note { font-family: var(--mono); font-size: 0.66rem; color: var(--text-dim); margin: 8px 0 0; line-height: 1.6; letter-spacing: 0.04em; }
       .vs-lang-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
       .vs-lang-btn {
         border: 1px solid var(--panel-line); background: rgba(var(--accent-rgb),0.05); color: var(--text-dim);
@@ -625,6 +640,7 @@
             <select class="pill" id="heroVoiceSel" aria-label="Pilihan suara · Voice selection" title="Pilih suara JARVIS · Choose JARVIS voice">
               <optgroup label="MICROSOFT NEURAL · 🇲🇾 BAHASA MELAYU">
                 <option value="neural:osman">Osman · ms-MY · Neural</option>
+                <option value="preset:storied-lute">Osman Rendah · gaya Storied Lute</option>
                 <option value="neural:yasmin">Yasmin · ms-MY · Neural</option>
               </optgroup>
               <optgroup label="MICROSOFT NEURAL · ENGLISH">
@@ -818,6 +834,7 @@
               <select class="vs-select" id="neuralVoiceSel" aria-label="Select Microsoft Neural voice">
                 <optgroup label="🇲🇾 BAHASA MELAYU · ms-MY">
                   <option value="osman">Osman · ms-MY · Male</option>
+                  <option value="preset:storied-lute">Osman Rendah · gaya Storied Lute · Preset</option>
                   <option value="yasmin">Yasmin · ms-MY · Female</option>
                 </optgroup>
                 <optgroup label="ENGLISH · UK (en-GB)">
@@ -853,19 +870,19 @@
 
             <div class="vs-row">
               <span class="vs-k">PITCH</span>
-              <input type="range" id="pitchRange" min="0.5" max="2" step="0.05" value="0.85" aria-label="Voice pitch" />
+              <input type="range" id="pitchRange" min="0.5" max="2" step="0.01" value="0.85" aria-label="Voice pitch" />
               <span class="vs-v" id="pitchVal">0.85</span>
             </div>
             <div class="vs-row">
               <span class="vs-k">RATE</span>
-              <input type="range" id="rateRange" min="0.5" max="1.5" step="0.05" value="1.02" aria-label="Voice rate" />
+              <input type="range" id="rateRange" min="0.5" max="1.5" step="0.01" value="1.02" aria-label="Voice rate" />
               <span class="vs-v" id="rateVal">1.02</span>
             </div>
             <div class="vs-actions2">
               <button class="vs-test" id="voiceTest">TEST VOICE · EN</button>
               <button class="vs-test bm" id="voiceTestBm">UJI SUARA · BM</button>
             </div>
-            <p class="vs-note">Pilihan suara yang sama juga ada pada <b>nav Hero di atas (SUARA)</b> — tukar di sana atau di panel ini, kedua-duanya sentiasa segerak dan disimpan pada peranti ini. The same voice picker sits in the <b>hero nav above (SUARA)</b>, two-way synced with this panel. Device voices are supplied by your device &amp; browser, so that list differs between phone, Windows and Mac. Suara Melayu disenaraikan dahulu dalam kumpulan <b>BAHASA MELAYU</b>. “Auto” restores the built-in JARVIS pick for the selected language — for BM it will auto-pick the best ms-MY voice found. With <b>MICROSOFT NEURAL</b> active, replies are synthesised by the JARVIS voice service (Osman &amp; Yasmin for BM; Ryan, Sonia &amp; Libby for UK English; Guy, Aria &amp; Christopher for US English) — your engine &amp; neural voice choice is remembered on this device, and any neural failure falls back to the device voice automatically.</p>
+            <p class="vs-note">Pilihan suara yang sama juga ada pada <b>nav Hero di atas (SUARA)</b> — tukar di sana atau di panel ini, kedua-duanya sentiasa segerak dan disimpan pada peranti ini. The same voice picker sits in the <b>hero nav above (SUARA)</b>, two-way synced with this panel. Device voices are supplied by your device &amp; browser, so that list differs between phone, Windows and Mac. Suara Melayu disenaraikan dahulu dalam kumpulan <b>BAHASA MELAYU</b>. “Auto” restores the built-in JARVIS pick for the selected language — for BM it will auto-pick the best ms-MY voice found. With <b>MICROSOFT NEURAL</b> active, replies are synthesised by the JARVIS voice service (Osman &amp; Yasmin for BM; Ryan, Sonia &amp; Libby for UK English; Guy, Aria &amp; Christopher for US English) — your engine &amp; neural voice choice is remembered on this device, and any neural failure falls back to the device voice automatically. <b>Osman Rendah · gaya Storied Lute</b> ialah preset talaan Osman — pitch lebih rendah (0.72) dan tempo lebih perlahan/tenang (0.92) — bukan suara Storied Lute sebenar; pilih Osman biasa untuk talaan lalai (pitch 0.85, rate 1.02).</p>
           </section>
 
           <section class="panel" aria-label="Appearance theme">
@@ -923,6 +940,14 @@
             <div id="wcList"></div>
           </section>
 
+          <section class="panel" aria-label="KLIA RISIKO Terminal Kargo">
+            <h2>KLIA RISIKO · TERMINAL KARGO</h2>
+            <p class="risiko-desc"><b>RISIK MANIFEST</b> — Operasi Kargo · Penjejakan Logistik · Pemprosesan Dokumen, Terminal Kargo KLIA.</p>
+            <a class="risiko-open" href="https://kliacustoms.net/risiko" target="_blank" rel="noopener noreferrer">BUKA RISIKO ↗</a>
+            <p class="risiko-status" id="risikoStatus" aria-live="polite"><span class="dot"></span>SEMAKAN CAPAIAN… · CHECKING REACHABILITY…</p>
+            <p class="risiko-note">Log masuk Google <b>@customs.gov.my</b> sahaja — dibuka dalam tab baharu, log masuk dibuat di laman RISIKO sendiri. Status di atas ialah semakan capaian laman (reachability) setiap 60 saat, bukan status API RISIKO. Sebut atau taip <b>“buka risiko”</b> untuk buka dari JARVIS.</p>
+          </section>
+
         </div>
 
         <!-- LOG -->
@@ -944,7 +969,7 @@
               <li><strong>Nothing is sent to a server.</strong> No sign-in data — no token, no email, no profile data — is sent to any server. Your name and profile picture stay in your browser on your device (browser local storage) so JARVIS can greet you on your next visit without asking you to sign in again.</li>
               <li><strong>You stay in control.</strong> You can sign out at any time using the SIGN OUT button in the header. Signing out immediately clears your saved name and picture from this device.</li>
               <li><strong>What else this page stores on-device:</strong> only your own preferences on this device — HUD theme, voice engine / voice choice, pitch &amp; rate and language — also in browser local storage, never sent to a server by this page. Session notes and timers exist only while the page is open.</li>
-              <li><strong>Live panels fetch public data only.</strong> The Kastam Malaysia news wire auto-refreshes every 45 seconds from a public Google News RSS feed (via public CORS/RSS proxy services), and weather and prayer times come from Open-Meteo and Aladhan. These requests carry no sign-in data and no personal information — only the public feed or location query itself.</li>
+              <li><strong>Live panels fetch public data only.</strong> The Kastam Malaysia news wire auto-refreshes every 45 seconds from a public Google News RSS feed (via public CORS/RSS proxy services), and weather and prayer times come from Open-Meteo and Aladhan. These requests carry no sign-in data and no personal information — only the public feed or location query itself. The KLIA RISIKO panel likewise sends only a reachability ping to kliacustoms.net every 60 seconds — no credentials and no data; signing in happens on the RISIKO site itself, in its own tab.</li>
             </ul>
           </div>
           <div>
@@ -955,7 +980,7 @@
               <li><strong>Tiada akses email.</strong> JARVIS <strong>tidak</strong> mengakses, membaca atau menyimpan email, Gmail, Drive, kenalan atau sebarang data akaun Google anda.</li>
               <li><strong>Tiada data dihantar ke server.</strong> Tiada data log masuk dihantar ke mana-mana server. Nama dan gambar profil anda kekal dalam pelayar pada peranti anda sahaja (storan setempat pelayar).</li>
               <li><strong>Anda boleh log keluar bila-bila masa</strong> dengan butang SIGN OUT di bahagian atas — nama dan gambar yang disimpan akan dipadam serta-merta daripada peranti ini.</li>
-              <li><strong>Panel live hanya mengambil data awam.</strong> Berita Kastam Malaysia dikemas kini automatik setiap 45 saat daripada feed RSS awam Google News (melalui perkhidmatan proksi CORS/RSS awam), manakala cuaca dan waktu solat daripada Open-Meteo dan Aladhan. Permintaan ini tidak membawa data log masuk atau maklumat peribadi.</li>
+              <li><strong>Panel live hanya mengambil data awam.</strong> Berita Kastam Malaysia dikemas kini automatik setiap 45 saat daripada feed RSS awam Google News (melalui perkhidmatan proksi CORS/RSS awam), manakala cuaca dan waktu solat daripada Open-Meteo dan Aladhan. Permintaan ini tidak membawa data log masuk atau maklumat peribadi. Panel KLIA RISIKO pula hanya menghantar ping capaian ke kliacustoms.net setiap 60 saat — tiada kelayakan log masuk dan tiada data; log masuk dibuat di laman RISIKO sendiri, dalam tabnya.</li>
             </ul>
           </div>
         </div>
@@ -981,6 +1006,7 @@
       voiceURI: "",            // "" = auto pick; otherwise the chosen voice's voiceURI
       engine: "device",        // device | neural (Microsoft Neural via Render voice service)
       neuralVoice: "ryan",     // osman|yasmin|ryan|sonia|libby|guy|aria|christopher
+      voicePreset: "",         // "" | "storied-lute" (Osman Rendah preset: Osman, pitch 0.72, rate 0.92)
       neuralOnline: null,      // null = unchecked, true/false after health probe
       pitch: 0.85,
       rate: 1.02,
@@ -1836,6 +1862,7 @@
     var HERO_NEURAL_GROUPS = [
       { label: "MICROSOFT NEURAL · 🇲🇾 BAHASA MELAYU", items: [
         { key: "osman", label: "Osman · ms-MY · Neural" },
+        { value: "preset:storied-lute", label: "Osman Rendah · gaya Storied Lute" },
         { key: "yasmin", label: "Yasmin · ms-MY · Neural" }
       ] },
       { label: "MICROSOFT NEURAL · ENGLISH", items: [
@@ -1848,6 +1875,7 @@
       ] }
     ];
     function heroVoiceValue() {
+      if (state.engine === "neural" && state.voicePreset === "storied-lute") return "preset:storied-lute";
       return state.engine === "neural" ? "neural:" + state.neuralVoice : "device:" + (state.voiceURI || "");
     }
     function populateHeroVoiceList() {
@@ -1858,7 +1886,7 @@
         var g = document.createElement("optgroup"); g.label = grp.label;
         grp.items.forEach(function (it) {
           var o = document.createElement("option");
-          o.value = "neural:" + it.key; o.textContent = it.label;
+          o.value = it.value || ("neural:" + it.key); o.textContent = it.label;
           g.appendChild(o);
         });
         sel.appendChild(g);
@@ -1892,7 +1920,7 @@
       if (sel.value !== current) {
         // Chosen device voice not (yet) in the list — show AUTO without
         // discarding the saved choice; populateVoiceList owns that decision.
-        sel.value = state.engine === "neural" ? "neural:" + state.neuralVoice : "device:";
+        sel.value = heroVoiceValue() === "preset:storied-lute" ? "preset:storied-lute" : (state.engine === "neural" ? "neural:" + state.neuralVoice : "device:");
       }
     }
     function syncHeroVoice() {
@@ -2030,6 +2058,7 @@
         var cur = voices.filter(function (v) { return v.voiceURI === state.voiceURI; })[0];
         if (cur && isMalayVoice(cur)) { state.voiceURI = ""; var vs3 = $("voiceSel"); if (vs3) vs3.value = ""; }
       }
+      if (newLang !== "ms-MY") state.voicePreset = ""; // Osman Rendah preset is BM-only
       // Keep the neural voice family aligned with the language
       if (state.engine === "neural") {
         if (newLang === "ms-MY" && !isNeuralMalay(state.neuralVoice)) state.neuralVoice = "osman";
@@ -2066,6 +2095,30 @@
       christopher: { lang: "en-US", label: "Christopher · en-US" }
     };
     function isNeuralMalay(key) { return key === "osman" || key === "yasmin"; }
+    /* ---- Osman Rendah · gaya Storied Lute preset ----
+       Honest preset, NOT the real Storied Lute voice: Osman (ms-MY neural)
+       tuned lower and slower — pitch 0.72 / rate 0.92 in slider units, sent
+       to the voice service as pitch -14Hz / rate -8% via neuralPitchStr() /
+       neuralRateStr(). Plain Osman restores the defaults (0.85 / 1.02). */
+    var LUTE_PRESET = { pitch: 0.72, rate: 0.92, label: "Osman Rendah · gaya Storied Lute" };
+    var OSMAN_DEFAULT = { pitch: 0.85, rate: 1.02 };
+    function setPitchRate(pitch, rate) {
+      state.pitch = pitch; state.rate = rate;
+      $("pitchRange").value = String(pitch); $("pitchVal").textContent = pitch.toFixed(2);
+      $("rateRange").value = String(rate); $("rateVal").textContent = rate.toFixed(2);
+    }
+    function applyStoriedLutePreset(opts) {
+      opts = opts || {};
+      state.voicePreset = "storied-lute";
+      state.neuralVoice = "osman";
+      if (state.lang !== "ms-MY") { setLanguage("ms-MY", { keepVoice: true }); state.voicePreset = "storied-lute"; state.neuralVoice = "osman"; }
+      if (state.engine !== "neural") setEngine("neural", { quiet: true });
+      state.voicePreset = "storied-lute"; state.neuralVoice = "osman";
+      setPitchRate(LUTE_PRESET.pitch, LUTE_PRESET.rate);
+      syncEngineUI(); syncHeroVoice(); saveVoicePrefs();
+      sysLog("Preset dipilih: " + LUTE_PRESET.label + " — Osman neural, pitch 0.72, rate 0.92 (preset talaan, bukan suara Storied Lute sebenar).");
+      if (!opts.quiet) say("Baik, Dr. Preset Osman Rendah gaya Storied Lute kini aktif. Saya sedia berkhidmat.", true);
+    }
     function neuralRateStr() {
       var pct = Math.round((state.rate - 1) * 100);
       pct = Math.max(-50, Math.min(100, pct));
@@ -2102,6 +2155,7 @@
       try {
         localStorage.setItem("jarvis.engine", state.engine);
         localStorage.setItem("jarvis.neuralVoice", state.neuralVoice);
+        localStorage.setItem("jarvis.voicePreset", state.voicePreset || "");
         localStorage.setItem("jarvis.pitch", String(state.pitch));
         localStorage.setItem("jarvis.rate", String(state.rate));
         localStorage.setItem("jarvis.lang", state.lang);
@@ -2122,6 +2176,11 @@
         if (lg === "ms-MY" || lg === "en-GB") state.lang = lg;
         var vu = localStorage.getItem("jarvis.voiceURI");
         if (vu) state.voiceURI = vu;
+        if (localStorage.getItem("jarvis.voicePreset") === "storied-lute") {
+          state.voicePreset = "storied-lute"; state.engine = "neural";
+          state.neuralVoice = "osman"; state.lang = "ms-MY";
+          setPitchRate(LUTE_PRESET.pitch, LUTE_PRESET.rate);
+        }
       } catch (e) { /* keep defaults */ }
     }
     function setNeuralBadge(mode, text) {
@@ -2135,7 +2194,8 @@
       if (dBtn) dBtn.setAttribute("aria-pressed", String(state.engine !== "neural"));
       if (nBtn) nBtn.setAttribute("aria-pressed", String(state.engine === "neural"));
       if (box) box.hidden = state.engine !== "neural";
-      if (sel && sel.value !== state.neuralVoice) sel.value = state.neuralVoice;
+      var panelVal = state.voicePreset === "storied-lute" ? "preset:storied-lute" : state.neuralVoice;
+      if (sel && sel.value !== panelVal) sel.value = panelVal;
       syncHeroVoice();
     }
     function checkNeuralHealth(announce) {
@@ -2149,7 +2209,7 @@
           state.neuralOnline = true;
           var count = (j && j.voices && j.voices.length) ? j.voices.length : Object.keys(NEURAL_VOICES).length;
           setNeuralBadge("ok", "ONLINE ✓");
-          setNeuralStatus("Voice service online — " + count + " neural voices available. Current: " + (NEURAL_VOICES[state.neuralVoice] ? NEURAL_VOICES[state.neuralVoice].label : state.neuralVoice) + ".");
+          setNeuralStatus("Voice service online — " + count + " neural voices available. Current: " + (state.voicePreset === "storied-lute" ? LUTE_PRESET.label : (NEURAL_VOICES[state.neuralVoice] ? NEURAL_VOICES[state.neuralVoice].label : state.neuralVoice)) + ".");
           if (announce) sysLog("Microsoft Neural voice service online — " + count + " voices.");
           return true;
         })
@@ -2165,12 +2225,13 @@
     function setEngine(engine, opts) {
       opts = opts || {};
       state.engine = engine === "neural" ? "neural" : "device";
+      if (state.engine !== "neural") state.voicePreset = "";
       stopNeuralSpeech();
       syncEngineUI(); saveVoicePrefs();
       if (state.engine === "neural") {
         // Keep the neural voice family aligned with the UI language
         if (state.lang === "ms-MY" && !isNeuralMalay(state.neuralVoice)) state.neuralVoice = "osman";
-        if (state.lang !== "ms-MY" && isNeuralMalay(state.neuralVoice)) state.neuralVoice = "ryan";
+        if (state.lang !== "ms-MY" && isNeuralMalay(state.neuralVoice)) { state.neuralVoice = "ryan"; state.voicePreset = ""; }
         syncEngineUI(); saveVoicePrefs();
         if (!opts.quiet) sysLog("Speech engine: Microsoft Neural (" + (NEURAL_VOICES[state.neuralVoice] || {}).label + ") via Render voice service.");
         checkNeuralHealth(false);
@@ -2249,7 +2310,7 @@
           if (state.neuralOnline !== true) {
             state.neuralOnline = true;
             setNeuralBadge("ok", "ONLINE ✓");
-            setNeuralStatus("Voice service online. Current: " + (NEURAL_VOICES[state.neuralVoice] ? NEURAL_VOICES[state.neuralVoice].label : state.neuralVoice) + ".");
+            setNeuralStatus("Voice service online. Current: " + (state.voicePreset === "storied-lute" ? LUTE_PRESET.label : (NEURAL_VOICES[state.neuralVoice] ? NEURAL_VOICES[state.neuralVoice].label : state.neuralVoice)) + ".");
           }
           setMode("speaking"); $("rVoice").textContent = "NEURAL · TRANSMITTING"; startAmp();
           return playNeuralBlob(blob);
@@ -2356,6 +2417,9 @@
        speaks a short confirmation in the new voice (unless replies are
        muted); ▶ UJI always previews. */
     function heroVoicePreviewLine() {
+      if (state.engine === "neural" && state.voicePreset === "storied-lute") {
+        return "Baik, Dr. Preset Osman Rendah gaya Storied Lute kini aktif. Saya sedia berkhidmat.";
+      }
       if (state.engine === "neural") {
         var info = NEURAL_VOICES[state.neuralVoice] || {};
         var name = (info.label || state.neuralVoice).split(" · ")[0];
@@ -2374,7 +2438,9 @@
     }
     $("heroVoiceSel").addEventListener("change", function () {
       var val = this.value || "";
-      if (val.indexOf("neural:") === 0) {
+      if (val === "preset:storied-lute") {
+        applyStoriedLutePreset({ quiet: true }); // preview spoken by the shared tail below
+      } else if (val.indexOf("neural:") === 0) {
         var key = val.slice(7);
         if (!NEURAL_VOICES[key]) { syncHeroVoice(); return; }
         state.neuralVoice = key;
@@ -2387,9 +2453,13 @@
           sysLog("Language switched to English — English neural voice selected.");
         }
         state.neuralVoice = key; // setLanguage may align the family; the nav choice wins
+        state.voicePreset = "";
+        if (key === "osman") setPitchRate(OSMAN_DEFAULT.pitch, OSMAN_DEFAULT.rate); // plain Osman = normal tuning
         if (state.engine !== "neural") setEngine("neural", { quiet: true });
+        state.neuralVoice = key; state.voicePreset = "";
         sysLog("Suara dipilih pada nav Hero: " + info.label + " · Microsoft Neural.");
       } else if (val.indexOf("device:") === 0) {
+        state.voicePreset = "";
         state.voiceURI = val.slice(7);
         var chosen = voices.filter(function (v) { return v.voiceURI === state.voiceURI; })[0];
         if (chosen && isMalayVoice(chosen) && state.lang !== "ms-MY") {
@@ -2435,11 +2505,13 @@
       syncHeroVoice();
     });
     $("pitchRange").addEventListener("input", function () {
+      if (state.voicePreset && parseFloat(this.value) !== LUTE_PRESET.pitch) { state.voicePreset = ""; syncEngineUI(); syncHeroVoice(); }
       state.pitch = parseFloat(this.value);
       $("pitchVal").textContent = state.pitch.toFixed(2);
       saveVoicePrefs();
     });
     $("rateRange").addEventListener("input", function () {
+      if (state.voicePreset && parseFloat(this.value) !== LUTE_PRESET.rate) { state.voicePreset = ""; syncEngineUI(); syncHeroVoice(); }
       state.rate = parseFloat(this.value);
       $("rateVal").textContent = state.rate.toFixed(2);
       saveVoicePrefs();
@@ -2456,7 +2528,10 @@
       say(state.lang === "ms-MY" ? "Baik, Dr. Suara neural Microsoft digunakan sekarang." : "Very good, Dr. Microsoft Neural voice engaged.", true);
     });
     $("neuralVoiceSel").addEventListener("change", function () {
+      if (this.value === "preset:storied-lute") { applyStoriedLutePreset(); return; }
+      state.voicePreset = "";
       state.neuralVoice = this.value;
+      if (this.value === "osman") setPitchRate(OSMAN_DEFAULT.pitch, OSMAN_DEFAULT.rate); // plain Osman = normal tuning
       saveVoicePrefs();
       var info = NEURAL_VOICES[state.neuralVoice];
       sysLog("Neural voice set to " + (info ? info.label : state.neuralVoice) + ".");
@@ -2468,7 +2543,8 @@
         sysLog("Language switched to English — English neural voice selected.");
       }
       if (state.engine !== "neural") setEngine("neural", { quiet: true });
-      syncEngineUI();
+      state.voicePreset = "";
+      syncEngineUI(); syncHeroVoice(); saveVoicePrefs();
     });
     function sayAs(lang, text) {
       // Speak a one-off line in a specific language without permanently changing UI lang if needed
@@ -2476,7 +2552,7 @@
       if (state.engine === "neural") {
         // Neural: point the neural voice at the right family for this line
         if (lang === "ms-MY") { if (!isNeuralMalay(state.neuralVoice)) state.neuralVoice = "osman"; state.lang = "ms-MY"; }
-        else { if (isNeuralMalay(state.neuralVoice)) state.neuralVoice = "ryan"; state.lang = "en-GB"; }
+        else { if (isNeuralMalay(state.neuralVoice)) { state.neuralVoice = "ryan"; state.voicePreset = ""; } state.lang = "en-GB"; }
         syncEngineUI(); saveVoicePrefs();
         say(text, true);
         if (lang === "ms-MY") { setLanguage("ms-MY", { keepVoice: true }); }
@@ -2532,6 +2608,7 @@
     });
     $("bmPresetBtn").addEventListener("click", function () {
       // JARVIS BM tuning: calm, slightly lower pitch, measured pace for clear Malay diction
+      state.voicePreset = "";
       state.pitch = 0.82; state.rate = 0.94;
       $("pitchRange").value = "0.82"; $("pitchVal").textContent = "0.82";
       $("rateRange").value = "0.94"; $("rateVal").textContent = "0.94";
@@ -2602,6 +2679,29 @@
     }
 
     /* ============================== command brain ============================== */
+    /* ---- KLIA RISIKO · Terminal Kargo (launch/status panel) ----
+       Login-gated internal app (Google SSO, @customs.gov.my only) — never
+       iframed here; the panel launches it in a new tab and only pings
+       reachability (no-cors, opaque) on load + every 60s. Reachability is
+       all that is claimed, never API health. */
+    var RISIKO_URL = "https://kliacustoms.net/risiko";
+    var risikoReachable = null;
+    function checkRisiko() {
+      var el = $("risikoStatus"); if (!el) return;
+      var ctrl = ("AbortController" in window) ? new AbortController() : null;
+      var to = ctrl ? setTimeout(function () { ctrl.abort(); }, 8000) : null;
+      fetch(RISIKO_URL, { mode: "no-cors", cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
+        .then(function () { risikoReachable = true; })
+        .catch(function () { risikoReachable = false; })
+        .then(function () {
+          if (to) clearTimeout(to);
+          var t = klClock(Date.now(), true);
+          el.className = "risiko-status " + (risikoReachable ? "ok" : "bad");
+          el.innerHTML = '<span class="dot"></span>' + (risikoReachable
+            ? "ONLINE · BOLEH DICAPAI · SEMAKAN TERAKHIR " + t + " · SEMAK SETIAP 60s"
+            : "UNREACHABLE · TIDAK DAPAT DICAPAI · SEMAKAN TERAKHIR " + t + " · CUBA LAGI 60s");
+        });
+    }
     var SITES = [
       { keys: ["youtube"], name: "YouTube", url: "https://www.youtube.com" },
       { keys: ["google"], name: "Google", url: "https://www.google.com" },
@@ -2739,6 +2839,12 @@
       var bm = state.lang === "ms-MY" || isBM(q);
       var respond = function (msg, force) { setTimeout(function () { if (state.mode === "thinking") setMode("idle"); say(msg, force); }, reducedMotion ? 60 : 420); };
 
+      // --- Osman Rendah · gaya Storied Lute preset by voice/text command ---
+      if (/\b(storied lute|osman rendah|preset lute)\b/.test(q)) {
+        applyStoriedLutePreset({ quiet: true });
+        respond("Baik, Dr. Preset Osman Rendah gaya Storied Lute kini aktif. Saya sedia berkhidmat.", true);
+        return;
+      }
       // --- switch speech engine by voice/text command ---
       if (/\b(suara neural|neural voice|microsoft neural|guna neural|use neural)\b/.test(q)) {
         setEngine("neural");
@@ -2822,6 +2928,15 @@
         catch (e) { respond(bm ? "Maaf, Dr, ungkapan itu tidak dapat saya kira." : "Apologies, Dr — I could not parse that expression."); }
         return;
       }
+      // --- KLIA RISIKO (Terminal Kargo): "buka risiko" / "open risiko" ---
+      if (/\brisiko\b/.test(q) && /\b(buka|open|launch|pergi)\b/.test(q)) {
+        var rw = window.open(RISIKO_URL, "_blank", "noopener");
+        sysLog("Membuka KLIA RISIKO · Terminal Kargo (" + RISIKO_URL + ") dalam tab baharu — log masuk Google @customs.gov.my di laman RISIKO.");
+        respond(rw
+          ? (bm ? "Membuka KLIA RISIKO, Terminal Kargo, untuk Dr. Sila log masuk dengan akaun Google customs.gov.my di tab baharu itu." : "Opening KLIA RISIKO, Terminal Kargo, for you, Dr. Please sign in with your customs.gov.my Google account in the new tab.")
+          : (bm ? "Pelayar menyekat tab baharu, Dr. Sila tekan butang BUKA RISIKO pada panel KLIA RISIKO di sebelah kanan." : "The browser blocked the new tab, Dr. Please press the BUKA RISIKO button on the KLIA RISIKO panel on the right."), true);
+        return;
+      }
       // --- open a site ---
       if (/^(open|launch|buka|pergi ke)\b/.test(q)) {
         for (var si = 0; si < SITES.length; si++) {
@@ -2833,7 +2948,7 @@
             }
           }
         }
-        respond(bm ? "Maaf, Dr, laman itu tiada dalam senarai saya." : "I don't have that destination in my directory, Dr. Try YouTube, Google, Gmail, Maps, Spotify or News.");
+        respond(bm ? "Maaf, Dr, laman itu tiada dalam senarai saya." : "I don't have that destination in my directory, Dr. Try YouTube, Google, Gmail, Maps, Spotify, News — or say “buka risiko” for KLIA RISIKO.");
         return;
       }
       // --- timer / reminder ---
@@ -2953,8 +3068,8 @@
       // --- help ---
       if (/\b(help|tolong|what can you do|boleh buat apa|command|arahan)\b/.test(q)) {
         respond(bm
-          ? "Saya boleh: bacakan berita Kastam Malaysia terkini termasuk berita Kastam KLIA (sebut “berita KLIA”), beri taklimat penuh (masa, cuaca dan berita utama), beritahu masa dan tarikh, cuaca semasa, waktu solat JAKIM dan solat berikutnya, status sistem dan bateri, kira matematik, tukar unit (cth. tukar 10 km ke batu), buka laman seperti YouTube atau Gmail, tetapkan pemasa dan peringatan, simpan nota sesi, kira hari ke sesuatu tarikh (cth. berapa hari lagi ke Dubai), lambung syiling atau dadu, tukar enjin suara (sebut “suara neural” atau “suara peranti”), tukar tema antara muka (sebut “tema crimson”, “tema emerald” atau “tukar tema”), serta ceritakan lawak. Cuba taip atau sebut salah satu."
-          : "At your disposal, Dr: the latest Kastam Malaysia headlines including Kastam KLIA news (say “KLIA news”), a full briefing — time, weather and the top story — plus the time and date, live weather with UV and sunrise data, JAKIM prayer times with the next prayer, system and battery status, calculations, unit conversions (try: convert 10 km to miles), opening sites such as YouTube or Gmail, timers and reminders, session notes, day counts to a date (try: days until Dubai), a coin flip or dice roll, Microsoft Neural voices (say “neural voice” or “device voice” to switch engines), interface themes (say “theme crimson”, “theme emerald” or “change theme” to cycle), and the occasional joke. Type or say a command to begin.");
+          ? "Saya boleh: bacakan berita Kastam Malaysia terkini termasuk berita Kastam KLIA (sebut “berita KLIA”), beri taklimat penuh (masa, cuaca dan berita utama), beritahu masa dan tarikh, cuaca semasa, waktu solat JAKIM dan solat berikutnya, status sistem dan bateri, kira matematik, tukar unit (cth. tukar 10 km ke batu), buka laman seperti YouTube atau Gmail, buka RISIKO Terminal Kargo KLIA (sebut “buka risiko”), tetapkan pemasa dan peringatan, simpan nota sesi, kira hari ke sesuatu tarikh (cth. berapa hari lagi ke Dubai), lambung syiling atau dadu, tukar enjin suara (sebut “suara neural” atau “suara peranti”), tukar tema antara muka (sebut “tema crimson”, “tema emerald” atau “tukar tema”), serta ceritakan lawak. Cuba taip atau sebut salah satu."
+          : "At your disposal, Dr: the latest Kastam Malaysia headlines including Kastam KLIA news (say “KLIA news”), a full briefing — time, weather and the top story — plus the time and date, live weather with UV and sunrise data, JAKIM prayer times with the next prayer, system and battery status, calculations, unit conversions (try: convert 10 km to miles), opening sites such as YouTube or Gmail, opening KLIA RISIKO Terminal Kargo (say “open risiko”), timers and reminders, session notes, day counts to a date (try: days until Dubai), a coin flip or dice roll, Microsoft Neural voices (say “neural voice” or “device voice” to switch engines), interface themes (say “theme crimson”, “theme emerald” or “change theme” to cycle), and the occasional joke. Type or say a command to begin.");
         return;
       }
       // --- chance: coin, dice, random number ---
@@ -3024,7 +3139,7 @@
       $("fsBtn").textContent = document.fullscreenElement ? "EXIT FULLSCREEN" : "FULLSCREEN";
     });
 
-    var CHIPS = ["System status", "What's the weather?", "Berita Kastam", "Berita Kastam KLIA", "Morning briefing", "Waktu solat hari ini", "Convert 10 km to miles", "Days until Dubai", "Flip a coin", "Roll a dice", "What time is it?", "Kira 128 × 46", "Set a timer for 1 minute", "Open YouTube", "Tell me a joke", "Cuaca hari ini", "Apa khabar JARVIS", "Pukul berapa sekarang", "Cerita lawak", "Tukar 5 kg ke batu", "Ingatkan saya minum air dalam 10 minit", "Tema crimson", "Tukar tema"];
+    var CHIPS = ["System status", "What's the weather?", "Berita Kastam", "Berita Kastam KLIA", "Buka RISIKO", "Morning briefing", "Waktu solat hari ini", "Convert 10 km to miles", "Days until Dubai", "Flip a coin", "Roll a dice", "What time is it?", "Kira 128 × 46", "Set a timer for 1 minute", "Open YouTube", "Tell me a joke", "Cuaca hari ini", "Apa khabar JARVIS", "Pukul berapa sekarang", "Cerita lawak", "Tukar 5 kg ke batu", "Ingatkan saya minum air dalam 10 minit", "Tema crimson", "Tukar tema"];
     CHIPS.forEach(function (c) {
       var b = document.createElement("button"); b.className = "chip"; b.textContent = c;
       b.addEventListener("click", function () { handleCommand(c); });
@@ -3077,8 +3192,10 @@
     if (state.theme !== "mark7") sysLog("Interface theme restored: " + themeById(state.theme).name + ".");
     populateVoiceList();
     syncLangButtons(); updateBmStatus(); syncEngineUI(); syncHeroVoice();
+    checkRisiko();
+    setInterval(checkRisiko, 60000); /* KLIA RISIKO reachability, every 60s */
     if (state.engine === "neural") {
-      sysLog("Speech engine restored: Microsoft Neural (" + (NEURAL_VOICES[state.neuralVoice] || {}).label + "). Probing voice service…");
+      sysLog("Speech engine restored: Microsoft Neural (" + (state.voicePreset === "storied-lute" ? LUTE_PRESET.label : (NEURAL_VOICES[state.neuralVoice] || {}).label) + "). Probing voice service…");
       checkNeuralHealth(false);
     }
 
