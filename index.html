@@ -140,7 +140,25 @@
       .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); flex: none; }
       .dot.off { background: var(--red); box-shadow: 0 0 8px var(--red); }
       select.pill { appearance: none; padding-right: 12px; }
-      select.pill option { background: var(--bg2); color: var(--text); }
+      select.pill option, select.pill optgroup { background: var(--bg2); color: var(--text); }
+      /* hero nav voice picker · pilihan suara pada nav Hero */
+      .hero-voice { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-width: 0; }
+      .hero-voice label {
+        font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.18em; color: var(--cyan);
+        text-shadow: 0 0 10px rgba(var(--accent-rgb),0.45); flex: none;
+      }
+      #heroVoiceSel {
+        width: min(228px, 58vw); min-width: 0; flex: 0 1 auto;
+        border-color: rgba(var(--accent-rgb),0.5); color: var(--bright);
+        background: rgba(var(--accent-rgb),0.10);
+      }
+      #heroVoiceSel:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 1px rgba(var(--accent-rgb),0.35), 0 0 16px rgba(var(--accent-rgb),0.14); }
+      .hero-voice-test { flex: none; color: var(--cyan); border-color: rgba(var(--accent-rgb),0.5); background: rgba(var(--accent-rgb),0.08); }
+      .hero-voice-test:hover { background: rgba(var(--accent-rgb),0.22); color: #fff; }
+      @media (max-width: 640px) {
+        .hero-voice { flex: 1 1 100%; justify-content: center; }
+        #heroVoiceSel { width: min(260px, 64vw); }
+      }
 
       .grid {
         display: grid; gap: 14px;
@@ -602,6 +620,27 @@
             <option value="en-GB">VOICE · ENGLISH</option>
             <option value="ms-MY">SUARA · BAHASA MELAYU 🇲🇾</option>
           </select>
+          <div class="hero-voice" role="group" aria-label="Pilihan suara JARVIS · JARVIS voice selection">
+            <label for="heroVoiceSel">SUARA</label>
+            <select class="pill" id="heroVoiceSel" aria-label="Pilihan suara · Voice selection" title="Pilih suara JARVIS · Choose JARVIS voice">
+              <optgroup label="MICROSOFT NEURAL · 🇲🇾 BAHASA MELAYU">
+                <option value="neural:osman">Osman · ms-MY · Neural</option>
+                <option value="neural:yasmin">Yasmin · ms-MY · Neural</option>
+              </optgroup>
+              <optgroup label="MICROSOFT NEURAL · ENGLISH">
+                <option value="neural:ryan">Ryan · en-GB · Neural</option>
+                <option value="neural:sonia">Sonia · en-GB · Neural</option>
+                <option value="neural:libby">Libby · en-GB · Neural</option>
+                <option value="neural:guy">Guy · en-US · Neural</option>
+                <option value="neural:aria">Aria · en-US · Neural</option>
+                <option value="neural:christopher">Christopher · en-US · Neural</option>
+              </optgroup>
+              <optgroup label="SUARA PERANTI · DEVICE VOICE">
+                <option value="device:">AUTO · SUARA PERANTI</option>
+              </optgroup>
+            </select>
+            <button class="pill hero-voice-test" id="heroVoiceTest" type="button" title="Uji suara pilihan · Test selected voice" aria-label="Uji suara pilihan · Test selected voice">▶ UJI</button>
+          </div>
           <button class="pill" id="fsBtn" title="Toggle fullscreen">FULLSCREEN</button>
           <div class="clockbox">
             <div class="time" id="clockTime">--:--:--</div>
@@ -826,7 +865,7 @@
               <button class="vs-test" id="voiceTest">TEST VOICE · EN</button>
               <button class="vs-test bm" id="voiceTestBm">UJI SUARA · BM</button>
             </div>
-            <p class="vs-note">Device voices are supplied by your device &amp; browser, so that list differs between phone, Windows and Mac. Suara Melayu disenaraikan dahulu dalam kumpulan <b>BAHASA MELAYU</b>. “Auto” restores the built-in JARVIS pick for the selected language — for BM it will auto-pick the best ms-MY voice found. With <b>MICROSOFT NEURAL</b> active, replies are synthesised by the JARVIS voice service (Osman &amp; Yasmin for BM; Ryan, Sonia &amp; Libby for UK English; Guy, Aria &amp; Christopher for US English) — your engine &amp; neural voice choice is remembered on this device, and any neural failure falls back to the device voice automatically.</p>
+            <p class="vs-note">Pilihan suara yang sama juga ada pada <b>nav Hero di atas (SUARA)</b> — tukar di sana atau di panel ini, kedua-duanya sentiasa segerak dan disimpan pada peranti ini. The same voice picker sits in the <b>hero nav above (SUARA)</b>, two-way synced with this panel. Device voices are supplied by your device &amp; browser, so that list differs between phone, Windows and Mac. Suara Melayu disenaraikan dahulu dalam kumpulan <b>BAHASA MELAYU</b>. “Auto” restores the built-in JARVIS pick for the selected language — for BM it will auto-pick the best ms-MY voice found. With <b>MICROSOFT NEURAL</b> active, replies are synthesised by the JARVIS voice service (Osman &amp; Yasmin for BM; Ryan, Sonia &amp; Libby for UK English; Guy, Aria &amp; Christopher for US English) — your engine &amp; neural voice choice is remembered on this device, and any neural failure falls back to the device voice automatically.</p>
           </section>
 
           <section class="panel" aria-label="Appearance theme">
@@ -1788,6 +1827,82 @@
 
     /* ============================== speech out (TTS) ============================== */
     var voices = [];
+    /* ---- hero nav voice picker (SUARA in the top header) ----
+       Mirrors the VOICE SYNTHESIS panel exactly: every Microsoft Neural voice
+       plus the device voices (AUTO + each voice on this device). Values are
+       prefixed — "neural:<key>" or "device:<voiceURI>" ("" URI = AUTO) — so a
+       single dropdown can drive both engine and voice, two-way synced with
+       the panel via populateHeroVoiceList()/syncHeroVoice() call sites. */
+    var HERO_NEURAL_GROUPS = [
+      { label: "MICROSOFT NEURAL · 🇲🇾 BAHASA MELAYU", items: [
+        { key: "osman", label: "Osman · ms-MY · Neural" },
+        { key: "yasmin", label: "Yasmin · ms-MY · Neural" }
+      ] },
+      { label: "MICROSOFT NEURAL · ENGLISH", items: [
+        { key: "ryan", label: "Ryan · en-GB · Neural" },
+        { key: "sonia", label: "Sonia · en-GB · Neural" },
+        { key: "libby", label: "Libby · en-GB · Neural" },
+        { key: "guy", label: "Guy · en-US · Neural" },
+        { key: "aria", label: "Aria · en-US · Neural" },
+        { key: "christopher", label: "Christopher · en-US · Neural" }
+      ] }
+    ];
+    function heroVoiceValue() {
+      return state.engine === "neural" ? "neural:" + state.neuralVoice : "device:" + (state.voiceURI || "");
+    }
+    function populateHeroVoiceList() {
+      var sel = $("heroVoiceSel"); if (!sel) return;
+      var current = heroVoiceValue();
+      sel.innerHTML = "";
+      HERO_NEURAL_GROUPS.forEach(function (grp) {
+        var g = document.createElement("optgroup"); g.label = grp.label;
+        grp.items.forEach(function (it) {
+          var o = document.createElement("option");
+          o.value = "neural:" + it.key; o.textContent = it.label;
+          g.appendChild(o);
+        });
+        sel.appendChild(g);
+      });
+      function addDeviceGroup(label, list, withAuto) {
+        if (!list.length && !withAuto) return;
+        var g = document.createElement("optgroup"); g.label = label;
+        if (withAuto) {
+          var auto = document.createElement("option");
+          auto.value = "device:";
+          auto.textContent = state.lang === "ms-MY" ? "AUTO · SUARA PERANTI (MELAYU TERBAIK)" : "AUTO · DEVICE VOICE";
+          g.appendChild(auto);
+        }
+        list.slice().sort(function (a, b) { return a.name < b.name ? -1 : a.name > b.name ? 1 : 0; }).forEach(function (v) {
+          var o = document.createElement("option");
+          o.value = "device:" + v.voiceURI;
+          o.textContent = v.name + " · " + v.lang + " · Peranti";
+          g.appendChild(o);
+        });
+        sel.appendChild(g);
+      }
+      var mv = malayVoices(), ev = englishVoices();
+      var others = voices.filter(function (v) { return !isMalayVoice(v) && !isEnglishVoice(v); });
+      addDeviceGroup("SUARA PERANTI · 🇲🇾 BAHASA MELAYU (" + mv.length + ")", mv, true);
+      addDeviceGroup("DEVICE VOICE · ENGLISH (" + ev.length + ")", ev, false);
+      addDeviceGroup("DEVICE VOICE · OTHER (" + others.length + ")", others, false);
+      if (!mv.length && !ev.length && !others.length && voices.length) {
+        addDeviceGroup("SUARA PERANTI · DEVICE VOICE", voices, false);
+      }
+      sel.value = current;
+      if (sel.value !== current) {
+        // Chosen device voice not (yet) in the list — show AUTO without
+        // discarding the saved choice; populateVoiceList owns that decision.
+        sel.value = state.engine === "neural" ? "neural:" + state.neuralVoice : "device:";
+      }
+    }
+    function syncHeroVoice() {
+      var sel = $("heroVoiceSel"); if (!sel) return;
+      var v = heroVoiceValue();
+      if (sel.value !== v) {
+        sel.value = v;
+        if (sel.value !== v) populateHeroVoiceList();
+      }
+    }
     function isMalayVoice(v) {
       if (!v) return false;
       var lang = (v.lang || "").toLowerCase().replace("_", "-");
@@ -1884,6 +1999,7 @@
       $("voiceCount").textContent = voices.length
         ? (voices.length + (voices.length === 1 ? " VOICE" : " VOICES") + " ON THIS DEVICE · " + mvCount + " MELAYU (ms-MY) · " + ev.length + " ENGLISH")
         : "NO VOICES DETECTED ON THIS DEVICE";
+      populateHeroVoiceList();
     }
     if (window.speechSynthesis) { loadVoices(); window.speechSynthesis.onvoiceschanged = loadVoices; }
     function pickVoice(lang) {
@@ -1921,6 +2037,7 @@
         syncEngineUI();
       }
       updateBmStatus();
+      syncHeroVoice();
       saveVoicePrefs();
     }
     var ampTimer = null;
@@ -2019,6 +2136,7 @@
       if (nBtn) nBtn.setAttribute("aria-pressed", String(state.engine === "neural"));
       if (box) box.hidden = state.engine !== "neural";
       if (sel && sel.value !== state.neuralVoice) sel.value = state.neuralVoice;
+      syncHeroVoice();
     }
     function checkNeuralHealth(announce) {
       var ctrl = ("AbortController" in window) ? new AbortController() : null;
@@ -2233,6 +2351,69 @@
     });
 
     /* ============================== voice picker wiring ============================== */
+    /* Hero nav picker: one dropdown drives engine + voice, synced with the
+       VOICE SYNTHESIS panel and persisted via saveVoicePrefs(). Changing it
+       speaks a short confirmation in the new voice (unless replies are
+       muted); ▶ UJI always previews. */
+    function heroVoicePreviewLine() {
+      if (state.engine === "neural") {
+        var info = NEURAL_VOICES[state.neuralVoice] || {};
+        var name = (info.label || state.neuralVoice).split(" · ")[0];
+        return info.lang === "ms-MY"
+          ? "Baik, Dr. Suara " + name + " kini aktif. Saya sedia berkhidmat."
+          : "Very good, Dr. " + name + " voice engaged. At your service.";
+      }
+      if (!state.voiceURI) {
+        return state.lang === "ms-MY"
+          ? "Baik, Dr. Suara peranti automatik kini aktif. Saya sedia berkhidmat."
+          : "Very good, Dr. Automatic device voice engaged. At your service.";
+      }
+      return state.lang === "ms-MY"
+        ? "Baik, Dr. Suara peranti pilihan kini aktif. Saya sedia berkhidmat."
+        : "Very good, Dr. Selected device voice engaged. At your service.";
+    }
+    $("heroVoiceSel").addEventListener("change", function () {
+      var val = this.value || "";
+      if (val.indexOf("neural:") === 0) {
+        var key = val.slice(7);
+        if (!NEURAL_VOICES[key]) { syncHeroVoice(); return; }
+        state.neuralVoice = key;
+        var info = NEURAL_VOICES[key];
+        if (info.lang === "ms-MY" && state.lang !== "ms-MY") {
+          setLanguage("ms-MY", { keepVoice: true });
+          sysLog("Bahasa bertukar ke Bahasa Melayu — suara neural Melayu dipilih.");
+        } else if (info.lang !== "ms-MY" && state.lang === "ms-MY") {
+          setLanguage("en-GB", { keepVoice: true });
+          sysLog("Language switched to English — English neural voice selected.");
+        }
+        state.neuralVoice = key; // setLanguage may align the family; the nav choice wins
+        if (state.engine !== "neural") setEngine("neural", { quiet: true });
+        sysLog("Suara dipilih pada nav Hero: " + info.label + " · Microsoft Neural.");
+      } else if (val.indexOf("device:") === 0) {
+        state.voiceURI = val.slice(7);
+        var chosen = voices.filter(function (v) { return v.voiceURI === state.voiceURI; })[0];
+        if (chosen && isMalayVoice(chosen) && state.lang !== "ms-MY") {
+          setLanguage("ms-MY", { keepVoice: true }); state.voiceURI = val.slice(7);
+          sysLog("Bahasa bertukar ke Bahasa Melayu — suara Melayu dipilih.");
+        } else if (chosen && isEnglishVoice(chosen) && state.lang === "ms-MY") {
+          setLanguage("en-GB", { keepVoice: true }); state.voiceURI = val.slice(7);
+          sysLog("Language switched to English — English voice selected.");
+        }
+        if (state.engine !== "device") setEngine("device", { quiet: true });
+        var panelSel = $("voiceSel"); if (panelSel) panelSel.value = state.voiceURI;
+        sysLog("Suara dipilih pada nav Hero: " + (chosen ? chosen.name + " · " + chosen.lang + " · suara peranti." : "AUTO · suara peranti."));
+      } else {
+        syncHeroVoice();
+        return;
+      }
+      syncEngineUI(); syncHeroVoice(); saveVoicePrefs();
+      say(heroVoicePreviewLine());
+    });
+    $("heroVoiceTest").addEventListener("click", function () {
+      say(state.lang === "ms-MY"
+        ? "Uji suara, Dr. Sistem suara berfungsi dengan baik. Saya sedia berkhidmat."
+        : "Voice test, Dr. Voice systems are functioning within normal parameters.", true);
+    });
     $("voiceSel").addEventListener("change", function () {
       state.voiceURI = this.value;
       saveVoicePrefs();
@@ -2251,6 +2432,7 @@
         sysLog(state.lang === "ms-MY" ? "Suara ditetapkan automatik — JARVIS akan pilih suara Melayu terbaik." : "Voice set to automatic selection.");
         populateVoiceList();
       }
+      syncHeroVoice();
     });
     $("pitchRange").addEventListener("input", function () {
       state.pitch = parseFloat(this.value);
@@ -2312,7 +2494,7 @@
       say(text, true);
       // Restore after a tick — say() already captured voice/lang synchronously via utterance creation in most browsers;
       // keep BM active if user tested BM (friendlier), restore EN test to previous only if it was BM
-      if (lang === "ms-MY") { setLanguage("ms-MY", { keepVoice: true }); if (bestMalayVoice()) { state.voiceURI = bestMalayVoice().voiceURI; var s1 = $("voiceSel"); if (s1) s1.value = state.voiceURI; } syncLangButtons(); }
+      if (lang === "ms-MY") { setLanguage("ms-MY", { keepVoice: true }); if (bestMalayVoice()) { state.voiceURI = bestMalayVoice().voiceURI; var s1 = $("voiceSel"); if (s1) s1.value = state.voiceURI; } syncLangButtons(); syncHeroVoice(); }
       else if (prevLang === "ms-MY") { /* EN test from BM mode: stay in BM UI, voice restore */ state.lang = prevLang; state.voiceURI = prevVoice; syncLangButtons(); }
     }
     $("voiceTest").addEventListener("click", function () {
@@ -2344,7 +2526,7 @@
       setLanguage("ms-MY", { keepVoice: true });
       state.voiceURI = bm2.voiceURI;
       var sel = $("voiceSel"); if (sel) sel.value = bm2.voiceURI;
-      syncLangButtons(); updateBmStatus();
+      syncLangButtons(); updateBmStatus(); syncHeroVoice(); saveVoicePrefs();
       sysLog("Suara BM terbaik dipilih: " + bm2.name + " · " + bm2.lang + ".");
       say("Baik, Dr. Suara Melayu terbaik telah dipilih: " + bm2.name + ". Saya sedia berkhidmat dalam Bahasa Melayu.", true);
     });
@@ -2355,6 +2537,7 @@
       $("rateRange").value = "0.94"; $("rateVal").textContent = "0.94";
       setLanguage("ms-MY");
       var bm3 = bestMalayVoice(); if (bm3) { state.voiceURI = bm3.voiceURI; var s3 = $("voiceSel"); if (s3) s3.value = bm3.voiceURI; }
+      syncHeroVoice(); saveVoicePrefs();
       sysLog("Talaan JARVIS BM digunakan — pitch 0.82, rate 0.94, suara Melayu terbaik.");
       say("Talaan JARVIS Bahasa Melayu digunakan, Dr. Nada tenang, kelajuan sederhana, sebutan lebih jelas.", true);
     });
@@ -2593,6 +2776,7 @@
         setLanguage("ms-MY");
         var bmCmd = bestMalayVoice();
         if (bmCmd) { state.voiceURI = bmCmd.voiceURI; var vsCmd = $("voiceSel"); if (vsCmd) vsCmd.value = bmCmd.voiceURI; }
+        syncHeroVoice(); saveVoicePrefs();
         respond(bmCmd ? ("Baik, Dr. Saya kini bertutur dalam Bahasa Melayu dengan suara " + bmCmd.name + ". Ada apa yang boleh saya bantu?") : "Baik, Dr. Saya kini bertutur dalam Bahasa Melayu. Tiada suara Melayu khas dikesan, jadi saya guna suara lalai peranti ini.", true);
         return;
       }
@@ -2892,7 +3076,7 @@
     applyTheme(restoredTheme, { quiet: true });
     if (state.theme !== "mark7") sysLog("Interface theme restored: " + themeById(state.theme).name + ".");
     populateVoiceList();
-    syncLangButtons(); updateBmStatus(); syncEngineUI();
+    syncLangButtons(); updateBmStatus(); syncEngineUI(); syncHeroVoice();
     if (state.engine === "neural") {
       sysLog("Speech engine restored: Microsoft Neural (" + (NEURAL_VOICES[state.neuralVoice] || {}).label + "). Probing voice service…");
       checkNeuralHealth(false);
