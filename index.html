@@ -920,6 +920,30 @@
             </div>
           </section>
 
+          <section class="panel" aria-label="Ayat harian al-Quran dan tasbih digital">
+            <h2>AYAT HARIAN · AL-QURAN</h2>
+            <p class="ayat-ref" id="ayatRef">MEMUATKAN AYAT…</p>
+            <p class="ayat-ar" id="ayatAr" dir="rtl" lang="ar">…</p>
+            <p class="ayat-bm" id="ayatBm">Memuatkan terjemahan Bahasa Melayu…</p>
+            <div class="adv-actions">
+              <button class="adv-btn" type="button" id="ayatSpeak">▶ DENGAR TERJEMAHAN</button>
+              <button class="adv-btn ghost" type="button" id="ayatNext">↻ AYAT LAIN</button>
+            </div>
+            <p class="fx-status" id="ayatStatus" aria-live="polite">SUMBER: ALQURAN.CLOUD · TEKS UTHMANI + TERJEMAHAN BM (BASMEIH)<br />Sebut <b>“ayat hari ini”</b> untuk dengar terjemahan.</p>
+            <div class="tasbih-wrap">
+              <button class="tasbih-btn" type="button" id="tasbihBtn" aria-label="Tasbih — ketuk untuk kira"><span class="n" id="tasbihCount">0</span><span class="t">TASBIH · KETUK</span></button>
+              <div class="tasbih-side">
+                <div class="focus-presets" role="group" aria-label="Sasaran tasbih">
+                  <button class="focus-preset" type="button" data-tasbih-target="33" aria-pressed="true">33×</button>
+                  <button class="focus-preset" type="button" data-tasbih-target="99" aria-pressed="false">99×</button>
+                  <button class="focus-preset" type="button" id="tasbihReset">↺ RESET</button>
+                </div>
+                <div class="tasbih-bar" aria-hidden="true"><i id="tasbihBar"></i></div>
+                <p class="fx-status" id="tasbihStatus" style="margin:0" aria-live="polite">0 / 33 · KETUK BULATAN UNTUK MENGIRA</p>
+              </div>
+            </div>
+          </section>
+
           <section class="panel" aria-label="Session notes">
             <h2>MEMORY BANKS · NOTES</h2>
             <ul class="task-list" id="noteList"></ul>
@@ -988,29 +1012,6 @@
             <div class="fx-head"><span class="fx-title">GEMPA BUMI M4.5+ TERKINI · USGS</span></div>
             <ul class="quake-list" id="quakeList"><li><span>Memuatkan data gempa…</span></li></ul>
             <p class="fx-status" id="quakeStatus" aria-live="polite">SUMBER: USGS EARTHQUAKE CATALOG · 3 GEMPA TERKINI M4.5 KE ATAS<br />Sebut <b>“gempa terkini”</b> untuk dengar ringkasan.</p>
-          </section>
-          <section class="panel" aria-label="Ayat harian al-Quran dan tasbih digital">
-            <h2>AYAT HARIAN · AL-QURAN</h2>
-            <p class="ayat-ref" id="ayatRef">MEMUATKAN AYAT…</p>
-            <p class="ayat-ar" id="ayatAr" dir="rtl" lang="ar">…</p>
-            <p class="ayat-bm" id="ayatBm">Memuatkan terjemahan Bahasa Melayu…</p>
-            <div class="adv-actions">
-              <button class="adv-btn" type="button" id="ayatSpeak">▶ DENGAR TERJEMAHAN</button>
-              <button class="adv-btn ghost" type="button" id="ayatNext">↻ AYAT LAIN</button>
-            </div>
-            <p class="fx-status" id="ayatStatus" aria-live="polite">SUMBER: ALQURAN.CLOUD · TEKS UTHMANI + TERJEMAHAN BM (BASMEIH)<br />Sebut <b>“ayat hari ini”</b> untuk dengar terjemahan.</p>
-            <div class="tasbih-wrap">
-              <button class="tasbih-btn" type="button" id="tasbihBtn" aria-label="Tasbih — ketuk untuk kira"><span class="n" id="tasbihCount">0</span><span class="t">TASBIH · KETUK</span></button>
-              <div class="tasbih-side">
-                <div class="focus-presets" role="group" aria-label="Sasaran tasbih">
-                  <button class="focus-preset" type="button" data-tasbih-target="33" aria-pressed="true">33×</button>
-                  <button class="focus-preset" type="button" data-tasbih-target="99" aria-pressed="false">99×</button>
-                  <button class="focus-preset" type="button" id="tasbihReset">↺ RESET</button>
-                </div>
-                <div class="tasbih-bar" aria-hidden="true"><i id="tasbihBar"></i></div>
-                <p class="fx-status" id="tasbihStatus" style="margin:0" aria-live="polite">0 / 33 · KETUK BULATAN UNTUK MENGIRA</p>
-              </div>
-            </div>
           </section>
         </div>
 
