@@ -6258,12 +6258,12 @@
       ring(228, 3, 0.8, null, 0);
       ring(196, 16, 0.30 + pulse * 0.25, [46, 18], rot * 2.4);
       ring(150, 3, 0.9, [3, 9], -rot * 3.2);
-      /* triangular core */
+      /* hexagonal core */
       ctx.save();
       ctx.translate(cx, cy); ctx.rotate(reducedMotion ? 0 : t / 14000);
       ctx.beginPath();
-      for (var i = 0; i < 3; i++) {
-        var a = -Math.PI / 2 + i * Math.PI * 2 / 3;
+      for (var i = 0; i < 6; i++) {
+        var a = -Math.PI / 2 + i * Math.PI * 2 / 6;
         var x = Math.cos(a) * 104, y = Math.sin(a) * 104;
         if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
