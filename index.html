@@ -6436,5 +6436,269 @@
       }, 300);
     })();
     </script>
-  </body>
+  <!-- JARVIS enhance batch 2026-12-22: Ctrl+K palette, productivity panel, shortcuts -->
+<style>
+#paletteBtn,#helpBtn{cursor:pointer}
+.jx-modal{position:fixed;inset:0;background:rgba(2,8,14,.78);backdrop-filter:blur(6px);z-index:9998;display:flex;align-items:flex-start;justify-content:center;padding:8vh 16px 16px}
+.jx-modal[hidden]{display:none}
+.jx-box{width:min(640px,100%);max-height:80vh;overflow:auto;background:#06121d;border:1px solid rgba(64,224,255,.45);border-radius:14px;box-shadow:0 0 40px rgba(64,224,255,.25);padding:16px;color:#dff6ff;font-family:inherit}
+.jx-box h3{margin:0 0 10px;letter-spacing:.12em;color:#40e0ff}
+.jx-box input[type=text],.jx-box input[type=number],.jx-box select{background:#0a1c2b;border:1px solid rgba(64,224,255,.35);color:#dff6ff;border-radius:8px;padding:9px 11px}
+.jx-pal-input{width:100%;box-sizing:border-box;font-size:16px}
+.jx-item{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid rgba(64,224,255,.14);color:#dff6ff;padding:11px 6px;cursor:pointer;font:inherit}
+.jx-item:hover,.jx-item.sel{background:rgba(64,224,255,.12)}
+.jx-item small{color:#8fc7d9}
+.jx-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.jx-grid{grid-template-columns:1fr}}
+.jx-sub{letter-spacing:.1em;color:#40e0ff;font-size:12px;margin:4px 0 8px}
+.jx-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.jx-row input[type=text]{flex:1;min-width:140px}
+.jx-btn{background:rgba(64,224,255,.14);border:1px solid rgba(64,224,255,.5);color:#dff6ff;border-radius:8px;padding:9px 13px;cursor:pointer;font:inherit}
+.jx-btn:hover{background:rgba(64,224,255,.28)}
+.jx-task{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(64,224,255,.12)}
+.jx-task.done span{text-decoration:line-through;opacity:.55}
+.jx-task span{flex:1}
+.jx-note{font-size:12px;color:#8fc7d9;line-height:1.5}
+.jx-out{font-size:20px;color:#fff;min-height:28px;word-break:break-all}
+.jx-keys td{padding:6px 14px 6px 0;border-bottom:1px solid rgba(64,224,255,.12)}
+.jx-keys b{color:#40e0ff}
+</style>
+<div class="jx-modal" id="jxPalette" hidden role="dialog" aria-modal="true" aria-label="Palet arahan JARVIS">
+  <div class="jx-box">
+    <h3>⌘ PALET ARAHAN · Ctrl+K</h3>
+    <input class="jx-pal-input" id="jxPalInput" type="text" placeholder="Taip untuk cari arahan / panel… contoh: tugasan, qr, radio, emas" autocomplete="off">
+    <div id="jxPalList"></div>
+    <p class="jx-note">↑↓ pilih · Enter jalan · Esc tutup. Arahan suara/teks baharu: “tambah tugasan …”, “senarai tugasan”, “tukar unit”, “kalkulator”, “status sistem”, “bantuan pintasan”.</p>
+  </div>
+</div>
+<div class="jx-modal" id="jxHelp" hidden role="dialog" aria-modal="true" aria-label="Bantuan pintasan papan kekunci">
+  <div class="jx-box">
+    <h3>? PINTASAN PAPAN KEKUNCI</h3>
+    <table class="jx-keys">
+      <tr><td><b>Ctrl+K</b></td><td>Palet arahan — cari &amp; jalan apa sahaja</td></tr>
+      <tr><td><b>?</b></td><td>Bantuan pintasan ini</td></tr>
+      <tr><td><b>Esc</b></td><td>Tutup popup / palet</td></tr>
+      <tr><td><b>Enter</b></td><td>Hantar arahan dalam kotak arahan</td></tr>
+      <tr><td><b>↑ / ↓</b></td><td>Pilih item dalam palet arahan</td></tr>
+    </table>
+    <p class="jx-note">Mic, clap, wake word, muzik dan AI BRAIN kekal OFF secara lalai — hidupkan sendiri bila perlu. Data tugasan disimpan dalam pelayar ini sahaja (localStorage), tidak dihantar ke mana-mana.</p>
+    <button class="jx-btn" id="jxHelpClose" type="button">TUTUP</button>
+  </div>
+</div>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+/* top buttons next to DEVELOPER */
+var dev=$("developerBtn");
+if(dev&&!$("paletteBtn")){
+  var pb=document.createElement("button");pb.className="pill";pb.id="paletteBtn";pb.type="button";
+  pb.title="Palet arahan (Ctrl+K)";pb.setAttribute("aria-label","Palet arahan");pb.textContent="⌘ ARAHAN";
+  var hb=document.createElement("button");hb.className="pill";hb.id="helpBtn";hb.type="button";
+  hb.title="Bantuan pintasan (?)";hb.setAttribute("aria-label","Bantuan pintasan");hb.textContent="? BANTUAN";
+  dev.parentNode.insertBefore(pb,dev.nextSibling);dev.parentNode.insertBefore(hb,pb.nextSibling);
+  pb.addEventListener("click",openPalette);hb.addEventListener("click",function(){$("jxHelp").hidden=false});
+}
+$("jxHelpClose").addEventListener("click",function(){$("jxHelp").hidden=true});
+$("jxHelp").addEventListener("click",function(e){if(e.target===this)this.hidden=true});
+/* productivity panel after ADVANCED OPS */
+var adv=$("advPanel");
+if(adv&&!$("jxPanel")){
+  var sec=document.createElement("section");sec.className="panel";sec.id="jxPanel";
+  sec.setAttribute("aria-label","Pusat produktiviti — tugasan, penukar unit, kalkulator, status sistem");
+  sec.innerHTML='<h2>PUSAT PRODUKTIVITI · TUGASAN &amp; ALAT</h2><div class="jx-grid">'
+  +'<div><div class="jx-sub">✓ TUGASAN SAYA (pelayar ini sahaja)</div>'
+  +'<div class="jx-row"><input type="text" id="jxTaskInput" placeholder="Tugasan baharu… contoh: Semak laporan KLIA"><button class="jx-btn" id="jxTaskAdd" type="button">+ TAMBAH</button></div>'
+  +'<div id="jxTaskList"></div><p class="jx-note" id="jxTaskNote"></p></div>'
+  +'<div><div class="jx-sub">⇄ PENUKAR UNIT</div>'
+  +'<div class="jx-row"><input type="number" id="jxUnitVal" value="1" style="width:90px">'
+  +'<select id="jxUnitFrom"></select><span>→</span><select id="jxUnitTo"></select></div>'
+  +'<div class="jx-out" id="jxUnitOut">—</div>'
+  +'<div class="jx-sub">🧮 KALKULATOR PANTAS</div>'
+  +'<div class="jx-row"><input type="text" id="jxCalcInput" placeholder="Contoh: 250000*0.28+1000"><button class="jx-btn" id="jxCalcBtn" type="button">= KIRA</button></div>'
+  +'<div class="jx-out" id="jxCalcOut">—</div></div>'
+  +'<div><div class="jx-sub">◉ STATUS SISTEM (sebenar, dari pelayar)</div><div id="jxSys" class="jx-note">Memeriksa…</div></div>'
+  +'<div><div class="jx-sub">⌘ AKSES PANTAS</div><div class="jx-row">'
+  +'<button class="jx-btn" type="button" data-jx-cmd="buka radio santai">📻 Radio Santai</button>'
+  +'<button class="jx-btn" type="button" data-jx-cmd="harga emas">🥇 Emas</button>'
+  +'<button class="jx-btn" type="button" data-jx-cmd="ayat hari ini">📖 Ayat Harian</button>'
+  +'<button class="jx-btn" type="button" data-jx-cmd="kod qr">▦ Kod QR</button>'
+  +'<button class="jx-btn" type="button" id="jxFocusBtn">◎ Fokus 25 min</button>'
+  +'</div><p class="jx-note">Tekan <b>Ctrl+K</b> untuk palet arahan penuh, <b>?</b> untuk pintasan.</p></div>'
+  +'</div>';
+  adv.parentNode.insertBefore(sec,adv.nextSibling);
+}
+/* tasks */
+var TK="jarvis.tasks.v1";
+function loadTasks(){try{return JSON.parse(localStorage.getItem(TK)||"[]")}catch(e){return[]}}
+function saveTasks(t){try{localStorage.setItem(TK,JSON.stringify(t))}catch(e){}}
+function renderTasks(){
+  var list=$("jxTaskList");if(!list)return;var t=loadTasks();list.innerHTML="";
+  if(!t.length){$("jxTaskNote").textContent="Tiada tugasan. Tambah di atas, atau sebut “tambah tugasan …”.";return}
+  var done=t.filter(function(x){return x.done}).length;
+  $("jxTaskNote").textContent=done+" / "+t.length+" siap · disimpan localStorage pelayar ini sahaja";
+  t.forEach(function(x,i){
+    var d=document.createElement("div");d.className="jx-task"+(x.done?" done":"");
+    var c=document.createElement("input");c.type="checkbox";c.checked=!!x.done;c.setAttribute("aria-label","Tanda siap");
+    c.addEventListener("change",function(){var a=loadTasks();a[i].done=c.checked;saveTasks(a);renderTasks()});
+    var s=document.createElement("span");s.textContent=x.text;
+    var del=document.createElement("button");del.className="jx-btn";del.type="button";del.textContent="✕";del.setAttribute("aria-label","Padam tugasan");
+    del.addEventListener("click",function(){var a=loadTasks();a.splice(i,1);saveTasks(a);renderTasks()});
+    d.appendChild(c);d.appendChild(s);d.appendChild(del);list.appendChild(d);
+  });
+}
+function addTask(text){text=(text||"").trim();if(!text)return false;var t=loadTasks();t.unshift({text:text,done:false,ts:Date.now()});saveTasks(t);renderTasks();return true}
+if($("jxTaskAdd")){$("jxTaskAdd").addEventListener("click",function(){if(addTask($("jxTaskInput").value))$("jxTaskInput").value=""});
+$("jxTaskInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("jxTaskAdd").click()});}
+renderTasks();
+/* unit converter */
+var UNITS={"km":1000,"m":1,"cm":0.01,"mm":0.001,"batu (mile)":1609.344,"kaki (ft)":0.3048,"inci":0.0254,
+"kg":1,"g":0.001,"tan":1000,"paun (lb)":0.453592,"auns (oz)":0.0283495,
+"liter":1,"ml":0.001,"gelen US":3.78541,"meter padu":1000};
+var TEMP=["°C","°F","K"];
+function fillUnits(){
+  var f=$("jxUnitFrom"),t=$("jxUnitTo");if(!f)return;
+  Object.keys(UNITS).concat(TEMP).forEach(function(u){
+    f.appendChild(new Option(u,u));t.appendChild(new Option(u,u));});
+  f.value="km";t.value="batu (mile)";
+  ["jxUnitVal","jxUnitFrom","jxUnitTo"].forEach(function(id){$(id).addEventListener("input",conv);$(id).addEventListener("change",conv)});
+  conv();
+}
+function conv(){
+  var v=parseFloat($("jxUnitVal").value),f=$("jxUnitFrom").value,t=$("jxUnitTo").value,out=$("jxUnitOut");
+  if(isNaN(v)){out.textContent="—";return}
+  var r;
+  if(TEMP.indexOf(f)>-1||TEMP.indexOf(t)>-1){
+    if(TEMP.indexOf(f)<0||TEMP.indexOf(t)<0){out.textContent="Suhu hanya tukar sesama suhu";return}
+    var c=f==="°C"?v:f==="°F"?(v-32)*5/9:v-273.15;
+    r=t==="°C"?c:t==="°F"?c*9/5+32:c+273.15;
+  }else{
+    var groups=[["km","m","cm","mm","batu (mile)","kaki (ft)","inci"],["kg","g","tan","paun (lb)","auns (oz)"],["liter","ml","gelen US","meter padu"]];
+    var ok=groups.some(function(g){return g.indexOf(f)>-1&&g.indexOf(t)>-1});
+    if(!ok){out.textContent="Unit berlainan jenis — pilih kumpulan sama";return}
+    r=v*UNITS[f]/UNITS[t];
+  }
+  out.textContent=v+" "+f+" = "+(Math.round(r*1000000)/1000000)+" "+t;
+}
+fillUnits();
+/* calculator (whitelist only, no eval of arbitrary text) */
+function calc(expr){
+  expr=(expr||"").replace(/×/g,"*").replace(/÷/g,"/").replace(/,/g,"").trim();
+  if(!/^[0-9+\-*/().%\s^]+$/.test(expr)||!expr)return null;
+  try{var r=Function('"use strict";return('+expr.replace(/\^/g,"**")+')')();
+    return (typeof r==="number"&&isFinite(r))?r:null}catch(e){return null}
+}
+if($("jxCalcBtn")){$("jxCalcBtn").addEventListener("click",function(){
+  var r=calc($("jxCalcInput").value);
+  $("jxCalcOut").textContent=r===null?"Ungkapan tak sah — guna nombor dan + − × ÷ ( ) % ^":"= "+r.toLocaleString("ms-MY",{maximumFractionDigits:6});
+});
+$("jxCalcInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("jxCalcBtn").click()});}
+/* system status (real browser facts, honest labels) */
+function sysStatus(){
+  var el=$("jxSys");if(!el)return;
+  var lines=["Rangkaian: "+(navigator.onLine?"🟢 ONLINE":"🔴 OFFLINE"),
+    "Skrin: "+screen.width+"×"+screen.height+" · tetingkap "+innerWidth+"×"+innerHeight,
+    "Zon masa: "+(Intl.DateTimeFormat().resolvedOptions().timeZone||"—"),
+    "Bahasa pelayar: "+(navigator.language||"—")];
+  var c=navigator.connection;
+  if(c)lines.push("Sambungan: "+(c.effectiveType||"—")+(c.downlink?" · ~"+c.downlink+" Mbps (anggaran pelayar)":""));
+  el.innerHTML=lines.join("<br>");
+  if(navigator.getBattery)navigator.getBattery().then(function(b){
+    el.innerHTML+="<br>Bateri peranti: "+Math.round(b.level*100)+"%"+(b.charging?" · mengecas":"");
+  }).catch(function(){});
+}
+sysStatus();addEventListener("online",sysStatus);addEventListener("offline",sysStatus);
+/* run existing JARVIS command via command box */
+function runCmd(text){
+  var inp=$("cmdInput"),send=$("sendBtn");
+  if(inp&&send){inp.value=text;send.click();}
+  else if(inp){inp.value=text;inp.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}));}
+}
+document.querySelectorAll("[data-jx-cmd]").forEach(function(b){
+  b.addEventListener("click",function(){runCmd(b.getAttribute("data-jx-cmd"))});
+});
+if($("jxFocusBtn"))$("jxFocusBtn").addEventListener("click",function(){runCmd("mod fokus 25 minit")});
+function scrollToPanel(match){
+  var hs=document.querySelectorAll("section.panel h2");
+  for(var i=0;i<hs.length;i++){if(hs[i].textContent.toUpperCase().indexOf(match)>-1){
+    hs[i].closest("section").scrollIntoView({behavior:"smooth",block:"start"});return true}}
+  return false;
+}
+/* command palette */
+var ACTIONS=[
+ ["✓ Tugasan saya","panel produktiviti",function(){scrollToPanel("PUSAT PRODUKTIVITI")}],
+ ["⇄ Penukar unit","km, kg, liter, suhu",function(){scrollToPanel("PUSAT PRODUKTIVITI");setTimeout(function(){$("jxUnitVal").focus()},400)}],
+ ["🧮 Kalkulator pantas","kira terus",function(){scrollToPanel("PUSAT PRODUKTIVITI");setTimeout(function(){$("jxCalcInput").focus()},400)}],
+ ["◉ Status sistem","rangkaian, bateri, skrin",function(){scrollToPanel("PUSAT PRODUKTIVITI");sysStatus()}],
+ ["📻 Buka Radio Santai","arahan suara",function(){runCmd("buka radio santai")}],
+ ["🥇 Harga emas","arahan suara",function(){runCmd("harga emas")}],
+ ["📖 Ayat harian","arahan suara",function(){runCmd("ayat hari ini")}],
+ ["▦ Kod QR","jana / imbas",function(){runCmd("kod qr")}],
+ ["◎ Mod fokus 25 minit","pomodoro",function(){runCmd("mod fokus 25 minit")}],
+ ["🌦 Cuaca","arahan suara",function(){runCmd("cuaca")}],
+ ["📰 Berita Kastam","panel",function(){scrollToPanel("NEWS WIRE")}],
+ ["🌴 Sawit & mata wang","panel",function(){scrollToPanel("SAWIT")}],
+ ["🛰 Orbit & bumi ISS","panel",function(){scrollToPanel("ORBIT")}],
+ ["✈ Kargo KLIA / volumetrik","advanced ops",function(){scrollToPanel("ADVANCED OPS")}],
+ ["🎨 Tema paparan","panel",function(){scrollToPanel("APPEARANCE")||scrollToPanel("TEMA")}],
+ ["✉ Developer","popup + email",function(){var b=$("developerBtn");if(b)b.click()}],
+ ["? Bantuan pintasan","papan kekunci",function(){$("jxHelp").hidden=false}]
+];
+var palSel=0,palItems=[];
+function openPalette(){$("jxPalette").hidden=false;$("jxPalInput").value="";renderPal("");setTimeout(function(){$("jxPalInput").focus()},30)}
+function closePalette(){$("jxPalette").hidden=true}
+function renderPal(q){
+  q=(q||"").toLowerCase();palItems=ACTIONS.filter(function(a){return (a[0]+" "+a[1]).toLowerCase().indexOf(q)>-1});
+  palSel=0;var list=$("jxPalList");list.innerHTML="";
+  if(!palItems.length){list.innerHTML='<p class="jx-note">Tiada padanan. Cuba: tugasan, qr, radio, emas, fokus.</p>';return}
+  palItems.forEach(function(a,i){
+    var b=document.createElement("button");b.type="button";b.className="jx-item"+(i===palSel?" sel":"");
+    b.innerHTML="<span></span><small></small>";b.children[0].textContent=a[0];b.children[1].textContent=a[1];
+    b.addEventListener("click",function(){closePalette();a[2]()});
+    list.appendChild(b);
+  });
+}
+$("jxPalInput").addEventListener("input",function(){renderPal(this.value)});
+$("jxPalInput").addEventListener("keydown",function(e){
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();
+    palSel=(palSel+(e.key==="ArrowDown"?1:-1)+palItems.length)%Math.max(palItems.length,1);
+    document.querySelectorAll(".jx-item").forEach(function(el,i){el.classList.toggle("sel",i===palSel)});}
+  else if(e.key==="Enter"&&palItems[palSel]){closePalette();palItems[palSel][2]();}
+});
+$("jxPalette").addEventListener("click",function(e){if(e.target===this)closePalette()});
+document.addEventListener("keydown",function(e){
+  var tag=(e.target&&e.target.tagName)||"";
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();
+    $("jxPalette").hidden?openPalette():closePalette();}
+  else if(e.key==="Escape"){closePalette();$("jxHelp").hidden=true;}
+  else if(e.key==="?"&&tag!=="INPUT"&&tag!=="TEXTAREA"&&tag!=="SELECT"){$("jxHelp").hidden=false;}
+});
+/* new text/voice-box commands, intercepted before existing handler */
+var cmd=$("cmdInput");
+if(cmd)cmd.addEventListener("keydown",function(e){
+  if(e.key!=="Enter")return;
+  var q=cmd.value.trim(),low=q.toLowerCase(),m;
+  function done(msg){e.stopImmediatePropagation();e.preventDefault();cmd.value="";
+    var logEl=$("log")||document.querySelector(".log");
+    if(window.speechSynthesis&&false){}
+    var note=document.createElement("div");note.className="jx-note";note.textContent="JARVIS: "+msg;
+    var panel=$("jxPanel");if(panel)panel.appendChild(note);setTimeout(function(){note.remove()},6000);
+    scrollToPanel("PUSAT PRODUKTIVITI");}
+  if(m=low.match(/^(?:tambah tugasan|tugasan baharu|add task)[:\s]+(.+)$/)){
+    if(addTask(q.slice(q.toLowerCase().indexOf(m[1]))))done("Tugasan ditambah, Dr: "+m[1]);return;}
+  if(/^(senarai tugasan|tugasan saya|my tasks)$/.test(low)){
+    var t=loadTasks();done(t.length?t.filter(function(x){return !x.done}).length+" tugasan belum siap daripada "+t.length+", Dr.":"Tiada tugasan lagi, Dr.");return;}
+  if(/^(tukar unit|penukar unit|unit converter)$/.test(low)){done("Penukar unit dibuka, Dr.");setTimeout(function(){$("jxUnitVal").focus()},400);return;}
+  if(/^(kalkulator|calculator)$/.test(low)){done("Kalkulator pantas dibuka, Dr.");setTimeout(function(){$("jxCalcInput").focus()},400);return;}
+  if(m=low.match(/^kira[:\s]+([0-9+\-*/().%\s^×÷]+)$/)){var r=calc(m[1]);
+    if(r!==null){$("jxCalcInput").value=m[1];$("jxCalcOut").textContent="= "+r;done(m[1]+" = "+r+", Dr.");return;}}
+  if(/^(status sistem|system status)$/.test(low)){sysStatus();done("Status sistem dipaparkan, Dr — data sebenar dari pelayar.");return;}
+  if(/^(palet arahan|command palette)$/.test(low)){e.stopImmediatePropagation();e.preventDefault();cmd.value="";openPalette();return;}
+  if(/^(bantuan pintasan|pintasan papan kekunci|keyboard shortcuts)$/.test(low)){e.stopImmediatePropagation();e.preventDefault();cmd.value="";$("jxHelp").hidden=false;return;}
+},true);
+window.jarvisEnhance={openPalette:openPalette,addTask:addTask,calc:calc};
+})();
+</script>
+
+</body>
 </html>
