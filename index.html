@@ -1986,7 +1986,7 @@
         cx.fillText(d.code, lx, ly);
         cx.restore();
       });
-      // KLIA hub label at the centre, under the arc-reactor triangle
+      // KLIA hub label at the centre, under the arc-reactor hexagon
       cx.save();
       cx.font = "700 21px Orbitron, sans-serif";
       cx.shadowColor = accentColor(0.95); cx.shadowBlur = 10;
@@ -2060,10 +2060,16 @@
       g.addColorStop(1, "rgba(0,0,0,0)");
       cx.fillStyle = g; cx.beginPath(); cx.arc(0, 0, coreR * 1.9, 0, Math.PI * 2); cx.fill();
       cx.fillStyle = "#eafcff"; cx.beginPath(); cx.arc(0, 0, coreR * 0.52, 0, Math.PI * 2); cx.fill();
-      // triangle mark (arc-reactor style)
+      // hexagon mark (arc-reactor style)
       cx.strokeStyle = accentColor(0.9); cx.lineWidth = 4; cx.lineJoin = "round";
-      var tr = coreR * 0.34;
-      cx.beginPath(); cx.moveTo(0, -tr); cx.lineTo(tr * 0.9, tr * 0.68); cx.lineTo(-tr * 0.9, tr * 0.68); cx.closePath(); cx.stroke();
+      var hr = coreR * 0.36;
+      cx.beginPath();
+      for (var hi = 0; hi < 6; hi++) {
+        var ha = -Math.PI / 2 + hi * Math.PI / 3;
+        var hx = Math.cos(ha) * hr, hy = Math.sin(ha) * hr;
+        if (hi === 0) cx.moveTo(hx, hy); else cx.lineTo(hx, hy);
+      }
+      cx.closePath(); cx.stroke();
       // labels + KLIA hub (over the glow); live planes sit over the glow too
       if (liveActive) drawLiveOverlay(C, coreR); else drawCargoOverlay(C, coreR);
       cx.restore();
