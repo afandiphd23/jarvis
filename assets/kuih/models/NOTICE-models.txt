@@ -1,0 +1,22 @@
+Kuih TTS Fast voice models bundled same-origin for JARVIS web deploy (27 Dec 2026).
+Source: Suarify Hugging Face repos (public, Apache-2.0 per model cards), unmodified.
+This is synthetic speech; disclose it when used. See ../LICENSE and ../NOTICE.
+
+yeeling-fast.onnx  https://huggingface.co/Suarify/kuih-tts-yeeling-rojak-1mb-fast-0.1/resolve/main/kuih-tts-yeeling-rojak-1mb-fast-0.1.onnx
+yiklun-fast.onnx  https://huggingface.co/Suarify/kuih-tts-yiklun-rojak-1mb-fast-0.1/resolve/main/kuih-tts-yiklun-rojak-1mb-fast-0.1.onnx
+yamini-fast.onnx  https://huggingface.co/Suarify/kuih-tts-yamini-rojak-1mb-fast-0.1/resolve/main/kuih-tts-yamini-rojak-1mb-fast-0.1.onnx
+yogesh-fast.onnx  https://huggingface.co/Suarify/kuih-tts-yogesh-rojak-1mb-fast-0.1/resolve/main/kuih-tts-yogesh-rojak-1mb-fast-0.1.onnx
+yana-fast.onnx  https://huggingface.co/Suarify/kuih-tts-yana-rojak-1mb-fast-0.1/resolve/main/kuih-tts-yana-rojak-1mb-fast-0.1.onnx
+yazir-fast.onnx  https://huggingface.co/Suarify/kuih-tts-yazir-rojak-1mb-fast-0.1/resolve/main/kuih-tts-yazir-rojak-1mb-fast-0.1.onnx
+yashini-fast.onnx  https://huggingface.co/Suarify/kuih-tts-yashini-rojak-tamil-1mb-fast-0.1/resolve/main/kuih-tts-yashini-rojak-tamil-1mb-fast-0.1.onnx
+yogeshan-fast.onnx  https://huggingface.co/Suarify/kuih-tts-yogeshan-rojak-tamil-1mb-fast-0.1/resolve/main/kuih-tts-yogeshan-rojak-tamil-1mb-fast-0.1.onnx
+
+SHA-256:
+15212146acbdf811a1d317aacd6e8a51af126217d99f93659e8fe59fa7631c60  yamini-fast.onnx
+687d997ce471eb440dcc3f7d930bd29e59bcb9ca7f18437dfff4c0b64b777ed1  yana-fast.onnx
+04fbbf3dae9d3347d310d748c56827b69bc67fef85fc5d31915a31be05928fe0  yashini-fast.onnx
+14ed614d76050b26b25995d191aa7dd65f9c681fc20b10af43560ddf0aeb80df  yazir-fast.onnx
+0a6f2500cd69da514ffb77c17d1b14fe95524e258522468b8425fd3b55c522bf  yeeling-fast.onnx
+cebf97bf9cf8d29c71627de3de1df96d11d40f876482c2f61c898c1005245f4a  yiklun-fast.onnx
+0fe3261498d81571f8daa8ae187e9b9eed24a9944f907ca06b00d34e0da35e36  yogesh-fast.onnx
+c918e4c3dc68bb38ba970938fd20cf6421d4ccc26df58b528520a25f9fc8f8c7  yogeshan-fast.onnx

@@ -1,5 +1,5 @@
 // JARVIS service worker: network-first for page, cache fallback offline.
-const CACHE = 'jarvis-v1';
+const CACHE = 'jarvis-v2-20261227';
 self.addEventListener('install', e => { self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(clients.claim()); });
 self.addEventListener('fetch', e => {

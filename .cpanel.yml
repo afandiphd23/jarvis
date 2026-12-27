@@ -4,3 +4,4 @@ deployment:
     - export DEPLOYPATH=$HOME/public_html/jarvis/
     - /bin/mkdir -p $DEPLOYPATH
     - /bin/cp index.html manifest.webmanifest sw.js icon.svg flights.php $DEPLOYPATH
+    - /bin/cp -r assets $DEPLOYPATH
